@@ -1,0 +1,251 @@
+{
+  "completed_at_utc": "2026-12-15T15:33:42.839095+00:00",
+  "elapsed_sec": 393.368,
+  "peak_rss_mb": 363.55,
+  "costs": {
+    "direct_shared_obs_trajectories": 1200,
+    "spsa_train_trajectories": 19200000,
+    "static_eval_trajectories": 51600,
+    "dyn_eval_sequences": 967500,
+    "harmonic64_trajectories": 412800
+  },
+  "summary_by_lambda_arm_budget": {
+    "0.0": {
+      "B0@0": {
+        "n_runs": 50,
+        "static_pass_rate": 0.58,
+        "S30_seq_pass_rate_mean": 0.41600000000000004,
+        "A1_median_deg": 5.308379408666788e-15,
+        "A2_median_deg": 12.181002734033292
+      },
+      "Direct8@8": {
+        "n_runs": 50,
+        "static_pass_rate": 1.0,
+        "S30_seq_pass_rate_mean": 0.9133333333333334,
+        "A1_median_deg": 5.295186186391339e-15,
+        "A2_median_deg": 1.8189008897835675
+      },
+      "Direct8+bias@8": {
+        "n_runs": 50,
+        "static_pass_rate": 1.0,
+        "S30_seq_pass_rate_mean": 0.9133333333333334,
+        "A1_median_deg": 5.295186186391339e-15,
+        "A2_median_deg": 1.8189008897835675
+      },
+      "B1_sym2@1600": {
+        "n_runs": 250,
+        "static_pass_rate": 1.0,
+        "S30_seq_pass_rate_mean": 0.9106666666666666,
+        "A1_median_deg": 5.3262896984222546e-15,
+        "A2_median_deg": 1.8520379317542552
+      },
+      "B1_sym2@6400": {
+        "n_runs": 250,
+        "static_pass_rate": 1.0,
+        "S30_seq_pass_rate_mean": 0.9106666666666666,
+        "A1_median_deg": 5.53517228482109e-15,
+        "A2_median_deg": 1.854343453970737
+      },
+      "B1_sym2+bias@1600": {
+        "n_runs": 250,
+        "static_pass_rate": 1.0,
+        "S30_seq_pass_rate_mean": 0.9105333333333333,
+        "A1_median_deg": 0.011303786829507716,
+        "A2_median_deg": 1.8328334943105689
+      },
+      "B1_sym2+bias@6400": {
+        "n_runs": 250,
+        "static_pass_rate": 1.0,
+        "S30_seq_pass_rate_mean": 0.9106666666666666,
+        "A1_median_deg": 0.004233562583105562,
+        "A2_median_deg": 1.8337719896117073
+      },
+      "B1@1600": {
+        "n_runs": 250,
+        "static_pass_rate": 1.0,
+        "S30_seq_pass_rate_mean": 0.9073333333333332,
+        "A1_median_deg": 5.717871243905464e-15,
+        "A2_median_deg": 1.651263129704263
+      },
+      "B1@6400": {
+        "n_runs": 250,
+        "static_pass_rate": 1.0,
+        "S30_seq_pass_rate_mean": 0.9026666666666666,
+        "A1_median_deg": 5.464485463975116e-15,
+        "A2_median_deg": 1.6966370324204811
+      },
+      "B1+@1600": {
+        "n_runs": 250,
+        "static_pass_rate": 1.0,
+        "S30_seq_pass_rate_mean": 0.9024,
+        "A1_median_deg": 0.10526392600496287,
+        "A2_median_deg": 1.882868185082327
+      },
+      "B1+@6400": {
+        "n_runs": 250,
+        "static_pass_rate": 1.0,
+        "S30_seq_pass_rate_mean": 0.9017333333333334,
+        "A1_median_deg": 0.032823768393464,
+        "A2_median_deg": 1.8243855981287849
+      }
+    },
+    "0.25": {
+      "B0@0": {
+        "n_runs": 50,
+        "static_pass_rate": 0.32,
+        "S30_seq_pass_rate_mean": 0.35,
+        "A1_median_deg": 4.4750321970642215,
+        "A2_median_deg": 11.76112357372209
+      },
+      "Direct8@8": {
+        "n_runs": 50,
+        "static_pass_rate": 0.92,
+        "S30_seq_pass_rate_mean": 0.7060000000000001,
+        "A1_median_deg": 4.581110348213628,
+        "A2_median_deg": 1.997721359769034
+      },
+      "Direct8+bias@8": {
+        "n_runs": 50,
+        "static_pass_rate": 1.0,
+        "S30_seq_pass_rate_mean": 0.87,
+        "A1_median_deg": 0.8807436214123388,
+        "A2_median_deg": 1.957909417469991
+      },
+      "B1_sym2@1600": {
+        "n_runs": 250,
+        "static_pass_rate": 0.92,
+        "S30_seq_pass_rate_mean": 0.7153333333333334,
+        "A1_median_deg": 4.599807957460615,
+        "A2_median_deg": 1.7509128220706085
+      },
+      "B1_sym2@6400": {
+        "n_runs": 250,
+        "static_pass_rate": 0.92,
+        "S30_seq_pass_rate_mean": 0.7153333333333334,
+        "A1_median_deg": 4.599813226798943,
+        "A2_median_deg": 1.755445247569105
+      },
+      "B1_sym2+bias@1600": {
+        "n_runs": 250,
+        "static_pass_rate": 0.988,
+        "S30_seq_pass_rate_mean": 0.8676,
+        "A1_median_deg": 0.6010825445416232,
+        "A2_median_deg": 1.7815483109192995
+      },
+      "B1_sym2+bias@6400": {
+        "n_runs": 250,
+        "static_pass_rate": 0.988,
+        "S30_seq_pass_rate_mean": 0.868,
+        "A1_median_deg": 0.6064757204198759,
+        "A2_median_deg": 1.7927811069824244
+      },
+      "B1@1600": {
+        "n_runs": 250,
+        "static_pass_rate": 0.92,
+        "S30_seq_pass_rate_mean": 0.6989333333333334,
+        "A1_median_deg": 4.525653167058547,
+        "A2_median_deg": 1.5955055347379121
+      },
+      "B1@6400": {
+        "n_runs": 250,
+        "static_pass_rate": 0.9,
+        "S30_seq_pass_rate_mean": 0.6908,
+        "A1_median_deg": 4.417553022486441,
+        "A2_median_deg": 1.6561393296155957
+      },
+      "B1+@1600": {
+        "n_runs": 250,
+        "static_pass_rate": 0.98,
+        "S30_seq_pass_rate_mean": 0.8670666666666668,
+        "A1_median_deg": 0.6631477403631593,
+        "A2_median_deg": 1.9087121752161806
+      },
+      "B1+@6400": {
+        "n_runs": 250,
+        "static_pass_rate": 0.964,
+        "S30_seq_pass_rate_mean": 0.8601333333333333,
+        "A1_median_deg": 0.6227033047852146,
+        "A2_median_deg": 1.6550613604988227
+      }
+    },
+    "1.0": {
+      "B0@0": {
+        "n_runs": 50,
+        "static_pass_rate": 0.02,
+        "S30_seq_pass_rate_mean": 0.13733333333333334,
+        "A1_median_deg": 16.279401571367217,
+        "A2_median_deg": 11.614588417411854
+      },
+      "Direct8@8": {
+        "n_runs": 50,
+        "static_pass_rate": 0.02,
+        "S30_seq_pass_rate_mean": 0.17600000000000002,
+        "A1_median_deg": 16.617044519096304,
+        "A2_median_deg": 2.7966354046400603
+      },
+      "Direct8+bias@8": {
+        "n_runs": 50,
+        "static_pass_rate": 0.3,
+        "S30_seq_pass_rate_mean": 0.37533333333333324,
+        "A1_median_deg": 3.0209244028382765,
+        "A2_median_deg": 4.316015808091164
+      },
+      "B1_sym2@1600": {
+        "n_runs": 250,
+        "static_pass_rate": 0.02,
+        "S30_seq_pass_rate_mean": 0.1748,
+        "A1_median_deg": 16.36206260968401,
+        "A2_median_deg": 7.195233179666037
+      },
+      "B1_sym2@6400": {
+        "n_runs": 250,
+        "static_pass_rate": 0.02,
+        "S30_seq_pass_rate_mean": 0.17453333333333337,
+        "A1_median_deg": 16.362110955525676,
+        "A2_median_deg": 7.210036887729271
+      },
+      "B1_sym2+bias@1600": {
+        "n_runs": 250,
+        "static_pass_rate": 0.32,
+        "S30_seq_pass_rate_mean": 0.4177333333333333,
+        "A1_median_deg": 3.4797334496611563,
+        "A2_median_deg": 3.627164027394807
+      },
+      "B1_sym2+bias@6400": {
+        "n_runs": 250,
+        "static_pass_rate": 0.3,
+        "S30_seq_pass_rate_mean": 0.41986666666666667,
+        "A1_median_deg": 3.320077351784943,
+        "A2_median_deg": 3.6507229856510035
+      },
+      "B1@1600": {
+        "n_runs": 250,
+        "static_pass_rate": 0.02,
+        "S30_seq_pass_rate_mean": 0.16133333333333336,
+        "A1_median_deg": 16.00868870431671,
+        "A2_median_deg": 6.4673491092851325
+      },
+      "B1@6400": {
+        "n_runs": 250,
+        "static_pass_rate": 0.02,
+        "S30_seq_pass_rate_mean": 0.15480000000000002,
+        "A1_median_deg": 15.855715857102425,
+        "A2_median_deg": 6.6071556111081655
+      },
+      "B1+@1600": {
+        "n_runs": 250,
+        "static_pass_rate": 0.26,
+        "S30_seq_pass_rate_mean": 0.39426666666666665,
+        "A1_median_deg": 3.3020688229126307,
+        "A2_median_deg": 3.4181981576207505
+      },
+      "B1+@6400": {
+        "n_runs": 250,
+        "static_pass_rate": 0.204,
+        "S30_seq_pass_rate_mean": 0.3984,
+        "A1_median_deg": 3.3078891017809204,
+        "A2_median_deg": 4.14731826816622
+      }
+    }
+  }
+}

@@ -1,0 +1,163 @@
+{
+  "spec_version": "Paper 8 v1.3",
+  "cal_and_dev_static_trajectories": {
+    "stage1_spsa_train": 12800000,
+    "stage1_direct_obs": 2400,
+    "stage2_dev_spsa_train": 3072000,
+    "stage2_dev_snap_reeval": 7680,
+    "stage2_confirm_spsa_train": 19200000,
+    "stage2_direct_shared_obs": 1200,
+    "total": 35083280
+  },
+  "auxiliary_trajectories": {
+    "stage1_static_eval_trajectories": 36800,
+    "stage1_dyn_eval_sequences": 690000,
+    "stage1_harmonic64_trajectories": 294400,
+    "stage1_noise_diag_dyn_sequences": 480000,
+    "stage2_static_eval_trajectories": 51600,
+    "stage2_dyn_eval_sequences": 967500,
+    "stage2_harmonic64_trajectories": 412800,
+    "cpu_fp64_replay_trajectories": 40247
+  },
+  "wall_time_and_memory": {
+    "stage2_dev_sec": 44.677,
+    "stage1_confirm_sec": 249.07,
+    "stage2_confirm_sec": 393.368,
+    "cpu_fp64_replay_sec": 85.294,
+    "stage4_analysis_sec": 95.692,
+    "peak_rss_mb_by_step": {
+      "dev_lock": 122.62,
+      "stage1": 1151.47,
+      "stage2": 363.55,
+      "stage4": 265.44
+    }
+  },
+  "cpu_fp64_replay_summary": {
+    "total_unique_runs_replayed": 2421,
+    "replay_trajectories_count": 40247,
+    "elapsed_sec": 85.294,
+    "by_sample_group": {
+      "direct_clean_all": {
+        "n_runs": 400,
+        "static_pass_mismatch_count": 0,
+        "dyn_pass_mismatch_count": 0,
+        "max_abs_static_drift_diff_deg": 1.9648970032815072e-05,
+        "max_abs_dyn_err_diff_deg": 2.2581314391700857e-05
+      },
+      "fixed_sample": {
+        "n_runs": 190,
+        "static_pass_mismatch_count": 0,
+        "dyn_pass_mismatch_count": 0,
+        "max_abs_static_drift_diff_deg": 1.6962097474149118e-05,
+        "max_abs_dyn_err_diff_deg": 2.320023511614977e-05
+      },
+      "near_15deg_boundary": {
+        "n_runs": 1906,
+        "static_pass_mismatch_count": 0,
+        "dyn_pass_mismatch_count": 0,
+        "max_abs_static_drift_diff_deg": 0.00013256032200814616,
+        "max_abs_dyn_err_diff_deg": 5.8944956842665874e-05
+      }
+    }
+  },
+  "route_b_budget_estimate": {
+    "note": "Budget estimate only; zero Route B computation was executed in v1.3.",
+    "step1_independent_bulk_mismatch_N200": {
+      "g_bulk_grid": [
+        0.0,
+        0.2,
+        0.5
+      ],
+      "n_confirm_chips": 30,
+      "includes_Q4_plus_Z_attribution_control": true,
+      "confirm_spsa_trajectories": 11520000,
+      "dev_spsa_trajectories": 6144000,
+      "direct8_obs_trajectories": 720,
+      "total_static_trajectories": 17664720,
+      "est_wall_time_min_M5_GPU": 5.15
+    },
+    "step2_scale_pilot_10chips_per_N": {
+      "arms": [
+        "B0",
+        "Direct8",
+        "B1_sym2",
+        "B1+",
+        "B2",
+        "Free_rank2"
+      ],
+      "by_N": {
+        "N=100": {
+          "n_confirm_chips_pilot": 10,
+          "n_dev_chips": 5,
+          "confirm_spsa_trajectories": 1280000,
+          "dev_spsa_trajectories": 2048000,
+          "direct8_obs_trajectories": 80,
+          "total_static_trajectories": 3328080,
+          "est_wall_time_sec_M5_GPU": 23.3,
+          "est_batch50_peak_gpu_mb": 5.6,
+          "budget_curve_eval_points": [
+            320,
+            800,
+            1600,
+            3200,
+            6400
+          ]
+        },
+        "N=200": {
+          "n_confirm_chips_pilot": 10,
+          "n_dev_chips": 5,
+          "confirm_spsa_trajectories": 1280000,
+          "dev_spsa_trajectories": 2048000,
+          "direct8_obs_trajectories": 80,
+          "total_static_trajectories": 3328080,
+          "est_wall_time_sec_M5_GPU": 58.2,
+          "est_batch50_peak_gpu_mb": 15.0,
+          "budget_curve_eval_points": [
+            320,
+            800,
+            1600,
+            3200,
+            6400
+          ]
+        },
+        "N=300": {
+          "n_confirm_chips_pilot": 10,
+          "n_dev_chips": 5,
+          "confirm_spsa_trajectories": 1280000,
+          "dev_spsa_trajectories": 2048000,
+          "direct8_obs_trajectories": 80,
+          "total_static_trajectories": 3328080,
+          "est_wall_time_sec_M5_GPU": 130.9,
+          "est_batch50_peak_gpu_mb": 28.2,
+          "budget_curve_eval_points": [
+            320,
+            800,
+            1600,
+            3200,
+            6400
+          ]
+        },
+        "N=1000": {
+          "n_confirm_chips_pilot": 10,
+          "n_dev_chips": 5,
+          "confirm_spsa_trajectories": 1280000,
+          "dev_spsa_trajectories": 2048000,
+          "direct8_obs_trajectories": 80,
+          "total_static_trajectories": 3328080,
+          "est_wall_time_sec_M5_GPU": 1454.6,
+          "est_batch50_peak_gpu_mb": 227.4,
+          "budget_curve_eval_points": [
+            320,
+            800,
+            1600,
+            3200,
+            6400
+          ]
+        }
+      },
+      "total_static_trajectories_all_N": 13312320,
+      "total_est_wall_time_min_M5_GPU": 27.78
+    },
+    "step3_interaction_grid": "Deferred until Step 1 and Step 2 results are reviewed; would require separate preregistration of full (N x g_bulk) table and right-censored time-to-target analysis."
+  }
+}

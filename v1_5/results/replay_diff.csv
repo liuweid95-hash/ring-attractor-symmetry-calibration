@@ -1,0 +1,15 @@
+source_ckpt,tag,N,arm,mlx_static_pass,cpu_static_pass,static_flip,mlx_static_max_drift_deg,cpu_static_max_drift_deg,abs_drift_diff_deg,mlx_s30_pct,cpu_s30_pct,abs_s30_diff_pp,dyn_flip
+m1_replay_samples.npz,M1A_VecLM_sym2_c0,200,VecLM_sym2,1,1,0,4.29198790,4.29200256,1.465e-05,100.000000,100.000000,0.000e+00,0
+m1_replay_samples.npz,M1A_VecLM_sym2_c1,200,VecLM_sym2,1,1,0,5.40559596,5.40558962,6.344e-06,60.000000,60.000000,0.000e+00,0
+m1_replay_samples.npz,M1A_VecLM_sym2_c2,200,VecLM_sym2,1,1,0,8.63053354,8.63052907,4.468e-06,83.333333,83.333333,0.000e+00,0
+m1_replay_samples.npz,M1B_1A_Q4_Bulk_g0.5_VecFree_rank2_c0r0,200,VecFree_rank2,1,1,0,7.41414373,7.41414162,2.105e-06,96.666667,96.666667,0.000e+00,0
+m1_replay_samples.npz,M1B_1A_Q4_Bulk_g0.5_VecB2_c0r0,200,VecB2,0,0,0,15.04895773,15.04895731,4.234e-07,60.000000,60.000000,0.000e+00,0
+m1_replay_samples.npz,M1B_1A_Q4_Bulk_g0.8_VecFree_rank2_c0r0,200,VecFree_rank2,0,0,0,15.25498591,15.25499369,7.775e-06,30.000000,30.000000,0.000e+00,0
+m1_replay_samples.npz,M1B_1A_Q4_Bulk_g0.8_VecB2_c0r0,200,VecB2,1,1,0,14.36169913,14.36169688,2.242e-06,53.333333,53.333333,0.000e+00,0
+m1_replay_samples.npz,M1B_1B_StrongRowCol_Bulk_g0.5_VecFree_rank2_c0r0,200,VecFree_rank2,1,1,0,14.43847465,14.43846776,6.899e-06,30.000000,30.000000,0.000e+00,0
+m1_replay_samples.npz,M1B_1B_StrongRowCol_Bulk_g0.5_VecB2_c0r0,200,VecB2,0,0,0,19.40597744,19.40597454,2.896e-06,23.333333,23.333333,0.000e+00,0
+m1_replay_samples.npz,M1B_1B_StrongRowCol_Bulk_g0.8_VecFree_rank2_c0r0,200,VecFree_rank2,0,0,0,16.00642413,16.00642002,4.111e-06,60.000000,60.000000,0.000e+00,0
+m1_replay_samples.npz,M1B_1B_StrongRowCol_Bulk_g0.8_VecB2_c0r0,200,VecB2,0,0,0,19.18815477,19.18815412,6.563e-07,26.666667,26.666667,0.000e+00,0
+m2_replay_samples.npz,M2_N100_1B_StrongRowCol_Bulk_g0.4_Free_c0r0,100,Free_rank2,1,1,0,9.21400478,9.21401670,1.192e-05,100.000000,100.000000,0.000e+00,0
+m2_replay_samples.npz,M2_N200_1B_StrongRowCol_Bulk_g0.4_Free_c0r0,200,Free_rank2,1,1,0,14.61316449,14.61316330,1.193e-06,50.000000,50.000000,0.000e+00,0
+m2_replay_samples.npz,M2_N300_1B_StrongRowCol_Bulk_g0.4_Free_c0r0,300,Free_rank2,1,1,0,11.00076247,11.00075632,6.149e-06,76.666667,76.666667,0.000e+00,0

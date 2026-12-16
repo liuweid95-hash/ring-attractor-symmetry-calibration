@@ -1,0 +1,720 @@
+{
+  "spec_version": "Paper 8 v1.4",
+  "lock_stage": "Lock 1 (pre-dev, pre-confirm)",
+  "frozen_at_utc": "2026-12-15T16:03:14.078097+00:00",
+  "environment": {
+    "cpu_brand": "Apple M5",
+    "memory_gb": 16.0,
+    "platform": "macOS-27.0-arm64-arm-64bit",
+    "python_version": "3.12.16",
+    "numpy_version": "2.5.5",
+    "scipy_version": "1.18.1",
+    "mlx_version": "0.32.5",
+    "matplotlib_version": "3.11.2",
+    "mlx_default_device": "Device(gpu, 0)",
+    "mlx_enable_tf32": "0",
+    "dtype": "float32"
+  },
+  "readonly_hashes_before": {
+    "v1_1": {
+      "core.py": "5d611baf63b2786298b33da1eb2ee47d66d6063701d7a119761c119ca4de5fc9",
+      "spsa.py": "600ed14b31fa07428f06946c04af2fe94268411d4e78d1a8a29f4903b5b98694",
+      "run_experiment.py": "4629b65afa21f95e44cf61b79715ab9a461ea83296975343e16fa64e54424111",
+      "results/benchmark_timing.json": "9f0629d34df575029c68ad9645cd62b8897170bb4ba7fbf3ba49839fe64375ad",
+      "results/paired_chips.csv": "a0d60d5240165a4616ea2c3ebd53ae6262d84f7bd1ddaf71b1412c9c2627dd19",
+      "results/summary_report.json": "b0e4ed76a2343a5b148ef97c269850fc4ea800047c9f1b80dec79d7566c30b01"
+    },
+    "v1_2": {
+      "preregistered_spec.json": "bcf036528f328fc48d2199a68c393e0897827ad0ae70ef5ef0dc8ce5e8a2f7b3",
+      "dev_locked_hyperparams.json": "e7575fe87fd919f8f2483f596e20acf75fcec538e09c9de3392f3b71a3f3334f",
+      "results/summary_report.json": "425dfe27c2aaefc6240b02923851e2171e66591ecb071519744c3b78235494eb",
+      "results/Paper8_MVE_v1_2_Report.md": "8cb5f0006cb1d56d76cf5379d773b1998caa7776805df9f672c56a822e70df41"
+    },
+    "v1_3": {
+      "preregistered_spec.json": "28b83a055f1234d3cc01d557f13ddd6ffcac2f621a96494ffc02b9d043d46d18",
+      "dev_lock.json": "3fcd0426bed4bf6bb8baabeae1807dbf23551550c40266950f8158c4eb5f9e48",
+      "manifest.sha256": "da880984ec17f247691abddbfc55b114f848801231bfb2089ba7fdc7fb4753dc",
+      "results/summary.json": "e407539ab5ebe4440710099a09d76fb224f5d48f74cd8c142651ca1fa209589e",
+      "results/GPT_Paper8_v1_3_Report.md": "57b816f5057e008fd47d7d07fe9f3b4e627695aeeffdecd79b8d629c7feaae6f"
+    }
+  },
+  "v1_4_code_sha256": {
+    "core_v14.py": "a251e2fe2260ebf31706c949a05bc6dae37404a72b3814a099f794ea4cd04bdb",
+    "spsa_v14.py": "ced1a8b93c3e34370bbe36f94b9d0dcad190cb929a650e8d6812d57a4df41f53",
+    "step0_preregister_and_tests_v14.py": "095258a78133c9a2a0de09caac6246538d6e2d7f2391ce91a6b4d2442310029d",
+    "step1_dev_lock_v14.py": "ae5b06b84798304cae8a79c83b054468fe4b9bc23f22297eebe1e5fd9243da3d",
+    "step2_run_stage1_b1.py": "ea6842fe0d115c5d380952cce3f7925691ee83b449eb9a4cdcbf4e2883967c7b",
+    "step3_run_stage2_b2.py": "dea7c7953817f4d6ff2daae2cee57361294726911da2d165429815a12cb68237",
+    "step4_replay_analyze_and_report_v14.py": "4655d5486d56f1be86e3da8bb469afd38dd4e24300cb1a0514689b0d95583558"
+  },
+  "model": {
+    "activation": "tanh",
+    "g_ring": 2.0,
+    "dt": 0.1,
+    "T_hold": 100,
+    "T_pulse": 15,
+    "T_settle": 60,
+    "A_p_fixed": 4.4719260710477835,
+    "strong_rowcol_params": {
+      "sigma_rc": 0.3,
+      "sigma_off": 0.5
+    },
+    "train_angles_deg": [
+      0.0,
+      45.0,
+      90.0,
+      135.0,
+      180.0,
+      225.0,
+      270.0,
+      315.0
+    ],
+    "test_angles_deg": [
+      22.5,
+      67.5,
+      112.5,
+      157.5,
+      202.5,
+      247.5,
+      292.5,
+      337.5
+    ],
+    "harmonic_angles_count": 64,
+    "S30_reused_from": "v1_3/preregistered_spec.json",
+    "S30_sha256": "5be87b3cadc78bde9f37349b7dcc0264a844ac7dee30a55878b72cf7fc3faed1",
+    "S30_start_deg": 22.5,
+    "S30_deg": [
+      [
+        -144.0,
+        -144.0,
+        -108.0,
+        -108.0,
+        144.0
+      ],
+      [
+        108.0,
+        144.0,
+        -72.0,
+        108.0,
+        144.0
+      ],
+      [
+        144.0,
+        144.0,
+        108.0,
+        -72.0,
+        108.0
+      ],
+      [
+        -108.0,
+        -72.0,
+        -108.0,
+        -144.0,
+        -144.0
+      ],
+      [
+        -144.0,
+        -144.0,
+        72.0,
+        -144.0,
+        72.0
+      ],
+      [
+        72.0,
+        144.0,
+        -144.0,
+        -144.0,
+        72.0
+      ],
+      [
+        108.0,
+        72.0,
+        -144.0,
+        -72.0,
+        144.0
+      ],
+      [
+        -144.0,
+        -108.0,
+        72.0,
+        -108.0,
+        108.0
+      ],
+      [
+        -72.0,
+        108.0,
+        108.0,
+        -144.0,
+        -108.0
+      ],
+      [
+        72.0,
+        108.0,
+        -108.0,
+        108.0,
+        -108.0
+      ],
+      [
+        -108.0,
+        -108.0,
+        -72.0,
+        -108.0,
+        -72.0
+      ],
+      [
+        -108.0,
+        -72.0,
+        144.0,
+        144.0,
+        -144.0
+      ],
+      [
+        108.0,
+        -72.0,
+        144.0,
+        -144.0,
+        72.0
+      ],
+      [
+        144.0,
+        -108.0,
+        72.0,
+        -108.0,
+        -108.0
+      ],
+      [
+        -72.0,
+        72.0,
+        -72.0,
+        -72.0,
+        108.0
+      ],
+      [
+        72.0,
+        -72.0,
+        144.0,
+        72.0,
+        -108.0
+      ],
+      [
+        -72.0,
+        72.0,
+        -108.0,
+        144.0,
+        -72.0
+      ],
+      [
+        -72.0,
+        72.0,
+        -144.0,
+        108.0,
+        -72.0
+      ],
+      [
+        -108.0,
+        -144.0,
+        108.0,
+        72.0,
+        72.0
+      ],
+      [
+        72.0,
+        -144.0,
+        72.0,
+        144.0,
+        108.0
+      ],
+      [
+        -108.0,
+        108.0,
+        -108.0,
+        108.0,
+        -72.0
+      ],
+      [
+        -144.0,
+        -72.0,
+        -144.0,
+        108.0,
+        -144.0
+      ],
+      [
+        72.0,
+        144.0,
+        144.0,
+        72.0,
+        144.0
+      ],
+      [
+        -144.0,
+        144.0,
+        -72.0,
+        144.0,
+        -108.0
+      ],
+      [
+        144.0,
+        108.0,
+        72.0,
+        72.0,
+        -144.0
+      ],
+      [
+        144.0,
+        -144.0,
+        144.0,
+        -72.0,
+        108.0
+      ],
+      [
+        108.0,
+        72.0,
+        -72.0,
+        72.0,
+        144.0
+      ],
+      [
+        144.0,
+        108.0,
+        108.0,
+        -108.0,
+        -144.0
+      ],
+      [
+        -72.0,
+        -108.0,
+        108.0,
+        -72.0,
+        -72.0
+      ],
+      [
+        108.0,
+        -108.0,
+        -144.0,
+        144.0,
+        72.0
+      ]
+    ]
+  },
+  "rng_specification": {
+    "generator": "numpy.random.Generator(PCG64(SeedSequence([9142026, stage, track_or_N, role, chip_id, arm_id, rep])))",
+    "seed_root": 9142026,
+    "role_ids": {
+      "dev_chips": 1,
+      "confirm_chips": 2,
+      "spsa": 3,
+      "bulk_Z_dev": 4,
+      "bulk_Z_confirm": 5,
+      "bootstrap": 6,
+      "init_V_dev": 7,
+      "init_V_confirm": 8
+    },
+    "stage1_track_ids": {
+      "1A_Q4_Bulk": 1,
+      "1B_StrongRowCol_Bulk": 2
+    },
+    "arm_base_ids": {
+      "B0": 0,
+      "B1_sym2": 1,
+      "B2": 2,
+      "Free_rank2": 3,
+      "Direct8": 11,
+      "Direct8_iter2": 12
+    },
+    "arm_id_encoding": "confirm SPSA/init_V: g_idx*10 + arm_base (Stage 1) or arm_base (Stage 2); dev SPSA/init_V: 100 + confirm_arm_id",
+    "bootstrap_consistency_fix": "Single global 10,000 x M index draw per sample size M using SeedSequence([9142026, 0, M, 6, 0, 0, 0]), reused identically across summary.json, report tables, and figures"
+  },
+  "stage1_b1_design": {
+    "N": 200,
+    "tracks": [
+      "1A_Q4_Bulk",
+      "1B_StrongRowCol_Bulk"
+    ],
+    "g_bulks": [
+      0.0,
+      0.2,
+      0.5,
+      0.8,
+      1.1
+    ],
+    "n_dev_chips": 5,
+    "n_confirm_chips": 30,
+    "shared_Z_across_tracks_and_g_bulk": true,
+    "arms": [
+      "B0",
+      "Direct8",
+      "Direct8_iter2",
+      "B1_sym2",
+      "B2",
+      "Free_rank2"
+    ],
+    "spsa_reps": 5,
+    "spsa_budget_steps": [
+      50,
+      200
+    ],
+    "spsa_budget_trajectories": [
+      1600,
+      6400
+    ]
+  },
+  "stage2_b2_design": {
+    "N_list": [
+      100,
+      200,
+      300,
+      1000
+    ],
+    "main_track": "Strong RowCol, g_bulk=0.0",
+    "n_dev_chips_per_N": 5,
+    "n_confirm_chips_per_N": 10,
+    "arms": [
+      "B0",
+      "Direct8",
+      "Direct8_iter2",
+      "B1_sym2",
+      "B2",
+      "Free_rank2"
+    ],
+    "spsa_reps": 5,
+    "spsa_budget_steps": [
+      10,
+      25,
+      50,
+      100,
+      200
+    ],
+    "spsa_budget_trajectories": [
+      320,
+      800,
+      1600,
+      3200,
+      6400
+    ],
+    "light_non_self_averaging_control": {
+      "stage_id": 3,
+      "track": "Strong RowCol + g_bulk=0.5",
+      "n_confirm_chips_per_N": 30,
+      "arms": [
+        "B0",
+        "Direct8",
+        "Direct8_iter2"
+      ]
+    }
+  },
+  "spsa_and_dev_rules": {
+    "q_dual": 2,
+    "trajectories_per_step": 32,
+    "alpha": 0.602,
+    "gamma": 0.101,
+    "A_offset": 20.0,
+    "elem_max_step_clip": 10.0,
+    "free_rank2_scale_aware_clip_rms": 0.5,
+    "dev_8point_grids": {
+      "N=100": {
+        "B1_sym2": {
+          "a0": [
+            0.03,
+            0.1,
+            0.3,
+            1.0
+          ],
+          "c0": [
+            0.005,
+            0.02
+          ]
+        },
+        "B2": {
+          "a0": [
+            3.0,
+            10.0,
+            30.0,
+            100.0
+          ],
+          "c0": [
+            0.01,
+            0.05
+          ]
+        },
+        "Free_rank2": {
+          "a0": [
+            100.0,
+            300.0,
+            1000.0,
+            3000.0
+          ],
+          "c0": [
+            0.01,
+            0.05
+          ]
+        }
+      },
+      "N=200": {
+        "B1_sym2": {
+          "a0": [
+            0.03,
+            0.1,
+            0.3,
+            1.0
+          ],
+          "c0": [
+            0.005,
+            0.02
+          ]
+        },
+        "B2": {
+          "a0": [
+            3.0,
+            10.0,
+            30.0,
+            100.0
+          ],
+          "c0": [
+            0.01,
+            0.05
+          ]
+        },
+        "Free_rank2": {
+          "a0": [
+            100.0,
+            300.0,
+            1000.0,
+            3000.0
+          ],
+          "c0": [
+            0.01,
+            0.05
+          ]
+        }
+      },
+      "N=300": {
+        "B1_sym2": {
+          "a0": [
+            0.03,
+            0.1,
+            0.3,
+            1.0
+          ],
+          "c0": [
+            0.005,
+            0.02
+          ]
+        },
+        "B2": {
+          "a0": [
+            3.0,
+            10.0,
+            30.0,
+            100.0
+          ],
+          "c0": [
+            0.01,
+            0.05
+          ]
+        },
+        "Free_rank2": {
+          "a0": [
+            100.0,
+            300.0,
+            1000.0,
+            3000.0
+          ],
+          "c0": [
+            0.01,
+            0.05
+          ]
+        }
+      },
+      "N=1000": {
+        "B1_sym2": {
+          "a0": [
+            0.03,
+            0.1,
+            0.3,
+            1.0
+          ],
+          "c0": [
+            0.005,
+            0.02
+          ]
+        },
+        "B2": {
+          "a0": [
+            10.0,
+            30.0,
+            100.0,
+            300.0
+          ],
+          "c0": [
+            0.01,
+            0.05
+          ]
+        },
+        "Free_rank2": {
+          "a0": [
+            300.0,
+            1000.0,
+            3000.0,
+            10000.0
+          ],
+          "c0": [
+            0.01,
+            0.05
+          ]
+        }
+      }
+    },
+    "dev_selection_rule": "min across 5 dev chips of equal-weighted average of re-evaluated unperturbed train loss at step 50 and step 200; ties broken by smaller a0 then smaller c0; nonfinite -> inf; no grid expansion"
+  },
+  "evaluation_and_replay_rules": {
+    "static_pass": "max_abs_drift < 15.0 deg and min_r > 0.5*r* and finite",
+    "dynamic_hop_pass": "abs_err < 15.0 deg and r >= 0.0001 and finite",
+    "direct8_iter2_rule": "Round 1 on W -> C1; Round 2 on W + M C1 M^T / N -> dC2; final C = C1 + dC2; any undecodable/nonfinite observation in either round -> cal_failed=True",
+    "harmonic_wrap_flag_deg": 175.0,
+    "harmonic_e2_var_eps_rad2": 1e-10,
+    "bulk_spectral_radius_def": "max|eig((I - P_M) W (I - P_M))| where P_M = M M^T / N",
+    "cpu_fp64_replay_rule": {
+      "stage1": "All Direct8/Direct8_iter2 clean runs (600) + fixed chip 0..2 rep 0 across all (track, g_bulk, SPSA arm, budget) + all runs within +/-0.05 deg of 15 deg threshold",
+      "stage2": "N in {100,200,300}: all Direct8/Direct8_iter2 + fixed chip 0..2 rep 0 across SPSA arms/budgets; N=1000: first 3 chips across Direct8/Direct8_iter2 and fixed SPSA sample"
+    }
+  },
+  "reproduction_commands": [
+    "paper8_mve/.venv/bin/python paper8_mve/v1_4/step0_preregister_and_tests_v14.py",
+    "paper8_mve/.venv/bin/python paper8_mve/v1_4/step1_dev_lock_v14.py",
+    "paper8_mve/.venv/bin/python paper8_mve/v1_4/step2_run_stage1_b1.py",
+    "paper8_mve/.venv/bin/python paper8_mve/v1_4/step3_run_stage2_b2.py",
+    "paper8_mve/.venv/bin/python paper8_mve/v1_4/step4_replay_analyze_and_report_v14.py"
+  ],
+  "stage0_tests": {
+    "unit_a_direct8_iter2": {
+      "B0_drift_deg": 43.02097550891396,
+      "Direct8_drift_deg": 14.58920284395901,
+      "Direct8_iter2_drift_deg": 0.6391021137665552
+    },
+    "unit_bc_multiscale_rings_and_equiv": {
+      "100": {
+        "r_star": 1.6379023619937578,
+        "q4_delta": 0.005714285714285718,
+        "controls": {
+          "Ideal": {
+            "train_max_drift_deg": 2.948694217128729e-06,
+            "test_max_drift_deg": 2.2579985632260924e-06,
+            "test_min_r_ratio": 0.9999998584701704,
+            "static_pass": true,
+            "S30_pass_count": 30,
+            "S30_max_err_deg": 11.859169572945026
+          },
+          "Q4-only": {
+            "train_max_drift_deg": 2.9224478600640744e-06,
+            "test_max_drift_deg": 8.304327702851014e-06,
+            "test_min_r_ratio": 1.0089806730172368,
+            "static_pass": true,
+            "S30_pass_count": 30,
+            "S30_max_err_deg": 12.00537492492462
+          }
+        },
+        "arm_equiv_max_abs_diff_vs_fp64": {
+          "B1_sym2": 8.619569025203333e-08,
+          "B2": 1.069106126544428e-08,
+          "Free_rank2": 2.9077245937425555e-08
+        }
+      },
+      "200": {
+        "r_star": 1.6379023619937572,
+        "q4_delta": 0.002857142857142859,
+        "controls": {
+          "Ideal": {
+            "train_max_drift_deg": 5.897388140335227e-06,
+            "test_max_drift_deg": 2.529467287919944e-06,
+            "test_min_r_ratio": 0.999999628893307,
+            "static_pass": true,
+            "S30_pass_count": 30,
+            "S30_max_err_deg": 11.859169062178681
+          },
+          "Q4-only": {
+            "train_max_drift_deg": 2.913896454047448e-06,
+            "test_max_drift_deg": 9.874709121939534e-06,
+            "test_min_r_ratio": 1.011941457635357,
+            "static_pass": true,
+            "S30_pass_count": 30,
+            "S30_max_err_deg": 12.047651034953379
+          }
+        },
+        "arm_equiv_max_abs_diff_vs_fp64": {
+          "B1_sym2": 2.2335012561658374e-08,
+          "B2": 4.3973847878991945e-09,
+          "Free_rank2": 1.309525248655019e-08
+        }
+      },
+      "300": {
+        "r_star": 1.6379023619937578,
+        "q4_delta": 0.0019047619047619056,
+        "controls": {
+          "Ideal": {
+            "train_max_drift_deg": 8.846081748108657e-06,
+            "test_max_drift_deg": 1.282444370112697e-05,
+            "test_min_r_ratio": 0.9999999511746774,
+            "static_pass": true,
+            "S30_pass_count": 30,
+            "S30_max_err_deg": 11.859183834872857
+          },
+          "Q4-only": {
+            "train_max_drift_deg": 0.09190292914411041,
+            "test_max_drift_deg": 0.10902607390895043,
+            "test_min_r_ratio": 1.006795118972545,
+            "static_pass": true,
+            "S30_pass_count": 30,
+            "S30_max_err_deg": 12.002727325279421
+          }
+        },
+        "arm_equiv_max_abs_diff_vs_fp64": {
+          "B1_sym2": 1.1333924926359984e-07,
+          "B2": 2.3694129604309375e-08,
+          "Free_rank2": 3.208681969820229e-08
+        }
+      },
+      "1000": {
+        "r_star": 1.6379023619937574,
+        "q4_delta": 0.0005714285714285717,
+        "controls": {
+          "Ideal": {
+            "train_max_drift_deg": 5.897388739590708e-06,
+            "test_max_drift_deg": 1.0567610250102808e-05,
+            "test_min_r_ratio": 1.0000000625840524,
+            "static_pass": true,
+            "S30_pass_count": 30,
+            "S30_max_err_deg": 11.859168053076923
+          },
+          "Q4-only": {
+            "train_max_drift_deg": 8.78115572542974e-06,
+            "test_max_drift_deg": 1.087127570701508e-05,
+            "test_min_r_ratio": 1.0073938019254467,
+            "static_pass": true,
+            "S30_pass_count": 30,
+            "S30_max_err_deg": 11.978469428943441
+          }
+        },
+        "arm_equiv_max_abs_diff_vs_fp64": {
+          "B1_sym2": 6.48965012284286e-08,
+          "B2": 1.5330056668430396e-08,
+          "Free_rank2": 1.0850121551003386e-08
+        }
+      }
+    },
+    "unit_d_timing": {
+      "single_spsa_step_ms": {
+        "N=200_batch=50": {
+          "B1_sym2": 21.102,
+          "B2": 15.813,
+          "Free_rank2": 32.01
+        },
+        "N=1000_batch=10": {
+          "B1_sym2": 59.19,
+          "B2": 53.783,
+          "Free_rank2": 67.964
+        }
+      },
+      "rss_mb": 274.2
+    }
+  }
+}

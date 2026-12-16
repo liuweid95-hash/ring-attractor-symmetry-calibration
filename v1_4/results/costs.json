@@ -1,0 +1,85 @@
+{
+  "spec_version": "Paper 8 v1.4",
+  "generated_at_utc": "2026-12-15T16:25:57.345235+00:00",
+  "per_chip_calibration_trajectories": {
+    "B0": 0,
+    "Direct8": 8,
+    "Direct8_iter2": 16,
+    "SPSA_320": 320,
+    "SPSA_800": 800,
+    "SPSA_1600": 1600,
+    "SPSA_3200": 3200,
+    "SPSA_6400": 6400
+  },
+  "stage1_raw_costs": {
+    "direct_obs_trajectories": 4800,
+    "spsa_train_trajectories": 28800000,
+    "static_eval_trajectories": 79200,
+    "dyn_eval_sequences": 297000,
+    "harmonic64_trajectories": 345600
+  },
+  "stage2_raw_costs": {
+    "stage2_main_direct_obs_trajectories": 640,
+    "stage2_main_spsa_train_trajectories": 3840000,
+    "stage2_main_static_eval_trajectories": 24960,
+    "stage2_main_dyn_eval_sequences": 93600,
+    "stage2_main_harmonic64_trajectories": 84480,
+    "stage2_light_direct_obs_trajectories": 1920,
+    "stage2_light_static_eval_trajectories": 2880,
+    "stage2_light_dyn_eval_sequences": 10800,
+    "stage2_light_harmonic64_trajectories": 23040
+  },
+  "dev_raw_costs": {
+    "dev_spsa_train_total": 10752000,
+    "dev_snap_reeval_total": 26880
+  },
+  "phase_table": [
+    {
+      "phase": "Step 1: Dev Hyperparam Lock (S1+S2, 5 dev chips/cond)",
+      "cal_or_train_trajectories": 10752000,
+      "eval_static_and_harm_trajectories": 26880,
+      "eval_dyn_sequences": 0,
+      "elapsed_sec": 305.25,
+      "peak_rss_mb": 971.64
+    },
+    {
+      "phase": "Step 2: Stage 1 Bulk Noise Confirm (2 tracks x 5 g x 30 chips)",
+      "cal_or_train_trajectories": 28804800,
+      "eval_static_and_harm_trajectories": 424800,
+      "eval_dyn_sequences": 297000,
+      "elapsed_sec": 540.753,
+      "peak_rss_mb": 835.47
+    },
+    {
+      "phase": "Step 3A: Stage 2 Main Scale Confirm (4 N x 10 chips x 5 budgets)",
+      "cal_or_train_trajectories": 3840640,
+      "eval_static_and_harm_trajectories": 109440,
+      "eval_dyn_sequences": 93600,
+      "elapsed_sec": 345.464,
+      "peak_rss_mb": 1246.27
+    },
+    {
+      "phase": "Step 3B: Stage 2 Light Non-Self-Avg Control (4 N x 30 chips, g=0.5)",
+      "cal_or_train_trajectories": 1920,
+      "eval_static_and_harm_trajectories": 25920,
+      "eval_dyn_sequences": 10800,
+      "elapsed_sec": 6.392,
+      "peak_rss_mb": 1246.27
+    },
+    {
+      "phase": "Step 4: CPU fp64 Replay + Analysis + Figures + Report",
+      "cal_or_train_trajectories": 0,
+      "eval_static_and_harm_trajectories": 28064,
+      "eval_dyn_sequences": 102780,
+      "elapsed_sec": 85.415,
+      "peak_rss_mb": 356.58
+    }
+  ],
+  "totals": {
+    "total_cal_or_train_trajectories": 43399360,
+    "total_eval_static_and_harm_trajectories": 615104,
+    "total_eval_dyn_sequences": 504180,
+    "total_wall_clock_sec": 1283.274,
+    "max_peak_rss_mb": 1246.27
+  }
+}

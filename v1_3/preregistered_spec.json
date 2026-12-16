@@ -1,0 +1,1069 @@
+{
+  "spec_version": "Paper 8 v1.3",
+  "lock_stage": "Lock 1 (pre-dev, pre-confirm)",
+  "frozen_at_utc": "2026-12-15T15:21:24.696871+00:00",
+  "environment": {
+    "cpu_brand": "Apple M5",
+    "memory_gb": 16.0,
+    "platform": "macOS-27.0-arm64-arm-64bit",
+    "machine": "arm64",
+    "python_version": "3.12.16",
+    "numpy_version": "2.5.5",
+    "scipy_version": "1.18.1",
+    "mlx_version": "0.32.5",
+    "matplotlib_version": "3.11.2",
+    "mlx_default_device": "Device(gpu, 0)",
+    "mlx_metal_available": true,
+    "mlx_enable_tf32": "0",
+    "dtype": "float32"
+  },
+  "readonly_input_hashes_before": {
+    "v1_1": {
+      "core.py": "5d611baf63b2786298b33da1eb2ee47d66d6063701d7a119761c119ca4de5fc9",
+      "spsa.py": "600ed14b31fa07428f06946c04af2fe94268411d4e78d1a8a29f4903b5b98694",
+      "run_experiment.py": "4629b65afa21f95e44cf61b79715ab9a461ea83296975343e16fa64e54424111",
+      "results/benchmark_timing.json": "9f0629d34df575029c68ad9645cd62b8897170bb4ba7fbf3ba49839fe64375ad",
+      "results/paired_chips.csv": "a0d60d5240165a4616ea2c3ebd53ae6262d84f7bd1ddaf71b1412c9c2627dd19",
+      "results/summary_report.json": "b0e4ed76a2343a5b148ef97c269850fc4ea800047c9f1b80dec79d7566c30b01"
+    },
+    "v1_2": {
+      "core_v12.py": "44fb911254ac2565e435805fee5862a916de02e535e7e3481d25ba23cb777952",
+      "spsa_v12.py": "3252f76e8d6388109cbb8d260963f56d7b8a0df2c8131816e6aa67ed2c543867",
+      "preregistered_spec.json": "bcf036528f328fc48d2199a68c393e0897827ad0ae70ef5ef0dc8ce5e8a2f7b3",
+      "dev_locked_hyperparams.json": "e7575fe87fd919f8f2483f596e20acf75fcec538e09c9de3392f3b71a3f3334f",
+      "checkpoints/frozen_params_6400.npz": "929b8a395ff7545040a50358aa2fbbc6e2aa3dd8a35e0d670578fa0a4b52dfcf",
+      "results/summary_report.json": "425dfe27c2aaefc6240b02923851e2171e66591ecb071519744c3b78235494eb",
+      "results/Paper8_MVE_v1_2_Report.md": "8cb5f0006cb1d56d76cf5379d773b1998caa7776805df9f672c56a822e70df41"
+    }
+  },
+  "v1_2_required_hashes_verified": {
+    "preregistered_spec.json": "bcf036528f328fc48d2199a68c393e0897827ad0ae70ef5ef0dc8ce5e8a2f7b3",
+    "dev_locked_hyperparams.json": "e7575fe87fd919f8f2483f596e20acf75fcec538e09c9de3392f3b71a3f3334f",
+    "checkpoints/frozen_params_6400.npz": "929b8a395ff7545040a50358aa2fbbc6e2aa3dd8a35e0d670578fa0a4b52dfcf"
+  },
+  "v1_3_code_sha256": {
+    "core_v13.py": "1f8afaf28778b29984f55144b891053b72f3bf0a90a0771f3bbcddb26ac52e3c",
+    "spsa_v13.py": "aecacdc4bac56dc1db1f929f53a8b27076e1be4ff8f8f9fa8d059130431a443c",
+    "step0_preregister_and_tests.py": "ee4af33f044143bce2c55b3e452f9621a81895b0422f898361b05329231f2bea",
+    "step1_dev_lock_stage2.py": "788c61cb9e58939f908d05b778f7eacd24c5d780ce3fe622a8ff5dbe8409a2a0",
+    "step2_run_stage1.py": "fb22e07f58cae6c5f2f2c267e6bf172b7f4522f5c7100c84a43f99f3cf717e24",
+    "step3_run_stage2.py": "5ac703bde515e435e9bd93afd930ea65fb0da3b7f51048c7e3155528d873c365",
+    "step4_replay_analyze_and_package.py": "4fd84ad59e098ffe0b9281407264d32fa9db8697a0fed4d5bddb6d392aa66d6a",
+    "replay_verify.py": "96ca6a1f8a8b904c3426d72e8e4c8b76e5a4a108c037812c4556f5a186b08ad6"
+  },
+  "model": {
+    "N": 200,
+    "g_ring": 2.0,
+    "dt": 0.1,
+    "T_hold": 100,
+    "T_pulse": 15,
+    "T_settle": 60,
+    "r_star": 1.6379023619937572,
+    "q4_delta": 0.002857142857142859,
+    "A_p_fixed": 4.4719260710477835,
+    "regimes": {
+      "moderate": {
+        "id": 1,
+        "sigma_rc": 0.15,
+        "sigma_off": 0.2
+      },
+      "strong": {
+        "id": 2,
+        "sigma_rc": 0.3,
+        "sigma_off": 0.5
+      }
+    },
+    "train_angles_deg": [
+      0.0,
+      45.0,
+      90.0,
+      135.0,
+      180.0,
+      225.0,
+      270.0,
+      315.0
+    ],
+    "test_angles_deg": [
+      22.5,
+      67.5,
+      112.5,
+      157.5,
+      202.5,
+      247.5,
+      292.5,
+      337.5
+    ],
+    "harmonic_angles_count": 64,
+    "phi_lam_formula": "phi_lam(x) = tanh(x) + lam * |tanh(x)|",
+    "stage2_lambdas": [
+      0.0,
+      0.25,
+      1.0
+    ]
+  },
+  "rng_specification": {
+    "generator": "numpy.random.Generator(PCG64(SeedSequence([9132026, stage, regime, role, chip_id, arm_id, rep])))",
+    "seed_root": 9132026,
+    "role_ids": {
+      "dev_chips": 1,
+      "confirm_chips": 2,
+      "spsa": 3,
+      "sequences": 4,
+      "meas_noise": 5,
+      "bootstrap": 6
+    },
+    "regime_ids": {
+      "moderate": 1,
+      "strong": 2
+    },
+    "arm_ids_confirm": {
+      "B0": 0,
+      "B1_sym2": 1,
+      "B1": 2,
+      "B1_sym2+bias": 3,
+      "B1+": 4,
+      "Direct4": 11,
+      "Direct8": 12,
+      "Direct8+bias": 13
+    },
+    "arm_ids_dev": {
+      "B1_sym2": 101,
+      "B1": 102,
+      "B1_sym2+bias": 103,
+      "B1+": 104
+    },
+    "spsa_param_dims": {
+      "B1_sym2": 2,
+      "B1": 4,
+      "B1_sym2+bias": 4,
+      "B1+": 6
+    },
+    "stage2_dev_rep_mapping": "rep = grid_idx (0..7) for (a0, c0) in cartesian(STAGE2_DEV_A0_GRID, STAGE2_DEV_C0_GRID), shared across lambdas",
+    "stage1_noise_mapping": "stage=1, regime=reg_id, role=5, chip_id=cid, arm_id=1(sigma=1deg)/2(sigma=3deg), rep=0..19; Direct4 shares first 4 noise angles with Direct8"
+  },
+  "sequences": {
+    "alphabet_deg": [
+      -144.0,
+      -108.0,
+      -72.0,
+      72.0,
+      108.0,
+      144.0
+    ],
+    "S30_draws_needed": 1,
+    "S30_deg": [
+      [
+        -144.0,
+        -144.0,
+        -108.0,
+        -108.0,
+        144.0
+      ],
+      [
+        108.0,
+        144.0,
+        -72.0,
+        108.0,
+        144.0
+      ],
+      [
+        144.0,
+        144.0,
+        108.0,
+        -72.0,
+        108.0
+      ],
+      [
+        -108.0,
+        -72.0,
+        -108.0,
+        -144.0,
+        -144.0
+      ],
+      [
+        -144.0,
+        -144.0,
+        72.0,
+        -144.0,
+        72.0
+      ],
+      [
+        72.0,
+        144.0,
+        -144.0,
+        -144.0,
+        72.0
+      ],
+      [
+        108.0,
+        72.0,
+        -144.0,
+        -72.0,
+        144.0
+      ],
+      [
+        -144.0,
+        -108.0,
+        72.0,
+        -108.0,
+        108.0
+      ],
+      [
+        -72.0,
+        108.0,
+        108.0,
+        -144.0,
+        -108.0
+      ],
+      [
+        72.0,
+        108.0,
+        -108.0,
+        108.0,
+        -108.0
+      ],
+      [
+        -108.0,
+        -108.0,
+        -72.0,
+        -108.0,
+        -72.0
+      ],
+      [
+        -108.0,
+        -72.0,
+        144.0,
+        144.0,
+        -144.0
+      ],
+      [
+        108.0,
+        -72.0,
+        144.0,
+        -144.0,
+        72.0
+      ],
+      [
+        144.0,
+        -108.0,
+        72.0,
+        -108.0,
+        -108.0
+      ],
+      [
+        -72.0,
+        72.0,
+        -72.0,
+        -72.0,
+        108.0
+      ],
+      [
+        72.0,
+        -72.0,
+        144.0,
+        72.0,
+        -108.0
+      ],
+      [
+        -72.0,
+        72.0,
+        -108.0,
+        144.0,
+        -72.0
+      ],
+      [
+        -72.0,
+        72.0,
+        -144.0,
+        108.0,
+        -72.0
+      ],
+      [
+        -108.0,
+        -144.0,
+        108.0,
+        72.0,
+        72.0
+      ],
+      [
+        72.0,
+        -144.0,
+        72.0,
+        144.0,
+        108.0
+      ],
+      [
+        -108.0,
+        108.0,
+        -108.0,
+        108.0,
+        -72.0
+      ],
+      [
+        -144.0,
+        -72.0,
+        -144.0,
+        108.0,
+        -144.0
+      ],
+      [
+        72.0,
+        144.0,
+        144.0,
+        72.0,
+        144.0
+      ],
+      [
+        -144.0,
+        144.0,
+        -72.0,
+        144.0,
+        -108.0
+      ],
+      [
+        144.0,
+        108.0,
+        72.0,
+        72.0,
+        -144.0
+      ],
+      [
+        144.0,
+        -144.0,
+        144.0,
+        -72.0,
+        108.0
+      ],
+      [
+        108.0,
+        72.0,
+        -72.0,
+        72.0,
+        144.0
+      ],
+      [
+        144.0,
+        108.0,
+        108.0,
+        -108.0,
+        -144.0
+      ],
+      [
+        -72.0,
+        -108.0,
+        108.0,
+        -72.0,
+        -72.0
+      ],
+      [
+        108.0,
+        -108.0,
+        -144.0,
+        144.0,
+        72.0
+      ]
+    ],
+    "S30_sha256": "5be87b3cadc78bde9f37349b7dcc0264a844ac7dee30a55878b72cf7fc3faed1",
+    "S30_start_deg": 22.5,
+    "rotated_start_offsets_deg": [
+      0.0,
+      9.0,
+      18.0,
+      27.0
+    ],
+    "rotated_starts_deg": [
+      22.5,
+      31.5,
+      40.5,
+      49.5
+    ],
+    "target_direction_coverage": {
+      "n_unique_total_across_all_starts": 40,
+      "per_start": {
+        "22.5": {
+          "n_unique_targets": 10,
+          "targets_deg": [
+            22.5,
+            58.5,
+            94.5,
+            130.5,
+            166.5,
+            202.5,
+            238.5,
+            274.5,
+            310.5,
+            346.5
+          ]
+        },
+        "31.5": {
+          "n_unique_targets": 10,
+          "targets_deg": [
+            31.5,
+            67.5,
+            103.5,
+            139.5,
+            175.5,
+            211.5,
+            247.5,
+            283.5,
+            319.5,
+            355.5
+          ]
+        },
+        "40.5": {
+          "n_unique_targets": 10,
+          "targets_deg": [
+            4.5,
+            40.5,
+            76.5,
+            112.5,
+            148.5,
+            184.5,
+            220.5,
+            256.5,
+            292.5,
+            328.5
+          ]
+        },
+        "49.5": {
+          "n_unique_targets": 10,
+          "targets_deg": [
+            13.5,
+            49.5,
+            85.5,
+            121.5,
+            157.5,
+            193.5,
+            229.5,
+            265.5,
+            301.5,
+            337.5
+          ]
+        }
+      }
+    },
+    "old30_v1_2_sha256": "55d6f47d01e4fce8ff03610f65e28de49ad45d0428f5c97e202b240e7fcdea5e"
+  },
+  "stage1_design": {
+    "n_chips_per_regime": 100,
+    "regimes": [
+      "moderate",
+      "strong"
+    ],
+    "arms": [
+      "B0",
+      "Direct4",
+      "Direct8",
+      "B1_sym2",
+      "B1"
+    ],
+    "spsa_reps": 5,
+    "spsa_budget_steps": [
+      50,
+      200
+    ],
+    "spsa_budget_trajectories": [
+      1600,
+      6400
+    ],
+    "spsa_locked_hyperparams": {
+      "moderate": {
+        "B1_sym2": {
+          "a0": 0.3,
+          "c0": 0.005
+        },
+        "B1": {
+          "a0": 1.0,
+          "c0": 0.005
+        }
+      },
+      "strong": {
+        "B1_sym2": {
+          "a0": 0.1,
+          "c0": 0.005
+        },
+        "B1": {
+          "a0": 0.3,
+          "c0": 0.02
+        }
+      }
+    },
+    "noise_diagnostic": {
+      "sigmas_deg": [
+        1.0,
+        3.0
+      ],
+      "reps_per_chip": 20,
+      "first_4_angles_shared_between_D4_D8": true,
+      "eval_set": "S30 only"
+    },
+    "primary_estimand": "Strong regime, S30 (start 22.5 deg): paired chip mean difference Direct8 - B1_sym2(1600 traj, avg over 5 seeds) in percentage points, with 10,000 chip-paired bootstrap percentile 95% CI",
+    "precalibration_risk_plan": {
+      "risk_score": "RMS of 8-angle residual D + 5*(q*cos(2t) - p*sin(2t)) from clean initial observation",
+      "baseline_score": "RMS of raw 8-angle signed drift D",
+      "metric": "Spearman correlation with Direct8 S30 failure rate on strong regime (100 chips), difference of correlations with 10,000 chip-paired bootstrap 95% CI, and Top-20 failure capture share (tie-break by ascending chip_id)"
+    }
+  },
+  "stage2_design": {
+    "regime": "strong",
+    "n_dev_chips": 5,
+    "n_confirm_chips": 50,
+    "lambdas": [
+      0.0,
+      0.25,
+      1.0
+    ],
+    "arms": [
+      "B0",
+      "Direct8",
+      "Direct8+bias",
+      "B1_sym2",
+      "B1_sym2+bias",
+      "B1",
+      "B1+"
+    ],
+    "spsa_arms": [
+      "B1_sym2",
+      "B1_sym2+bias",
+      "B1",
+      "B1+"
+    ],
+    "spsa_reps": 5,
+    "dev_grid": {
+      "a0": [
+        0.03,
+        0.1,
+        0.3,
+        1.0
+      ],
+      "c0": [
+        0.005,
+        0.02
+      ],
+      "selection_rule": "min across 5 dev chips of equal-weighted average of re-evaluated unperturbed train loss at step 50 and step 200; ties broken by smaller a0 then smaller c0; nonfinite -> inf; no grid expansion"
+    },
+    "primary_mechanism_contrast": "G_0.25 - G_0 on S30 at 1,600 trajectories, where G_lam = pass_rate(B1_sym2+bias) - pass_rate(B1_sym2) per chip (avg over 5 seeds), with 10,000 chip-paired bootstrap 95% CI"
+  },
+  "spsa_schedule": {
+    "q_dual": 2,
+    "trajectories_per_step": 32,
+    "alpha": 0.602,
+    "gamma": 0.101,
+    "A_offset": 20.0,
+    "max_step_clip": 10.0
+  },
+  "evaluation_and_exception_rules": {
+    "static_pass": "max_abs_drift < 15.0 deg and min_r > 0.5*r* and finite",
+    "dynamic_hop_pass": "abs_err < 15.0 deg and r >= 0.0001 and finite",
+    "dynamic_seq_pass": "all 5 hops pass",
+    "direct_calibration_failure": "if any required angle observation is nonfinite or r < 1e-4 -> cal_failed=True, static_pass=False, dyn_seq_pass=0, continuous metrics NA with denominator reported; B0 preserved",
+    "harmonic_wrap_flag_deg": 175.0,
+    "harmonic_e2_var_eps_rad2": 1e-10,
+    "cpu_fp64_replay_rule": {
+      "stage1_clean_direct_all": "All 2 regimes x 100 chips x {Direct4, Direct8} = 400 runs (static + S30)",
+      "fixed_spsa_sample": "Every stage, regime, lambda, SPSA arm, budget at chip_id 0..4 and rep 0 (plus Stage 2 Direct8/Direct8+bias chips 0..4)",
+      "near_15deg_boundary": "All runs with any static angle or S30 hop within +/-0.05 deg of 15.0 deg (dynamic boundary replays full 5-hop sequence for touching sequences)"
+    }
+  },
+  "planned_budget_verification": {
+    "stage1_spsa_train": 12800000,
+    "stage1_direct_obs": 2400,
+    "stage2_dev_spsa_train": 3072000,
+    "stage2_dev_snap_reeval": 7680,
+    "stage2_confirm_spsa_train": 19200000,
+    "stage2_direct_shared_obs": 1200,
+    "total_cal_and_dev_static_trajectories": 35083280
+  },
+  "reproduction_commands": [
+    "paper8_mve/.venv/bin/python paper8_mve/v1_3/step0_preregister_and_tests.py",
+    "paper8_mve/.venv/bin/python paper8_mve/v1_3/step1_dev_lock_stage2.py",
+    "paper8_mve/.venv/bin/python paper8_mve/v1_3/step2_run_stage1.py",
+    "paper8_mve/.venv/bin/python paper8_mve/v1_3/step3_run_stage2.py",
+    "paper8_mve/.venv/bin/python paper8_mve/v1_3/step4_replay_analyze_and_package.py"
+  ],
+  "stage0_tests": {
+    "unit_a_direct_synthetic": {
+      "passed": true,
+      "K4_K8_second_harmonic_ok": true,
+      "K8_first_harmonic_bias_ok": true
+    },
+    "unit_b_old60_direct8_regression": {
+      "moderate": {
+        "target_of_900": 899,
+        "mlx_fp32_pass_of_900": 899,
+        "cpu_fp64_pass_of_900": 899,
+        "matches_target_mlx": true,
+        "matches_target_cpu": true,
+        "max_abs_C_diff_direct4_vs_direct8": 0.0,
+        "per_chip_pass_counts_mlx": [
+          30,
+          30,
+          30,
+          30,
+          30,
+          30,
+          30,
+          30,
+          30,
+          30,
+          30,
+          30,
+          30,
+          30,
+          30,
+          30,
+          30,
+          30,
+          30,
+          30,
+          30,
+          30,
+          30,
+          30,
+          30,
+          30,
+          30,
+          30,
+          29,
+          30
+        ]
+      },
+      "strong": {
+        "target_of_900": 846,
+        "mlx_fp32_pass_of_900": 846,
+        "cpu_fp64_pass_of_900": 846,
+        "matches_target_mlx": true,
+        "matches_target_cpu": true,
+        "max_abs_C_diff_direct4_vs_direct8": 0.0,
+        "per_chip_pass_counts_mlx": [
+          30,
+          30,
+          30,
+          30,
+          30,
+          30,
+          30,
+          26,
+          30,
+          30,
+          16,
+          30,
+          30,
+          30,
+          30,
+          30,
+          30,
+          30,
+          30,
+          30,
+          21,
+          30,
+          30,
+          28,
+          30,
+          17,
+          30,
+          30,
+          30,
+          18
+        ]
+      }
+    },
+    "unit_c_phi_lam_and_controls": {
+      "phi_lam_ideal_checks": {
+        "0.0": {
+          "max_step1_proj_diff_vs_lam0_fp64": {
+            "0.8r*": 0.0,
+            "1.0r*": 0.0,
+            "1.2r*": 0.0
+          },
+          "radial_100steps_fp64": {
+            "0.8r*": {
+              "init_r": 1.3103218895950057,
+              "end_r_min": 1.6378080952846872,
+              "end_r_max": 1.6378080952846896,
+              "closer_to_r_star": true
+            },
+            "1.0r*": {
+              "init_r": 1.6379023619937572,
+              "end_r_min": 1.6379023619937567,
+              "end_r_max": 1.6379023619937592,
+              "closer_to_r_star": true
+            },
+            "1.2r*": {
+              "init_r": 1.9654828343925086,
+              "end_r_min": 1.6379824428930363,
+              "end_r_max": 1.637982442893039,
+              "closer_to_r_star": true
+            }
+          }
+        },
+        "0.25": {
+          "max_step1_proj_diff_vs_lam0_fp64": {
+            "0.8r*": 4.440892098500626e-16,
+            "1.0r*": 4.440892098500626e-16,
+            "1.2r*": 4.440892098500626e-16
+          },
+          "radial_100steps_fp64": {
+            "0.8r*": {
+              "init_r": 1.3103218895950057,
+              "end_r_min": 1.6378080952846872,
+              "end_r_max": 1.6378080952846896,
+              "closer_to_r_star": true
+            },
+            "1.0r*": {
+              "init_r": 1.6379023619937572,
+              "end_r_min": 1.6379023619937567,
+              "end_r_max": 1.637902361993759,
+              "closer_to_r_star": true
+            },
+            "1.2r*": {
+              "init_r": 1.9654828343925086,
+              "end_r_min": 1.6379824428930363,
+              "end_r_max": 1.637982442893039,
+              "closer_to_r_star": true
+            }
+          }
+        },
+        "1.0": {
+          "max_step1_proj_diff_vs_lam0_fp64": {
+            "0.8r*": 2.220446049250313e-16,
+            "1.0r*": 4.440892098500626e-16,
+            "1.2r*": 6.661338147750939e-16
+          },
+          "radial_100steps_fp64": {
+            "0.8r*": {
+              "init_r": 1.3103218895950057,
+              "end_r_min": 1.6378080952846872,
+              "end_r_max": 1.63780809528469,
+              "closer_to_r_star": true
+            },
+            "1.0r*": {
+              "init_r": 1.6379023619937572,
+              "end_r_min": 1.6379023619937567,
+              "end_r_max": 1.6379023619937592,
+              "closer_to_r_star": true
+            },
+            "1.2r*": {
+              "init_r": 1.9654828343925086,
+              "end_r_min": 1.6379824428930365,
+              "end_r_max": 1.6379824428930394,
+              "closer_to_r_star": true
+            }
+          }
+        }
+      },
+      "pure_relu_neutral_radius_control": {
+        "0.8r*": {
+          "init_r": 1.3103218895950057,
+          "end_r_mean": 1.310321889595006,
+          "max_abs_radial_change": 1.1102230246251565e-15
+        },
+        "1.0r*": {
+          "init_r": 1.6379023619937572,
+          "end_r_mean": 1.6379023619937576,
+          "max_abs_radial_change": 1.9984014443252818e-15
+        },
+        "1.2r*": {
+          "init_r": 1.9654828343925086,
+          "end_r_mean": 1.965482834392509,
+          "max_abs_radial_change": 1.5543122344752192e-15
+        }
+      },
+      "controls_performance": {
+        "0.0": {
+          "Ideal": {
+            "train_max_drift_deg": 5.897388140335227e-06,
+            "test_max_drift_deg": 2.529467287919944e-06,
+            "test_min_r_ratio": 0.999999628893307,
+            "static_pass": true,
+            "S30_by_start_deg": {
+              "22.5": {
+                "seq_pass_count": 30,
+                "seq_pass_rate": 1.0,
+                "hop_acc": 1.0,
+                "max_err_deg": 11.859169062178681,
+                "min_r_ratio": 1.0082794334039789
+              },
+              "31.5": {
+                "seq_pass_count": 30,
+                "seq_pass_rate": 1.0,
+                "hop_acc": 1.0,
+                "max_err_deg": 11.859193631099899,
+                "min_r_ratio": 1.0082787718863624
+              },
+              "40.5": {
+                "seq_pass_count": 30,
+                "seq_pass_rate": 1.0,
+                "hop_acc": 1.0,
+                "max_err_deg": 11.859170898549088,
+                "min_r_ratio": 1.0082794432118383
+              },
+              "49.5": {
+                "seq_pass_count": 30,
+                "seq_pass_rate": 1.0,
+                "hop_acc": 1.0,
+                "max_err_deg": 11.859164076140152,
+                "min_r_ratio": 1.0082789684583056
+              }
+            },
+            "old30_at_22p5": {
+              "seq_pass_count": 30,
+              "seq_pass_rate": 1.0,
+              "hop_acc": 1.0,
+              "max_err_deg": 11.86330536884544
+            }
+          },
+          "Q4-only": {
+            "train_max_drift_deg": 2.913896454047448e-06,
+            "test_max_drift_deg": 9.874709121939534e-06,
+            "test_min_r_ratio": 1.011941457635357,
+            "static_pass": true,
+            "S30_by_start_deg": {
+              "22.5": {
+                "seq_pass_count": 30,
+                "seq_pass_rate": 1.0,
+                "hop_acc": 1.0,
+                "max_err_deg": 12.047651034953379,
+                "min_r_ratio": 1.0199938333362926
+              },
+              "31.5": {
+                "seq_pass_count": 30,
+                "seq_pass_rate": 1.0,
+                "hop_acc": 1.0,
+                "max_err_deg": 12.047656074581303,
+                "min_r_ratio": 1.0199937927940375
+              },
+              "40.5": {
+                "seq_pass_count": 30,
+                "seq_pass_rate": 1.0,
+                "hop_acc": 1.0,
+                "max_err_deg": 12.047651074228256,
+                "min_r_ratio": 1.0199936822217524
+              },
+              "49.5": {
+                "seq_pass_count": 30,
+                "seq_pass_rate": 1.0,
+                "hop_acc": 1.0,
+                "max_err_deg": 12.04764686497587,
+                "min_r_ratio": 1.019993896687722
+              }
+            },
+            "old30_at_22p5": {
+              "seq_pass_count": 30,
+              "seq_pass_rate": 1.0,
+              "hop_acc": 1.0,
+              "max_err_deg": 12.050928436506672
+            }
+          }
+        },
+        "0.25": {
+          "Ideal": {
+            "train_max_drift_deg": 5.897387529668729e-06,
+            "test_max_drift_deg": 4.125289647161221e-06,
+            "test_min_r_ratio": 0.999999710060986,
+            "static_pass": true,
+            "S30_by_start_deg": {
+              "22.5": {
+                "seq_pass_count": 30,
+                "seq_pass_rate": 1.0,
+                "hop_acc": 1.0,
+                "max_err_deg": 11.859165977819613,
+                "min_r_ratio": 1.0082793786102529
+              },
+              "31.5": {
+                "seq_pass_count": 30,
+                "seq_pass_rate": 1.0,
+                "hop_acc": 1.0,
+                "max_err_deg": 11.859190793967288,
+                "min_r_ratio": 1.0082788141279135
+              },
+              "40.5": {
+                "seq_pass_count": 30,
+                "seq_pass_rate": 1.0,
+                "hop_acc": 1.0,
+                "max_err_deg": 11.859174919304081,
+                "min_r_ratio": 1.0082793762966684
+              },
+              "49.5": {
+                "seq_pass_count": 30,
+                "seq_pass_rate": 1.0,
+                "hop_acc": 1.0,
+                "max_err_deg": 11.859160803936133,
+                "min_r_ratio": 1.0082789640065006
+              }
+            },
+            "old30_at_22p5": {
+              "seq_pass_count": 30,
+              "seq_pass_rate": 1.0,
+              "hop_acc": 1.0,
+              "max_err_deg": 11.863303501885373
+            }
+          },
+          "Q4-only": {
+            "train_max_drift_deg": 5.82779377582817e-06,
+            "test_max_drift_deg": 8.624323054908683e-06,
+            "test_min_r_ratio": 1.0119415921183623,
+            "static_pass": true,
+            "S30_by_start_deg": {
+              "22.5": {
+                "seq_pass_count": 30,
+                "seq_pass_rate": 1.0,
+                "hop_acc": 1.0,
+                "max_err_deg": 12.04765201523584,
+                "min_r_ratio": 1.0199938954255432
+              },
+              "31.5": {
+                "seq_pass_count": 30,
+                "seq_pass_rate": 1.0,
+                "hop_acc": 1.0,
+                "max_err_deg": 12.047656074581303,
+                "min_r_ratio": 1.0199937927940375
+              },
+              "40.5": {
+                "seq_pass_count": 30,
+                "seq_pass_rate": 1.0,
+                "hop_acc": 1.0,
+                "max_err_deg": 12.047651074228256,
+                "min_r_ratio": 1.0199937492139084
+              },
+              "49.5": {
+                "seq_pass_count": 30,
+                "seq_pass_rate": 1.0,
+                "hop_acc": 1.0,
+                "max_err_deg": 12.047648590202211,
+                "min_r_ratio": 1.0199938260702772
+              }
+            },
+            "old30_at_22p5": {
+              "seq_pass_count": 30,
+              "seq_pass_rate": 1.0,
+              "hop_acc": 1.0,
+              "max_err_deg": 12.050930279160664
+            }
+          }
+        },
+        "1.0": {
+          "Ideal": {
+            "train_max_drift_deg": 8.846081741747548e-06,
+            "test_max_drift_deg": 3.7947843557141557e-06,
+            "test_min_r_ratio": 0.9999996428194806,
+            "static_pass": true,
+            "S30_by_start_deg": {
+              "22.5": {
+                "seq_pass_count": 30,
+                "seq_pass_rate": 1.0,
+                "hop_acc": 1.0,
+                "max_err_deg": 11.859170588262403,
+                "min_r_ratio": 1.0082793786102529
+              },
+              "31.5": {
+                "seq_pass_count": 30,
+                "seq_pass_rate": 1.0,
+                "hop_acc": 1.0,
+                "max_err_deg": 11.859190793967288,
+                "min_r_ratio": 1.0082787718863624
+              },
+              "40.5": {
+                "seq_pass_count": 30,
+                "seq_pass_rate": 1.0,
+                "hop_acc": 1.0,
+                "max_err_deg": 11.859171647100037,
+                "min_r_ratio": 1.0082793619829222
+              },
+              "49.5": {
+                "seq_pass_count": 30,
+                "seq_pass_rate": 1.0,
+                "hop_acc": 1.0,
+                "max_err_deg": 11.859178191508391,
+                "min_r_ratio": 1.0082789640065006
+              }
+            },
+            "old30_at_22p5": {
+              "seq_pass_count": 30,
+              "seq_pass_rate": 1.0,
+              "hop_acc": 1.0,
+              "max_err_deg": 11.863303598779593
+            }
+          },
+          "Q4-only": {
+            "train_max_drift_deg": 4.426134522225164e-06,
+            "test_max_drift_deg": 9.874709121939534e-06,
+            "test_min_r_ratio": 1.011941457635357,
+            "static_pass": true,
+            "S30_by_start_deg": {
+              "22.5": {
+                "seq_pass_count": 30,
+                "seq_pass_rate": 1.0,
+                "hop_acc": 1.0,
+                "max_err_deg": 12.047650030677564,
+                "min_r_ratio": 1.0199938882590585
+              },
+              "31.5": {
+                "seq_pass_count": 30,
+                "seq_pass_rate": 1.0,
+                "hop_acc": 1.0,
+                "max_err_deg": 12.047656074581303,
+                "min_r_ratio": 1.0199937927940375
+              },
+              "40.5": {
+                "seq_pass_count": 30,
+                "seq_pass_rate": 1.0,
+                "hop_acc": 1.0,
+                "max_err_deg": 12.047651074228256,
+                "min_r_ratio": 1.0199936822217524
+              },
+              "49.5": {
+                "seq_pass_count": 30,
+                "seq_pass_rate": 1.0,
+                "hop_acc": 1.0,
+                "max_err_deg": 12.047651833028695,
+                "min_r_ratio": 1.019993896687722
+              }
+            },
+            "old30_at_22p5": {
+              "seq_pass_count": 30,
+              "seq_pass_rate": 1.0,
+              "hop_acc": 1.0,
+              "max_err_deg": 12.050928517336201
+            }
+          }
+        }
+      }
+    },
+    "unit_d_equiv_and_timing": {
+      "mlx_vs_cpu64_max_abs_diff": {
+        "0.0": {
+          "B1_sym2": 5.541808523190639e-08,
+          "B1": 1.42334742825323e-07,
+          "B1_sym2+bias": 1.2773740831750757e-07,
+          "B1+": 9.04918528998877e-08
+        },
+        "0.25": {
+          "B1_sym2": 3.342989746135672e-08,
+          "B1": 8.596565759244612e-08,
+          "B1_sym2+bias": 1.2230830559456507e-07,
+          "B1+": 1.282610253561245e-07
+        },
+        "1.0": {
+          "B1_sym2": 4.773764264442981e-08,
+          "B1": 5.3775141978240626e-08,
+          "B1_sym2+bias": 1.599262443030547e-07,
+          "B1+": 1.1147801459721052e-07
+        }
+      },
+      "microbench": {
+        "spsa_step_M50_ms": 20.7214,
+        "s30_eval_M50_sec": 0.0732,
+        "cpu64_s30_per_run_ms": 13.331,
+        "current_rss_mb": 171.98
+      },
+      "estimated_wall_time_sec": {
+        "training_all_5480_runs": 454.2,
+        "dynamic_eval_all_sets": 104.3,
+        "cpu_fp64_replay_est_650_runs": 8.7,
+        "total_estimated_min": 9.45
+      }
+    }
+  }
+}

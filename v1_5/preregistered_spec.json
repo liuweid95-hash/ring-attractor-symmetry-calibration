@@ -1,0 +1,130 @@
+{
+  "spec_version": "Paper 8 v1.5 (Round 3 V3 Major Revision Extensions)",
+  "frozen_at_utc": "2026-12-15T19:25:27.399921+00:00",
+  "environment": {
+    "python": "3.12.16",
+    "platform": "macOS-27.0-arm64-arm-64bit",
+    "numpy": "2.5.5"
+  },
+  "readonly_prior_anchors": {
+    "v1_4_manifest_sha256": "1ce9bc85209bbf4c2f91f06398169249f246e357af508637003bc9da68fcab0e",
+    "v1_3_manifest_sha256": "da880984ec17f247691abddbfc55b114f848801231bfb2089ba7fdc7fb4753dc",
+    "manuscript_v1_tex": "53e88a34879135aff14cb26be0a422c4c0c4a42aadee518f59ab609c62f2e411",
+    "manuscript_v2_tex": "5d222222bb16e290dc7810944faf28102f280efa5dd9d3549609eca6cbeda688",
+    "manuscript_v2_1_tex": "c18279c2f5d6cdb1a19bd9446a5ae6f051b0b26617814607da212ad512e41992",
+    "manuscript_v2_1_ledger": "bdefe2257b5631a86e5ebc87f089f26bce600fd099ca4dbed267a7a7e030e8a8"
+  },
+  "v1_5_code_sha256_at_lock": {
+    "core_v15.py": "073979cea279e9164f960b01a6a99c63147e7da211e804b6aebb57bc538b4783",
+    "step0_preregister_and_tests_v15.py": "e17c97fca813f83fdd91d3756be1735e2ca225a470974642d75b5d24b679ef26"
+  },
+  "rng_specification": {
+    "generator": "numpy.random.Generator(PCG64(SeedSequence([9152026, exp_id, sub_id, role_id, chip_id, arm_id, rep])))",
+    "seed_root": 9152026,
+    "experiment_ids": {
+      "M1_same_interface": 1,
+      "M2_reversal_fine_grid": 2,
+      "M3b_m5_error_bound": 3,
+      "M4_hardware_realism": 4,
+      "M5_finite_N_expansion": 5,
+      "H3_brainscales2_baseline": 6,
+      "m12_B2_N1000_diag": 7,
+      "Q5_pulse_width": 8
+    },
+    "bootstrap_draws": 10000
+  },
+  "protocol_constants": {
+    "G_RING": 2.0,
+    "DT": 0.1,
+    "T_HOLD": 100,
+    "T_PULSE": 15,
+    "T_SETTLE": 60,
+    "A_P_LOCKED": 4.471926071,
+    "STATIC_DRIFT_THRESH_DEG": 15.0,
+    "STATIC_MIN_R_RATIO_THRESH": 0.5,
+    "DYN_ERR_THRESH_DEG": 15.0,
+    "DYN_MIN_R_ABS": 0.0001,
+    "SIGMA_RC_STRONG": 0.3,
+    "SIGMA_OFF_STRONG": 0.5,
+    "nominal_h_proj_rms": 0.8189511809968787,
+    "nominal_h_perp_rms": 0.1649758128786654
+  },
+  "preregistered_M1_design": {
+    "goal": "Decompose Direct8 efficiency into (i) vector feedback vs scalar loss, (ii) analytic symmetry prior vs finite-diff LM, (iii) known basis M vs random R; test whether regime reversal persists under same vector-feedback interface.",
+    "low_dim_arms": [
+      "Direct8 (8 traj)",
+      "Direct8_iter2 (16 traj)",
+      "VecLM_sym2 (32/56/80 traj)",
+      "VecLM_B1 (48/88/128 traj)",
+      "VecLM_Rplane (48/88/128 traj)"
+    ],
+    "high_dim_arms": [
+      "VecFree_rank2 (VecSPSA_GN, 1600/6400 traj)",
+      "VecB2 (VecSPSA_GN, 1600/6400 traj)"
+    ],
+    "datasets": [
+      "v1.3 Stage 1 Strong exact 100 chips (paired 1-to-1 with frozen Direct8 & B1_sym2@1600)",
+      "v1.4 Stage 1 Track 1A & Track 1B at g_bulk in {0.0, 0.5, 0.8}, exact 30 chips (paired 1-to-1 with frozen Free_rank2/B2/B1_sym2)"
+    ]
+  },
+  "preregistered_M2_reversal_predictions": {
+    "definition_g_star": "Smallest g_bulk in {0.1, 0.2, 0.3, 0.4, 0.5, 0.8} where the chip-paired 95% Bootstrap CI lower bound of (Free_rank2@B - B1_sym2@B) on S30 pass rate is strictly > 0.",
+    "grid": {
+      "N": [
+        100,
+        200,
+        300
+      ],
+      "B": [
+        1600,
+        6400
+      ],
+      "g_bulk": [
+        0.0,
+        0.1,
+        0.2,
+        0.3,
+        0.4,
+        0.5,
+        0.8
+      ],
+      "tracks": [
+        "1A_Q4_Bulk",
+        "1B_StrongRowCol_Bulk"
+      ],
+      "n_chips_per_N": 30,
+      "spsa_reps": 3
+    },
+    "semi_quantitative_prediction_before_data": {
+      "mechanism": "By Proposition 2 (independent projection variance), off-plane-to-ring-plane bulk forcing scales as sigma_bulk_perp ~ g_bulk * (||h_perp||_2/sqrt(N)) / sqrt(N) = 0.1463 * g_bulk / sqrt(N). Fixed-basis 2-param calibration fails when residual non-A2 drift (primarily A4 and higher even harmonics) exceeds the fixed 15 deg dynamic margin.",
+      "pred_M2_P1_N_scaling_1A": "In pure bulk disorder (Track 1A), g*(N, B=6400) is predicted to shift upward (non-decreasing) with N roughly as sqrt(N), i.e., g*(100) <= g*(200) <= g*(300), because larger N averages down bulk forcing by 1/sqrt(N).",
+      "pred_M2_P2_budget_shift": "Higher budget B=6400 is predicted to yield an equal or lower reversal threshold g*(N, 6400) <= g*(N, 1600) compared with B=1600, because Free_rank2 requires more SPSA steps to overcome 4N search variance.",
+      "pred_M2_P3_track1B_vs_1A": "In combined disorder (Track 1B, sigma_rc=0.30), structured mismatch adds a 1/sqrt(N) baseline that partially masks small bulk gains at low g_bulk, so g*(1B) >= g*(1A) at matched (N, B).",
+      "falsification_rule": "If empirical g*(N, B) decreases with N or violates P1-P3, report as a falsified prediction without post hoc redefinition of g*."
+    }
+  },
+  "preregistered_M4_hardware_realism": {
+    "M4a_8bit_readout": "Symmetric 8-bit quantization on z_T ([-2.5, 2.5], step 5/255) on v1.3 S1 Strong (n=100) and S2 lam=0.25 (n=50).",
+    "M4b_dynamical_noise": "Per-step Gaussian process noise sigma_dyn * sqrt(dt) * eta_t with sigma_dyn in {0.02, 0.05, 0.10} on v1.3 S1 Strong (n=100); evaluate Direct4 vs Direct8 and multi-repeat averaging R in {1, 4, 8}.",
+    "M4c_spatial_corr": "70% variance in low-frequency k=1,2 spatial Fourier modes + 30% i.i.d. residual, matched total sigma_rc=0.30, sigma_off=0.50 (n=50 new instances, N=200).",
+    "M4d_6bit_bypass": "Post-calibration 6-bit signed quantization ([-31, 31]) of Direct8, Direct8+bias, B1_sym2, and Free_rank2 parameters."
+  },
+  "preregistered_M5_finite_N": {
+    "M5a_g0_expanded": "Strong RowCol g_bulk=0, N in {100, 200, 300, 1000, 2000}, n_chip=30/scale (B0, Direct8, Direct8_iter2).",
+    "M5b_pure_bulk_multiN": "Pure bulk 1A (Q4 + g_bulk=0.5, sigma_rc=sigma_off=0), N in {100, 200, 300, 1000, 2000}, n_chip=30/scale (B0, Direct8, Direct8_iter2)."
+  },
+  "preregistered_H2_H3_BrainScaleS2_predictions": {
+    "hardware_baseline_model": "N=128 (single-chip signed input limit <=128), 6-bit signed weights [-31, 31], 5-bit unsigned split-row input encoding (h+, h- in [0, 31]), 8-bit CADC readout with per-channel offset sigma_cadc=0.04 and readout noise sigma_read=0.02, fixed-pattern mismatch sigma_rc=0.20, sigma_off=0.25, n_chip=50 new simulated instances.",
+    "P1_bias_advantage": "Unsigned split-row encoding + CADC offset breaks odd symmetry; Direct8+bias will significantly outperform Direct8 (95% CI > 0).",
+    "P2_direct8_vs_direct4_noise": "Under time-varying readout noise, Direct8 will outperform Direct4 (95% CI > 0).",
+    "P3_lowdim_recovery": "At N=128 with primarily structured row/col mismatch, 2-4 scalar bypass (Direct8+bias) will recover >80% static hold and substantial S30 dynamic switching.",
+    "non_claim_guardrail": "Simulation baseline only; manuscript must not claim physical silicon execution or granted EBRAINS access."
+  },
+  "unit_tests_passed": {
+    "v13_100chip_exact_sha256": true,
+    "v14_30chip_exact_s30_parity": true,
+    "veclm_synthetic_recovery_drift_deg": 0.006523530257793132,
+    "vecspsa_gn_mlx_vs_cpu64_static_diff_deg": 2.437174842384593e-06,
+    "vecspsa_gn_mlx_vs_cpu64_dyn_diff_pp": 0.0
+  }
+}

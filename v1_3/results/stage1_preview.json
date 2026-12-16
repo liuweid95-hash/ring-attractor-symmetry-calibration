@@ -1,0 +1,117 @@
+{
+  "completed_at_utc": "2026-12-15T15:26:50.882719+00:00",
+  "elapsed_sec": 249.07,
+  "peak_rss_mb": 1151.47,
+  "direct_reuse_checks": {
+    "moderate": {
+      "max_abs_C_diff_D4_independent_vs_D4_reuse_first4": 0.0,
+      "max_abs_C_diff_D4_vs_D8": 0.0,
+      "direct4_cal_failed_count": 0,
+      "direct8_cal_failed_count": 0
+    },
+    "strong": {
+      "max_abs_C_diff_D4_independent_vs_D4_reuse_first4": 0.0,
+      "max_abs_C_diff_D4_vs_D8": 0.0,
+      "direct4_cal_failed_count": 0,
+      "direct8_cal_failed_count": 0
+    }
+  },
+  "costs": {
+    "direct_obs_trajectories": 2400,
+    "spsa_train_trajectories": 12800000,
+    "static_eval_trajectories": 36800,
+    "dyn_eval_sequences": 690000,
+    "harmonic64_trajectories": 294400,
+    "noise_diag_dyn_sequences": 480000
+  },
+  "summary_by_regime_arm_budget": {
+    "moderate": {
+      "B0@0": {
+        "n_runs": 100,
+        "static_pass_rate": 0.97,
+        "S30_seq_pass_rate_mean": 0.7146666666666667,
+        "old30_seq_pass_rate_mean": 0.6709999999999999
+      },
+      "Direct4@4": {
+        "n_runs": 100,
+        "static_pass_rate": 1.0,
+        "S30_seq_pass_rate_mean": 0.9966666666666667,
+        "old30_seq_pass_rate_mean": 0.9953333333333333
+      },
+      "Direct8@8": {
+        "n_runs": 100,
+        "static_pass_rate": 1.0,
+        "S30_seq_pass_rate_mean": 0.9966666666666667,
+        "old30_seq_pass_rate_mean": 0.9953333333333333
+      },
+      "B1_sym2@1600": {
+        "n_runs": 500,
+        "static_pass_rate": 1.0,
+        "S30_seq_pass_rate_mean": 0.997,
+        "old30_seq_pass_rate_mean": 0.996
+      },
+      "B1_sym2@6400": {
+        "n_runs": 500,
+        "static_pass_rate": 1.0,
+        "S30_seq_pass_rate_mean": 0.997,
+        "old30_seq_pass_rate_mean": 0.996
+      },
+      "B1@1600": {
+        "n_runs": 500,
+        "static_pass_rate": 0.934,
+        "S30_seq_pass_rate_mean": 0.9084000000000001,
+        "old30_seq_pass_rate_mean": 0.9055333333333333
+      },
+      "B1@6400": {
+        "n_runs": 500,
+        "static_pass_rate": 0.968,
+        "S30_seq_pass_rate_mean": 0.9641333333333334,
+        "old30_seq_pass_rate_mean": 0.9632
+      }
+    },
+    "strong": {
+      "B0@0": {
+        "n_runs": 100,
+        "static_pass_rate": 0.54,
+        "S30_seq_pass_rate_mean": 0.395,
+        "old30_seq_pass_rate_mean": 0.36333333333333345
+      },
+      "Direct4@4": {
+        "n_runs": 100,
+        "static_pass_rate": 1.0,
+        "S30_seq_pass_rate_mean": 0.8953333333333334,
+        "old30_seq_pass_rate_mean": 0.8966666666666667
+      },
+      "Direct8@8": {
+        "n_runs": 100,
+        "static_pass_rate": 1.0,
+        "S30_seq_pass_rate_mean": 0.8953333333333334,
+        "old30_seq_pass_rate_mean": 0.8966666666666667
+      },
+      "B1_sym2@1600": {
+        "n_runs": 500,
+        "static_pass_rate": 1.0,
+        "S30_seq_pass_rate_mean": 0.9040666666666667,
+        "old30_seq_pass_rate_mean": 0.8964666666666667
+      },
+      "B1_sym2@6400": {
+        "n_runs": 500,
+        "static_pass_rate": 1.0,
+        "S30_seq_pass_rate_mean": 0.9022,
+        "old30_seq_pass_rate_mean": 0.8953333333333332
+      },
+      "B1@1600": {
+        "n_runs": 500,
+        "static_pass_rate": 0.99,
+        "S30_seq_pass_rate_mean": 0.8932666666666667,
+        "old30_seq_pass_rate_mean": 0.8870666666666666
+      },
+      "B1@6400": {
+        "n_runs": 500,
+        "static_pass_rate": 0.99,
+        "S30_seq_pass_rate_mean": 0.8865999999999999,
+        "old30_seq_pass_rate_mean": 0.8789333333333333
+      }
+    }
+  }
+}
