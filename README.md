@@ -2,7 +2,7 @@
 
 **Author:** Weida Liu (Independent Researcher, Guangzhou, China; `liuweid95@gmail.com`)  
 **Manuscript PDF:** [`manuscript/main.pdf`](manuscript/main.pdf)  
-<!-- ZENODO_BADGE_SLOT -->
+**Zenodo Permanent Archive (Concept DOI):** [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25270556.svg)](https://doi.org/10.5281/zenodo.25270556) (`10.5281/zenodo.25270556`)
 
 ---
 

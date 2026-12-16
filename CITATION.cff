@@ -7,8 +7,9 @@ authors:
     given-names: "Weida"
     affiliation: "Independent Researcher, Guangzhou, China"
     email: "liuweid95@gmail.com"
-version: "1.0.0"
+version: "1.0.1"
 date-released: "2026-12-16"
+doi: "10.5281/zenodo.25270556"
 license: "MIT"
 repository-code: "https://github.com/liuweid95-hash/ring-attractor-symmetry-calibration"
 keywords:
