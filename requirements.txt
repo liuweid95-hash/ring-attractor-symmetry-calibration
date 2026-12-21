@@ -1,7 +1,3 @@
-# Offline CPU verification, figure regeneration, and CPU float64 replay:
-numpy>=1.26
-matplotlib>=3.8
-scipy>=1.11
-
-# Optional: full GPU simulation suite regeneration on Apple Silicon (macOS arm64):
-# mlx>=0.20
+numpy>=1.24
+scipy>=1.10
+matplotlib>=3.7

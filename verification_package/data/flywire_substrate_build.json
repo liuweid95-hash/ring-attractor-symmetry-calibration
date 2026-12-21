@@ -1,0 +1,1690 @@
+{
+  "spec_version": "FLY_REPLICATION_BLIND_SPEC_v1",
+  "source_files_sha256": {
+    "connections_princeton.csv.gz": {
+      "sha256": "445f996bf6c4b1803b9ba186189138a3061ff8623aa94c0abcf38af30a5bd48b",
+      "expected": "445f996bf6c4b1803b9ba186189138a3061ff8623aa94c0abcf38af30a5bd48b",
+      "match": 1,
+      "size_bytes": 68456801
+    },
+    "connections_princeton_no_threshold.csv.gz": {
+      "sha256": "62c2e562a7470bfd32cbb98e36af3daa607ba0822b37223b34f2aa45250a920e",
+      "expected": "62c2e562a7470bfd32cbb98e36af3daa607ba0822b37223b34f2aa45250a920e",
+      "match": 1,
+      "size_bytes": 275679780
+    },
+    "consolidated_cell_types.csv.gz": {
+      "sha256": "8aba246d71dc40361677493629972ce3883048c3d02010adc42bda22962a1a2d",
+      "expected": "8aba246d71dc40361677493629972ce3883048c3d02010adc42bda22962a1a2d",
+      "match": 1,
+      "size_bytes": 901707
+    },
+    "classification.csv.gz": {
+      "sha256": "e946b552f4056dfc977707be0674609832c3f64332a22d69dc0d9615e7aae663",
+      "expected": "e946b552f4056dfc977707be0674609832c3f64332a22d69dc0d9615e7aae663",
+      "match": 1,
+      "size_bytes": 934402
+    },
+    "neurons.csv.gz": {
+      "sha256": "6a6b3759e635f0f35a677d169052362131ec61d95f55919298b55c43fce4e719",
+      "expected": "6a6b3759e635f0f35a677d169052362131ec61d95f55919298b55c43fce4e719",
+      "match": 1,
+      "size_bytes": 1679884
+    },
+    "coordinates.csv.gz": {
+      "sha256": "14337121f451f98c2576cee72c24409ada5aaf7948b7c7ca8de9040296840e05",
+      "expected": "14337121f451f98c2576cee72c24409ada5aaf7948b7c7ca8de9040296840e05",
+      "match": 1,
+      "size_bytes": 5314546
+    },
+    "column_assignment.csv.gz": {
+      "sha256": "bdf4ce7f62cc63493d53eefad3816ff2dfd08b190e97b35a492e0e453df2f0f6",
+      "expected": "bdf4ce7f62cc63493d53eefad3816ff2dfd08b190e97b35a492e0e453df2f0f6",
+      "match": 1,
+      "size_bytes": 462838
+    }
+  },
+  "node_counts": {
+    "total": 151,
+    "by_type_side": {
+      "EPG": {
+        "total": 47,
+        "left": 24,
+        "right": 23
+      },
+      "PEN1": {
+        "total": 20,
+        "left": 10,
+        "right": 10
+      },
+      "PEN2": {
+        "total": 22,
+        "left": 11,
+        "right": 11
+      },
+      "PEG": {
+        "total": 20,
+        "left": 9,
+        "right": 11
+      },
+      "Delta7": {
+        "total": 42,
+        "left": 21,
+        "right": 21
+      }
+    },
+    "penL_count": 21,
+    "penR_count": 21
+  },
+  "sorting_convention": "Sorted ascending by (primary_type, root_id); identical order to (short_type, root_id).",
+  "nt_sign_rule": {
+    "ACH": 1.0,
+    "GLUT": -1.0,
+    "GABA": -1.0,
+    "DA": 1.0,
+    "SER": 1.0,
+    "OCT": 1.0
+  },
+  "nt_missing_imputed": [
+    {
+      "node_idx": 8,
+      "root_id": 720575940617752537,
+      "short_type": "Delta7",
+      "imputed_sign": -1.0
+    },
+    {
+      "node_idx": 14,
+      "root_id": 720575940621502157,
+      "short_type": "Delta7",
+      "imputed_sign": -1.0
+    },
+    {
+      "node_idx": 141,
+      "root_id": 720575940626306321,
+      "short_type": "PEN2",
+      "imputed_sign": 1.0
+    },
+    {
+      "node_idx": 149,
+      "root_id": 720575940643558692,
+      "short_type": "PEN2",
+      "imputed_sign": 1.0
+    }
+  ],
+  "edge_tables": {
+    "thresholded": {
+      "n_edges_agg": 4364,
+      "total_synapses": 73686,
+      "n_self_loops": 0,
+      "scale": 487.9867549668874,
+      "neuropil_synapses": {
+        "PB": 32061,
+        "EB": 30700,
+        "NO": 9618,
+        "GA_L": 496,
+        "GA_R": 317,
+        "ATL_R": 132,
+        "CRE_R": 98,
+        "FB": 95,
+        "ATL_L": 36,
+        "MB_ML_R": 31,
+        "IB_L": 14,
+        "IB_R": 12,
+        "ICL_R": 12,
+        "CRE_L": 12,
+        "SPS_R": 12,
+        "SPS_L": 10,
+        "LAL_L": 9,
+        "MB_ML_L": 9,
+        "UNASGD": 5,
+        "SMP_R": 2,
+        "OCG": 2,
+        "ICL_L": 2,
+        "BU_R": 1
+      }
+    },
+    "no_threshold": {
+      "n_edges_agg": 8275,
+      "total_synapses": 81615,
+      "n_self_loops": 0,
+      "scale": 540.4966887417219,
+      "neuropil_synapses": {
+        "PB": 36725,
+        "EB": 32503,
+        "NO": 10075,
+        "GA_L": 982,
+        "GA_R": 672,
+        "ATL_R": 145,
+        "CRE_R": 141,
+        "FB": 107,
+        "MB_ML_R": 65,
+        "ATL_L": 44,
+        "SPS_R": 28,
+        "MB_ML_L": 24,
+        "CRE_L": 19,
+        "IB_L": 16,
+        "SPS_L": 16,
+        "IB_R": 15,
+        "ICL_R": 14,
+        "LAL_L": 9,
+        "UNASGD": 7,
+        "OCG": 3,
+        "SMP_R": 2,
+        "ICL_L": 2,
+        "BU_R": 1
+      }
+    }
+  },
+  "nodes": [
+    {
+      "node_idx": 0,
+      "root_id": 720575940604708832,
+      "primary_type": "Delta7",
+      "short_type": "Delta7",
+      "side": "right",
+      "nt_type": "GLUT",
+      "nt_type_score": 0.45,
+      "sign": -1.0
+    },
+    {
+      "node_idx": 1,
+      "root_id": 720575940606137004,
+      "primary_type": "Delta7",
+      "short_type": "Delta7",
+      "side": "right",
+      "nt_type": "GLUT",
+      "nt_type_score": 0.45,
+      "sign": -1.0
+    },
+    {
+      "node_idx": 2,
+      "root_id": 720575940608673860,
+      "primary_type": "Delta7",
+      "short_type": "Delta7",
+      "side": "right",
+      "nt_type": "GLUT",
+      "nt_type_score": 0.71,
+      "sign": -1.0
+    },
+    {
+      "node_idx": 3,
+      "root_id": 720575940609924875,
+      "primary_type": "Delta7",
+      "short_type": "Delta7",
+      "side": "left",
+      "nt_type": "GLUT",
+      "nt_type_score": 0.45,
+      "sign": -1.0
+    },
+    {
+      "node_idx": 4,
+      "root_id": 720575940611296790,
+      "primary_type": "Delta7",
+      "short_type": "Delta7",
+      "side": "right",
+      "nt_type": "GLUT",
+      "nt_type_score": 0.95,
+      "sign": -1.0
+    },
+    {
+      "node_idx": 5,
+      "root_id": 720575940616616166,
+      "primary_type": "Delta7",
+      "short_type": "Delta7",
+      "side": "left",
+      "nt_type": "GLUT",
+      "nt_type_score": 0.45,
+      "sign": -1.0
+    },
+    {
+      "node_idx": 6,
+      "root_id": 720575940616769051,
+      "primary_type": "Delta7",
+      "short_type": "Delta7",
+      "side": "right",
+      "nt_type": "GLUT",
+      "nt_type_score": 0.73,
+      "sign": -1.0
+    },
+    {
+      "node_idx": 7,
+      "root_id": 720575940616985030,
+      "primary_type": "Delta7",
+      "short_type": "Delta7",
+      "side": "right",
+      "nt_type": "GLUT",
+      "nt_type_score": 0.45,
+      "sign": -1.0
+    },
+    {
+      "node_idx": 8,
+      "root_id": 720575940617752537,
+      "primary_type": "Delta7",
+      "short_type": "Delta7",
+      "side": "left",
+      "nt_type": null,
+      "nt_type_score": 0.0,
+      "sign": -1.0
+    },
+    {
+      "node_idx": 9,
+      "root_id": 720575940619169518,
+      "primary_type": "Delta7",
+      "short_type": "Delta7",
+      "side": "left",
+      "nt_type": "GLUT",
+      "nt_type_score": 0.94,
+      "sign": -1.0
+    },
+    {
+      "node_idx": 10,
+      "root_id": 720575940619249088,
+      "primary_type": "Delta7",
+      "short_type": "Delta7",
+      "side": "left",
+      "nt_type": "GLUT",
+      "nt_type_score": 0.51,
+      "sign": -1.0
+    },
+    {
+      "node_idx": 11,
+      "root_id": 720575940620589082,
+      "primary_type": "Delta7",
+      "short_type": "Delta7",
+      "side": "left",
+      "nt_type": "GLUT",
+      "nt_type_score": 0.97,
+      "sign": -1.0
+    },
+    {
+      "node_idx": 12,
+      "root_id": 720575940621252735,
+      "primary_type": "Delta7",
+      "short_type": "Delta7",
+      "side": "left",
+      "nt_type": "GLUT",
+      "nt_type_score": 0.64,
+      "sign": -1.0
+    },
+    {
+      "node_idx": 13,
+      "root_id": 720575940621361172,
+      "primary_type": "Delta7",
+      "short_type": "Delta7",
+      "side": "right",
+      "nt_type": "GLUT",
+      "nt_type_score": 0.52,
+      "sign": -1.0
+    },
+    {
+      "node_idx": 14,
+      "root_id": 720575940621502157,
+      "primary_type": "Delta7",
+      "short_type": "Delta7",
+      "side": "right",
+      "nt_type": null,
+      "nt_type_score": 0.0,
+      "sign": -1.0
+    },
+    {
+      "node_idx": 15,
+      "root_id": 720575940621671593,
+      "primary_type": "Delta7",
+      "short_type": "Delta7",
+      "side": "left",
+      "nt_type": "GLUT",
+      "nt_type_score": 0.63,
+      "sign": -1.0
+    },
+    {
+      "node_idx": 16,
+      "root_id": 720575940624006327,
+      "primary_type": "Delta7",
+      "short_type": "Delta7",
+      "side": "right",
+      "nt_type": "GLUT",
+      "nt_type_score": 0.54,
+      "sign": -1.0
+    },
+    {
+      "node_idx": 17,
+      "root_id": 720575940624114712,
+      "primary_type": "Delta7",
+      "short_type": "Delta7",
+      "side": "right",
+      "nt_type": "GLUT",
+      "nt_type_score": 0.55,
+      "sign": -1.0
+    },
+    {
+      "node_idx": 18,
+      "root_id": 720575940624669733,
+      "primary_type": "Delta7",
+      "short_type": "Delta7",
+      "side": "right",
+      "nt_type": "GLUT",
+      "nt_type_score": 0.5,
+      "sign": -1.0
+    },
+    {
+      "node_idx": 19,
+      "root_id": 720575940625390153,
+      "primary_type": "Delta7",
+      "short_type": "Delta7",
+      "side": "left",
+      "nt_type": "GLUT",
+      "nt_type_score": 0.59,
+      "sign": -1.0
+    },
+    {
+      "node_idx": 20,
+      "root_id": 720575940625508500,
+      "primary_type": "Delta7",
+      "short_type": "Delta7",
+      "side": "left",
+      "nt_type": "GLUT",
+      "nt_type_score": 0.96,
+      "sign": -1.0
+    },
+    {
+      "node_idx": 21,
+      "root_id": 720575940627317252,
+      "primary_type": "Delta7",
+      "short_type": "Delta7",
+      "side": "left",
+      "nt_type": "GLUT",
+      "nt_type_score": 0.52,
+      "sign": -1.0
+    },
+    {
+      "node_idx": 22,
+      "root_id": 720575940627945747,
+      "primary_type": "Delta7",
+      "short_type": "Delta7",
+      "side": "left",
+      "nt_type": "GLUT",
+      "nt_type_score": 0.62,
+      "sign": -1.0
+    },
+    {
+      "node_idx": 23,
+      "root_id": 720575940628164229,
+      "primary_type": "Delta7",
+      "short_type": "Delta7",
+      "side": "right",
+      "nt_type": "GLUT",
+      "nt_type_score": 0.8,
+      "sign": -1.0
+    },
+    {
+      "node_idx": 24,
+      "root_id": 720575940628493828,
+      "primary_type": "Delta7",
+      "short_type": "Delta7",
+      "side": "right",
+      "nt_type": "GLUT",
+      "nt_type_score": 0.62,
+      "sign": -1.0
+    },
+    {
+      "node_idx": 25,
+      "root_id": 720575940629055447,
+      "primary_type": "Delta7",
+      "short_type": "Delta7",
+      "side": "left",
+      "nt_type": "GLUT",
+      "nt_type_score": 0.91,
+      "sign": -1.0
+    },
+    {
+      "node_idx": 26,
+      "root_id": 720575940629196670,
+      "primary_type": "Delta7",
+      "short_type": "Delta7",
+      "side": "right",
+      "nt_type": "GLUT",
+      "nt_type_score": 0.58,
+      "sign": -1.0
+    },
+    {
+      "node_idx": 27,
+      "root_id": 720575940631244136,
+      "primary_type": "Delta7",
+      "short_type": "Delta7",
+      "side": "left",
+      "nt_type": "GLUT",
+      "nt_type_score": 0.59,
+      "sign": -1.0
+    },
+    {
+      "node_idx": 28,
+      "root_id": 720575940631990359,
+      "primary_type": "Delta7",
+      "short_type": "Delta7",
+      "side": "left",
+      "nt_type": "GLUT",
+      "nt_type_score": 0.44,
+      "sign": -1.0
+    },
+    {
+      "node_idx": 29,
+      "root_id": 720575940632049935,
+      "primary_type": "Delta7",
+      "short_type": "Delta7",
+      "side": "right",
+      "nt_type": "GLUT",
+      "nt_type_score": 0.64,
+      "sign": -1.0
+    },
+    {
+      "node_idx": 30,
+      "root_id": 720575940632598220,
+      "primary_type": "Delta7",
+      "short_type": "Delta7",
+      "side": "left",
+      "nt_type": "GLUT",
+      "nt_type_score": 0.54,
+      "sign": -1.0
+    },
+    {
+      "node_idx": 31,
+      "root_id": 720575940633105378,
+      "primary_type": "Delta7",
+      "short_type": "Delta7",
+      "side": "left",
+      "nt_type": "GLUT",
+      "nt_type_score": 0.52,
+      "sign": -1.0
+    },
+    {
+      "node_idx": 32,
+      "root_id": 720575940633223727,
+      "primary_type": "Delta7",
+      "short_type": "Delta7",
+      "side": "right",
+      "nt_type": "GLUT",
+      "nt_type_score": 0.67,
+      "sign": -1.0
+    },
+    {
+      "node_idx": 33,
+      "root_id": 720575940633918827,
+      "primary_type": "Delta7",
+      "short_type": "Delta7",
+      "side": "right",
+      "nt_type": "GLUT",
+      "nt_type_score": 0.6,
+      "sign": -1.0
+    },
+    {
+      "node_idx": 34,
+      "root_id": 720575940634627191,
+      "primary_type": "Delta7",
+      "short_type": "Delta7",
+      "side": "left",
+      "nt_type": "GLUT",
+      "nt_type_score": 0.96,
+      "sign": -1.0
+    },
+    {
+      "node_idx": 35,
+      "root_id": 720575940637591262,
+      "primary_type": "Delta7",
+      "short_type": "Delta7",
+      "side": "left",
+      "nt_type": "GLUT",
+      "nt_type_score": 0.5,
+      "sign": -1.0
+    },
+    {
+      "node_idx": 36,
+      "root_id": 720575940638130758,
+      "primary_type": "Delta7",
+      "short_type": "Delta7",
+      "side": "right",
+      "nt_type": "GLUT",
+      "nt_type_score": 0.49,
+      "sign": -1.0
+    },
+    {
+      "node_idx": 37,
+      "root_id": 720575940639088105,
+      "primary_type": "Delta7",
+      "short_type": "Delta7",
+      "side": "right",
+      "nt_type": "GLUT",
+      "nt_type_score": 0.59,
+      "sign": -1.0
+    },
+    {
+      "node_idx": 38,
+      "root_id": 720575940644645412,
+      "primary_type": "Delta7",
+      "short_type": "Delta7",
+      "side": "right",
+      "nt_type": "GLUT",
+      "nt_type_score": 0.72,
+      "sign": -1.0
+    },
+    {
+      "node_idx": 39,
+      "root_id": 720575940645823876,
+      "primary_type": "Delta7",
+      "short_type": "Delta7",
+      "side": "right",
+      "nt_type": "GLUT",
+      "nt_type_score": 0.97,
+      "sign": -1.0
+    },
+    {
+      "node_idx": 40,
+      "root_id": 720575940650926326,
+      "primary_type": "Delta7",
+      "short_type": "Delta7",
+      "side": "left",
+      "nt_type": "GLUT",
+      "nt_type_score": 0.65,
+      "sign": -1.0
+    },
+    {
+      "node_idx": 41,
+      "root_id": 720575940653624310,
+      "primary_type": "Delta7",
+      "short_type": "Delta7",
+      "side": "left",
+      "nt_type": "GLUT",
+      "nt_type_score": 0.57,
+      "sign": -1.0
+    },
+    {
+      "node_idx": 42,
+      "root_id": 720575940604801993,
+      "primary_type": "EPG",
+      "short_type": "EPG",
+      "side": "right",
+      "nt_type": "ACH",
+      "nt_type_score": 0.84,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 43,
+      "root_id": 720575940605827761,
+      "primary_type": "EPG",
+      "short_type": "EPG",
+      "side": "left",
+      "nt_type": "ACH",
+      "nt_type_score": 0.83,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 44,
+      "root_id": 720575940608722371,
+      "primary_type": "EPG",
+      "short_type": "EPG",
+      "side": "right",
+      "nt_type": "ACH",
+      "nt_type_score": 0.81,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 45,
+      "root_id": 720575940610453427,
+      "primary_type": "EPG",
+      "short_type": "EPG",
+      "side": "left",
+      "nt_type": "ACH",
+      "nt_type_score": 0.81,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 46,
+      "root_id": 720575940610901930,
+      "primary_type": "EPG",
+      "short_type": "EPG",
+      "side": "left",
+      "nt_type": "ACH",
+      "nt_type_score": 0.84,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 47,
+      "root_id": 720575940611216099,
+      "primary_type": "EPG",
+      "short_type": "EPG",
+      "side": "right",
+      "nt_type": "ACH",
+      "nt_type_score": 0.81,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 48,
+      "root_id": 720575940613829900,
+      "primary_type": "EPG",
+      "short_type": "EPG",
+      "side": "right",
+      "nt_type": "ACH",
+      "nt_type_score": 0.81,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 49,
+      "root_id": 720575940613836438,
+      "primary_type": "EPG",
+      "short_type": "EPG",
+      "side": "right",
+      "nt_type": "ACH",
+      "nt_type_score": 0.81,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 50,
+      "root_id": 720575940614297640,
+      "primary_type": "EPG",
+      "short_type": "EPG",
+      "side": "right",
+      "nt_type": "ACH",
+      "nt_type_score": 0.76,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 51,
+      "root_id": 720575940614926475,
+      "primary_type": "EPG",
+      "short_type": "EPG",
+      "side": "left",
+      "nt_type": "ACH",
+      "nt_type_score": 0.81,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 52,
+      "root_id": 720575940616502066,
+      "primary_type": "EPG",
+      "short_type": "EPG",
+      "side": "right",
+      "nt_type": "ACH",
+      "nt_type_score": 0.62,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 53,
+      "root_id": 720575940616569601,
+      "primary_type": "EPG",
+      "short_type": "EPG",
+      "side": "right",
+      "nt_type": "ACH",
+      "nt_type_score": 0.84,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 54,
+      "root_id": 720575940617769851,
+      "primary_type": "EPG",
+      "short_type": "EPG",
+      "side": "left",
+      "nt_type": "ACH",
+      "nt_type_score": 0.82,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 55,
+      "root_id": 720575940618612952,
+      "primary_type": "EPG",
+      "short_type": "EPG",
+      "side": "left",
+      "nt_type": "ACH",
+      "nt_type_score": 0.84,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 56,
+      "root_id": 720575940619006272,
+      "primary_type": "EPG",
+      "short_type": "EPG",
+      "side": "right",
+      "nt_type": "ACH",
+      "nt_type_score": 0.79,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 57,
+      "root_id": 720575940619296365,
+      "primary_type": "EPG",
+      "short_type": "EPG",
+      "side": "left",
+      "nt_type": "ACH",
+      "nt_type_score": 0.85,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 58,
+      "root_id": 720575940620020694,
+      "primary_type": "EPG",
+      "short_type": "EPG",
+      "side": "right",
+      "nt_type": "ACH",
+      "nt_type_score": 0.83,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 59,
+      "root_id": 720575940620282906,
+      "primary_type": "EPG",
+      "short_type": "EPG",
+      "side": "left",
+      "nt_type": "ACH",
+      "nt_type_score": 0.81,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 60,
+      "root_id": 720575940620664741,
+      "primary_type": "EPG",
+      "short_type": "EPG",
+      "side": "right",
+      "nt_type": "ACH",
+      "nt_type_score": 0.7,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 61,
+      "root_id": 720575940622364771,
+      "primary_type": "EPG",
+      "short_type": "EPG",
+      "side": "right",
+      "nt_type": "ACH",
+      "nt_type_score": 0.83,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 62,
+      "root_id": 720575940623046548,
+      "primary_type": "EPG",
+      "short_type": "EPG",
+      "side": "left",
+      "nt_type": "ACH",
+      "nt_type_score": 0.84,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 63,
+      "root_id": 720575940623852873,
+      "primary_type": "EPG",
+      "short_type": "EPG",
+      "side": "left",
+      "nt_type": "ACH",
+      "nt_type_score": 0.84,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 64,
+      "root_id": 720575940624096234,
+      "primary_type": "EPG",
+      "short_type": "EPG",
+      "side": "left",
+      "nt_type": "ACH",
+      "nt_type_score": 0.76,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 65,
+      "root_id": 720575940624784280,
+      "primary_type": "EPG",
+      "short_type": "EPG",
+      "side": "left",
+      "nt_type": "ACH",
+      "nt_type_score": 0.85,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 66,
+      "root_id": 720575940625351354,
+      "primary_type": "EPG",
+      "short_type": "EPG",
+      "side": "left",
+      "nt_type": "ACH",
+      "nt_type_score": 0.83,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 67,
+      "root_id": 720575940626137895,
+      "primary_type": "EPG",
+      "short_type": "EPG",
+      "side": "left",
+      "nt_type": "ACH",
+      "nt_type_score": 0.83,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 68,
+      "root_id": 720575940626315207,
+      "primary_type": "EPG",
+      "short_type": "EPG",
+      "side": "left",
+      "nt_type": "ACH",
+      "nt_type_score": 0.87,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 69,
+      "root_id": 720575940626449082,
+      "primary_type": "EPG",
+      "short_type": "EPG",
+      "side": "right",
+      "nt_type": "ACH",
+      "nt_type_score": 0.85,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 70,
+      "root_id": 720575940626721835,
+      "primary_type": "EPG",
+      "short_type": "EPG",
+      "side": "right",
+      "nt_type": "ACH",
+      "nt_type_score": 0.82,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 71,
+      "root_id": 720575940627140551,
+      "primary_type": "EPG",
+      "short_type": "EPG",
+      "side": "right",
+      "nt_type": "ACH",
+      "nt_type_score": 0.86,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 72,
+      "root_id": 720575940628493572,
+      "primary_type": "EPG",
+      "short_type": "EPG",
+      "side": "right",
+      "nt_type": "ACH",
+      "nt_type_score": 0.82,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 73,
+      "root_id": 720575940628802041,
+      "primary_type": "EPG",
+      "short_type": "EPG",
+      "side": "left",
+      "nt_type": "ACH",
+      "nt_type_score": 0.85,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 74,
+      "root_id": 720575940628843458,
+      "primary_type": "EPG",
+      "short_type": "EPG",
+      "side": "right",
+      "nt_type": "ACH",
+      "nt_type_score": 0.86,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 75,
+      "root_id": 720575940629691753,
+      "primary_type": "EPG",
+      "short_type": "EPG",
+      "side": "left",
+      "nt_type": "ACH",
+      "nt_type_score": 0.82,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 76,
+      "root_id": 720575940630199963,
+      "primary_type": "EPG",
+      "short_type": "EPG",
+      "side": "right",
+      "nt_type": "ACH",
+      "nt_type_score": 0.85,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 77,
+      "root_id": 720575940631125036,
+      "primary_type": "EPG",
+      "short_type": "EPG",
+      "side": "right",
+      "nt_type": "ACH",
+      "nt_type_score": 0.85,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 78,
+      "root_id": 720575940631708836,
+      "primary_type": "EPG",
+      "short_type": "EPG",
+      "side": "right",
+      "nt_type": "ACH",
+      "nt_type_score": 0.82,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 79,
+      "root_id": 720575940632614295,
+      "primary_type": "EPG",
+      "short_type": "EPG",
+      "side": "left",
+      "nt_type": "ACH",
+      "nt_type_score": 0.86,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 80,
+      "root_id": 720575940632844002,
+      "primary_type": "EPG",
+      "short_type": "EPG",
+      "side": "right",
+      "nt_type": "ACH",
+      "nt_type_score": 0.84,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 81,
+      "root_id": 720575940633719487,
+      "primary_type": "EPG",
+      "short_type": "EPG",
+      "side": "left",
+      "nt_type": "ACH",
+      "nt_type_score": 0.83,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 82,
+      "root_id": 720575940635427982,
+      "primary_type": "EPG",
+      "short_type": "EPG",
+      "side": "left",
+      "nt_type": "ACH",
+      "nt_type_score": 0.82,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 83,
+      "root_id": 720575940635461550,
+      "primary_type": "EPG",
+      "short_type": "EPG",
+      "side": "left",
+      "nt_type": "ACH",
+      "nt_type_score": 0.88,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 84,
+      "root_id": 720575940636730694,
+      "primary_type": "EPG",
+      "short_type": "EPG",
+      "side": "right",
+      "nt_type": "ACH",
+      "nt_type_score": 0.83,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 85,
+      "root_id": 720575940638850512,
+      "primary_type": "EPG",
+      "short_type": "EPG",
+      "side": "left",
+      "nt_type": "ACH",
+      "nt_type_score": 0.82,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 86,
+      "root_id": 720575940642634532,
+      "primary_type": "EPG",
+      "short_type": "EPG",
+      "side": "left",
+      "nt_type": "ACH",
+      "nt_type_score": 0.82,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 87,
+      "root_id": 720575940658101889,
+      "primary_type": "EPG",
+      "short_type": "EPG",
+      "side": "left",
+      "nt_type": "ACH",
+      "nt_type_score": 0.82,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 88,
+      "root_id": 720575940660921985,
+      "primary_type": "EPG",
+      "short_type": "EPG",
+      "side": "right",
+      "nt_type": "ACH",
+      "nt_type_score": 0.82,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 89,
+      "root_id": 720575940604404425,
+      "primary_type": "PEG",
+      "short_type": "PEG",
+      "side": "left",
+      "nt_type": "ACH",
+      "nt_type_score": 0.66,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 90,
+      "root_id": 720575940605135038,
+      "primary_type": "PEG",
+      "short_type": "PEG",
+      "side": "right",
+      "nt_type": "ACH",
+      "nt_type_score": 0.62,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 91,
+      "root_id": 720575940610453162,
+      "primary_type": "PEG",
+      "short_type": "PEG",
+      "side": "right",
+      "nt_type": "ACH",
+      "nt_type_score": 0.76,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 92,
+      "root_id": 720575940611396835,
+      "primary_type": "PEG",
+      "short_type": "PEG",
+      "side": "right",
+      "nt_type": "ACH",
+      "nt_type_score": 0.94,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 93,
+      "root_id": 720575940612099986,
+      "primary_type": "PEG",
+      "short_type": "PEG",
+      "side": "right",
+      "nt_type": "ACH",
+      "nt_type_score": 0.73,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 94,
+      "root_id": 720575940620024534,
+      "primary_type": "PEG",
+      "short_type": "PEG",
+      "side": "right",
+      "nt_type": "ACH",
+      "nt_type_score": 0.64,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 95,
+      "root_id": 720575940620776406,
+      "primary_type": "PEG",
+      "short_type": "PEG",
+      "side": "right",
+      "nt_type": "ACH",
+      "nt_type_score": 0.41,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 96,
+      "root_id": 720575940622081516,
+      "primary_type": "PEG",
+      "short_type": "PEG",
+      "side": "left",
+      "nt_type": "ACH",
+      "nt_type_score": 0.73,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 97,
+      "root_id": 720575940622138564,
+      "primary_type": "PEG",
+      "short_type": "PEG",
+      "side": "left",
+      "nt_type": "ACH",
+      "nt_type_score": 0.67,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 98,
+      "root_id": 720575940623306168,
+      "primary_type": "PEG",
+      "short_type": "PEG",
+      "side": "right",
+      "nt_type": "ACH",
+      "nt_type_score": 0.75,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 99,
+      "root_id": 720575940625528638,
+      "primary_type": "PEG",
+      "short_type": "PEG",
+      "side": "left",
+      "nt_type": "ACH",
+      "nt_type_score": 0.77,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 100,
+      "root_id": 720575940625790778,
+      "primary_type": "PEG",
+      "short_type": "PEG",
+      "side": "right",
+      "nt_type": "ACH",
+      "nt_type_score": 0.7,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 101,
+      "root_id": 720575940626824015,
+      "primary_type": "PEG",
+      "short_type": "PEG",
+      "side": "right",
+      "nt_type": "ACH",
+      "nt_type_score": 0.83,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 102,
+      "root_id": 720575940627321755,
+      "primary_type": "PEG",
+      "short_type": "PEG",
+      "side": "left",
+      "nt_type": "ACH",
+      "nt_type_score": 0.73,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 103,
+      "root_id": 720575940627913436,
+      "primary_type": "PEG",
+      "short_type": "PEG",
+      "side": "left",
+      "nt_type": "ACH",
+      "nt_type_score": 0.74,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 104,
+      "root_id": 720575940636354650,
+      "primary_type": "PEG",
+      "short_type": "PEG",
+      "side": "left",
+      "nt_type": "ACH",
+      "nt_type_score": 0.64,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 105,
+      "root_id": 720575940637330142,
+      "primary_type": "PEG",
+      "short_type": "PEG",
+      "side": "left",
+      "nt_type": "ACH",
+      "nt_type_score": 0.72,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 106,
+      "root_id": 720575940637369653,
+      "primary_type": "PEG",
+      "short_type": "PEG",
+      "side": "right",
+      "nt_type": "ACH",
+      "nt_type_score": 0.66,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 107,
+      "root_id": 720575940637369909,
+      "primary_type": "PEG",
+      "short_type": "PEG",
+      "side": "right",
+      "nt_type": "ACH",
+      "nt_type_score": 0.79,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 108,
+      "root_id": 720575940638469584,
+      "primary_type": "PEG",
+      "short_type": "PEG",
+      "side": "left",
+      "nt_type": "ACH",
+      "nt_type_score": 0.7,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 109,
+      "root_id": 720575940603823462,
+      "primary_type": "PEN_a/PEN1",
+      "short_type": "PEN1",
+      "side": "right",
+      "nt_type": "ACH",
+      "nt_type_score": 0.7,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 110,
+      "root_id": 720575940605639858,
+      "primary_type": "PEN_a/PEN1",
+      "short_type": "PEN1",
+      "side": "left",
+      "nt_type": "ACH",
+      "nt_type_score": 0.72,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 111,
+      "root_id": 720575940610249426,
+      "primary_type": "PEN_a/PEN1",
+      "short_type": "PEN1",
+      "side": "right",
+      "nt_type": "ACH",
+      "nt_type_score": 0.74,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 112,
+      "root_id": 720575940610502851,
+      "primary_type": "PEN_a/PEN1",
+      "short_type": "PEN1",
+      "side": "right",
+      "nt_type": "ACH",
+      "nt_type_score": 0.7,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 113,
+      "root_id": 720575940619476126,
+      "primary_type": "PEN_a/PEN1",
+      "short_type": "PEN1",
+      "side": "right",
+      "nt_type": "ACH",
+      "nt_type_score": 0.74,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 114,
+      "root_id": 720575940621074835,
+      "primary_type": "PEN_a/PEN1",
+      "short_type": "PEN1",
+      "side": "left",
+      "nt_type": "ACH",
+      "nt_type_score": 0.75,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 115,
+      "root_id": 720575940622772137,
+      "primary_type": "PEN_a/PEN1",
+      "short_type": "PEN1",
+      "side": "left",
+      "nt_type": "ACH",
+      "nt_type_score": 0.74,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 116,
+      "root_id": 720575940622913260,
+      "primary_type": "PEN_a/PEN1",
+      "short_type": "PEN1",
+      "side": "left",
+      "nt_type": "ACH",
+      "nt_type_score": 0.66,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 117,
+      "root_id": 720575940624594726,
+      "primary_type": "PEN_a/PEN1",
+      "short_type": "PEN1",
+      "side": "right",
+      "nt_type": "ACH",
+      "nt_type_score": 0.71,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 118,
+      "root_id": 720575940624879678,
+      "primary_type": "PEN_a/PEN1",
+      "short_type": "PEN1",
+      "side": "left",
+      "nt_type": "ACH",
+      "nt_type_score": 0.68,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 119,
+      "root_id": 720575940625407107,
+      "primary_type": "PEN_a/PEN1",
+      "short_type": "PEN1",
+      "side": "left",
+      "nt_type": "ACH",
+      "nt_type_score": 0.71,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 120,
+      "root_id": 720575940626194428,
+      "primary_type": "PEN_a/PEN1",
+      "short_type": "PEN1",
+      "side": "left",
+      "nt_type": "ACH",
+      "nt_type_score": 0.63,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 121,
+      "root_id": 720575940626469909,
+      "primary_type": "PEN_a/PEN1",
+      "short_type": "PEN1",
+      "side": "left",
+      "nt_type": "ACH",
+      "nt_type_score": 0.72,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 122,
+      "root_id": 720575940628557178,
+      "primary_type": "PEN_a/PEN1",
+      "short_type": "PEN1",
+      "side": "right",
+      "nt_type": "ACH",
+      "nt_type_score": 0.68,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 123,
+      "root_id": 720575940628866809,
+      "primary_type": "PEN_a/PEN1",
+      "short_type": "PEN1",
+      "side": "left",
+      "nt_type": "ACH",
+      "nt_type_score": 0.67,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 124,
+      "root_id": 720575940632736703,
+      "primary_type": "PEN_a/PEN1",
+      "short_type": "PEN1",
+      "side": "right",
+      "nt_type": "ACH",
+      "nt_type_score": 0.77,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 125,
+      "root_id": 720575940633538724,
+      "primary_type": "PEN_a/PEN1",
+      "short_type": "PEN1",
+      "side": "right",
+      "nt_type": "ACH",
+      "nt_type_score": 0.51,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 126,
+      "root_id": 720575940637644659,
+      "primary_type": "PEN_a/PEN1",
+      "short_type": "PEN1",
+      "side": "right",
+      "nt_type": "ACH",
+      "nt_type_score": 0.75,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 127,
+      "root_id": 720575940638847104,
+      "primary_type": "PEN_a/PEN1",
+      "short_type": "PEN1",
+      "side": "right",
+      "nt_type": "ACH",
+      "nt_type_score": 0.66,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 128,
+      "root_id": 720575940642855328,
+      "primary_type": "PEN_a/PEN1",
+      "short_type": "PEN1",
+      "side": "left",
+      "nt_type": "ACH",
+      "nt_type_score": 0.7,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 129,
+      "root_id": 720575940606123954,
+      "primary_type": "PEN_b/PEN2",
+      "short_type": "PEN2",
+      "side": "right",
+      "nt_type": "ACH",
+      "nt_type_score": 0.63,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 130,
+      "root_id": 720575940608918830,
+      "primary_type": "PEN_b/PEN2",
+      "short_type": "PEN2",
+      "side": "left",
+      "nt_type": "ACH",
+      "nt_type_score": 0.63,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 131,
+      "root_id": 720575940612763158,
+      "primary_type": "PEN_b/PEN2",
+      "short_type": "PEN2",
+      "side": "right",
+      "nt_type": "ACH",
+      "nt_type_score": 0.67,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 132,
+      "root_id": 720575940612920466,
+      "primary_type": "PEN_b/PEN2",
+      "short_type": "PEN2",
+      "side": "right",
+      "nt_type": "ACH",
+      "nt_type_score": 0.71,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 133,
+      "root_id": 720575940615177099,
+      "primary_type": "PEN_b/PEN2",
+      "short_type": "PEN2",
+      "side": "left",
+      "nt_type": "ACH",
+      "nt_type_score": 0.64,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 134,
+      "root_id": 720575940616459333,
+      "primary_type": "PEN_b/PEN2",
+      "short_type": "PEN2",
+      "side": "right",
+      "nt_type": "ACH",
+      "nt_type_score": 0.68,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 135,
+      "root_id": 720575940617828731,
+      "primary_type": "PEN_b/PEN2",
+      "short_type": "PEN2",
+      "side": "left",
+      "nt_type": "ACH",
+      "nt_type_score": 0.64,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 136,
+      "root_id": 720575940622265894,
+      "primary_type": "PEN_b/PEN2",
+      "short_type": "PEN2",
+      "side": "left",
+      "nt_type": "ACH",
+      "nt_type_score": 0.6,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 137,
+      "root_id": 720575940623388237,
+      "primary_type": "PEN_b/PEN2",
+      "short_type": "PEN2",
+      "side": "right",
+      "nt_type": "ACH",
+      "nt_type_score": 0.63,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 138,
+      "root_id": 720575940624453680,
+      "primary_type": "PEN_b/PEN2",
+      "short_type": "PEN2",
+      "side": "left",
+      "nt_type": "ACH",
+      "nt_type_score": 0.65,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 139,
+      "root_id": 720575940625021796,
+      "primary_type": "PEN_b/PEN2",
+      "short_type": "PEN2",
+      "side": "left",
+      "nt_type": "ACH",
+      "nt_type_score": 0.56,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 140,
+      "root_id": 720575940625415813,
+      "primary_type": "PEN_b/PEN2",
+      "short_type": "PEN2",
+      "side": "right",
+      "nt_type": "ACH",
+      "nt_type_score": 0.63,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 141,
+      "root_id": 720575940626306321,
+      "primary_type": "PEN_b/PEN2",
+      "short_type": "PEN2",
+      "side": "right",
+      "nt_type": null,
+      "nt_type_score": 0.0,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 142,
+      "root_id": 720575940626407820,
+      "primary_type": "PEN_b/PEN2",
+      "short_type": "PEN2",
+      "side": "right",
+      "nt_type": "ACH",
+      "nt_type_score": 0.65,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 143,
+      "root_id": 720575940627653114,
+      "primary_type": "PEN_b/PEN2",
+      "short_type": "PEN2",
+      "side": "right",
+      "nt_type": "ACH",
+      "nt_type_score": 0.62,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 144,
+      "root_id": 720575940630666404,
+      "primary_type": "PEN_b/PEN2",
+      "short_type": "PEN2",
+      "side": "right",
+      "nt_type": "ACH",
+      "nt_type_score": 0.69,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 145,
+      "root_id": 720575940631372369,
+      "primary_type": "PEN_b/PEN2",
+      "short_type": "PEN2",
+      "side": "left",
+      "nt_type": "ACH",
+      "nt_type_score": 0.56,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 146,
+      "root_id": 720575940636242778,
+      "primary_type": "PEN_b/PEN2",
+      "short_type": "PEN2",
+      "side": "left",
+      "nt_type": "ACH",
+      "nt_type_score": 0.6,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 147,
+      "root_id": 720575940638055869,
+      "primary_type": "PEN_b/PEN2",
+      "short_type": "PEN2",
+      "side": "left",
+      "nt_type": "ACH",
+      "nt_type_score": 0.58,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 148,
+      "root_id": 720575940638832512,
+      "primary_type": "PEN_b/PEN2",
+      "short_type": "PEN2",
+      "side": "left",
+      "nt_type": "ACH",
+      "nt_type_score": 0.62,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 149,
+      "root_id": 720575940643558692,
+      "primary_type": "PEN_b/PEN2",
+      "short_type": "PEN2",
+      "side": "left",
+      "nt_type": null,
+      "nt_type_score": 0.0,
+      "sign": 1.0
+    },
+    {
+      "node_idx": 150,
+      "root_id": 720575940658472065,
+      "primary_type": "PEN_b/PEN2",
+      "short_type": "PEN2",
+      "side": "right",
+      "nt_type": "ACH",
+      "nt_type_score": 0.68,
+      "sign": 1.0
+    }
+  ]
+}

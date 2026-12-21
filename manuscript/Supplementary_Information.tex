@@ -1,0 +1,381 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=0.78in]{geometry}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{lmodern}
+\else
+  \usepackage{fontspec}
+  \setmainfont{lmroman10-regular.otf}[
+    BoldFont=lmroman10-bold.otf,
+    ItalicFont=lmroman10-italic.otf,
+    BoldItalicFont=lmroman10-bolditalic.otf
+  ]
+  \setmonofont{lmmono10-regular.otf}[
+    ItalicFont=lmmono10-regular.otf,
+    BoldFont=lmmonolt10-bold.otf,
+    BoldItalicFont=lmmonolt10-bold.otf
+  ]
+\fi
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage[skip=6pt]{caption}
+\usepackage{xcolor}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=teal!60!black,urlcolor=blue!55!black]{hyperref}
+
+\renewcommand{\figurename}{Supplementary Figure}
+\renewcommand{\tablename}{Supplementary Table}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thesection}{Supplementary Note~\arabic{section}}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\wrap}{\operatorname{wrap}}
+\renewcommand{\topfraction}{0.94}
+\renewcommand{\bottomfraction}{0.86}
+\renewcommand{\textfraction}{0.05}
+\renewcommand{\floatpagefraction}{0.78}
+\emergencystretch=1.8em
+
+\title{\Large\textbf{Supplementary Information: Mismatch structure guides calibration of ring attractors under limited feedback}}
+
+\author{
+  \textbf{Weida Liu$^*$}\\
+  \small Independent Researcher, Guangzhou, China\\
+  \small $^*$Correspondence: \href{mailto:liuweid95@gmail.com}{\texttt{liuweid95@gmail.com}}
+}
+
+\date{}
+
+\begin{document}
+\maketitle
+
+\noindent This Supplementary Information contains two Supplementary Notes and nine uniquely numbered Supplementary Tables (Supplementary Tables~\ref{tab:s1_ideal_q4}--\ref{tab:s9_er}):
+\begin{itemize}
+  \setlength{\itemsep}{1.5pt}
+  \item \textbf{Supplementary Note~1:} Executable specification for reproducing the FlyWire FAFB v783 rate-network substrate, dual decoders, calibration families, variational GN / \texttt{FreeAdj} solvers, rotation criteria, and \texttt{FD-Direct2} endpoint bridge without reliance on local developer paths.
+  \item \textbf{Supplementary Tables~\ref{tab:s1_ideal_q4}--\ref{tab:s8_related}:} Nominal synthetic ring baselines (S1); complete information-access, parameterization, replicate, and cost accounting (S2); finite-$N$ Jacobian and rotational-equivariance unit tests generated from a single archived source (S3); precision replay audit at $N=200$ (S4); stratified \texttt{float64} replay coverage across $6{,}135$ checks (S5); FlyWire Implementation~B common-fold summary, same-index shift-$16$ rescue, and \texttt{FD-Direct2} snapshots (S6); auxiliary $6$th-order Fourier decoder control with matched all-three-fold baselines (S7); and literature positioning (S8).
+  \item \textbf{Supplementary Note~2 (Supplementary Table~\ref{tab:s9_er}):} Descriptive negative-control record documenting the excluded two-arm ring-neuron visual-anchoring experiment (omitting unverified inferential statistics and unverified distribution plots because the raw upstream ER archive is not bundled locally).
+\end{itemize}
+
+% =============================================================================
+\section{Reproducible FlyWire FAFB v783 Implementation Protocol}
+\label{note:flywire_repro}
+
+This note specifies all data sources, IDs, normalization constants, equations, and algorithmic criteria required for an independent team to reconstruct the FlyWire connectome rate model used in Branch~B of the main text.
+
+\subsection*{1.1 Public data tables, checksums, and neuron selection}
+Download the adult \textit{Drosophila} FlyWire FAFB v783 tables (CC~BY~4.0) from FlyWire Codex (\href{https://codex.flywire.ai}{codex.flywire.ai}; Zenodo \href{https://doi.org/10.5281/zenodo.10676866}{doi:10.5281/zenodo.10676866}; \cite{dorkenwald2024neuronal,schlegel2024whole}) and verify these seven gzipped CSV SHA-256 digests:
+\begin{itemize}
+  \setlength{\itemsep}{1pt}
+  \item \texttt{connections\_princeton.csv.gz} (thresholded):\\ {\scriptsize\texttt{445f996bf6c4b1803b9ba186189138a3061ff8623aa94c0abcf38af30a5bd48b}}
+  \item \texttt{connections\_princeton\_no\_threshold.csv.gz} (unthresholded):\\ {\scriptsize\texttt{62c2e562a7470bfd32cbb98e36af3daa607ba0822b37223b34f2aa45250a920e}}
+  \item \texttt{consolidated\_cell\_types.csv.gz}:\\ {\scriptsize\texttt{8aba246d71dc40361677493629972ce3883048c3d02010adc42bda22962a1a2d}}
+  \item \texttt{classification.csv.gz}:\\ {\scriptsize\texttt{e946b552f4056dfc977707be0674609832c3f64332a22d69dc0d9615e7aae663}}
+  \item \texttt{neurons.csv.gz}:\\ {\scriptsize\texttt{6a6b3759e635f0f35a677d169052362131ec61d95f55919298b55c43fce4e719}}
+  \item \texttt{coordinates.csv.gz}:\\ {\scriptsize\texttt{14337121f451f98c2576cee72c24409ada5aaf7948b7c7ca8de9040296840e05}}
+  \item \texttt{column\_assignment.csv.gz}:\\ {\scriptsize\texttt{bdf4ce7f62cc63493d53eefad3816ff2dfd08b190e97b35a492e0e453df2f0f6}}
+\end{itemize}
+Filter \texttt{consolidated\_cell\_types} for \texttt{primary\_type} in \{\texttt{Delta7}, \texttt{EPG}, \texttt{PEG}, \texttt{PEN\_a/PEN1}, \texttt{PEN\_b/PEN2}\}, left-join hemisphere \texttt{side} from \texttt{classification} and \texttt{nt\_type} from \texttt{neurons}, and sort ascending by $(\texttt{primary\_type}, \texttt{root\_id})$. This yields exactly $151$ neurons: $42$ $\Delta 7$ ($21$L/$21$R), $47$ EPG ($24$L/$23$R), $20$ PEG ($9$L/$11$R), $20$ PEN1 ($10$L/$10$R), and $22$ PEN2 ($11$L/$11$R; total $21$L/$21$R PEN). Map neurotransmitter signs $\text{ACH, DA, SER, OCT}\mapsto +1$ and $\text{GLUT, GABA}\mapsto -1$. Exactly four neurons lack a predicted neurotransmitter label and are imputed by cell-type consensus:
+\texttt{720575940617752537} ($\Delta 7$, node $8$, sign $-1$),
+\texttt{720575940621502157} ($\Delta 7$, node $14$, sign $-1$),
+\texttt{720575940626306321} (PEN2, node $141$, sign $+1$), and
+\texttt{720575940643558692} (PEN2, node $149$, sign $+1$).
+The complete $151$-neuron metadata table (\texttt{flywire\_substrate\_build.json}) and the derived $151\times 151$ connectivity matrices (\texttt{substrate\_fly-replication.npz} and \texttt{a1\_arms\_fly-replication.npz}, retained under CC~BY~4.0 attribution) are packaged in \texttt{review\_package/data/} to enable offline fixed-parameter forward replay without downloading the full raw connectome tables.
+
+\subsection*{1.2 Weight normalization, spectral ring ordering, and neuropil split}
+Aggregate directed synapse counts $(\text{pre}\to\text{post})$ within the $151$-neuron subgraph to form raw matrices $W_{\mathrm{raw}}$ (unthresholded: $8{,}275$ directed edges, $81{,}615$ synapses, $0$ self-loops, mean absolute row sum $s_0 = 540.496689$) and $W_{\mathrm{raw,thresh}}$ (thresholded: $4{,}364$ directed edges, $73{,}686$ synapses, $0$ self-loops, mean absolute row sum $487.986755$).
+Define the baseline signed dynamics matrix $W_{0,ij} = W_{\mathrm{raw},ij}\cdot \text{sign}_j / s_0$.
+
+To recover EPG ring order without manual anatomical labeling, form $L = \log(1 + W_{\mathrm{raw,thresh}})$ and the $47\times 47$ EPG co-connectivity matrix
+\[
+  S = L_{\mathrm{E},\Delta 7}L_{\Delta 7,\mathrm{E}} + L_{\mathrm{E},\mathrm{PEN1}}L_{\mathrm{PEN1},\mathrm{E}} + L_{\mathrm{E},\mathrm{PEN2}}L_{\mathrm{PEN2},\mathrm{E}} + L_{\mathrm{E},\mathrm{PEG}}L_{\mathrm{PEG},\mathrm{E}} + L_{\mathrm{E},\mathrm{E}} + L_{\mathrm{E},\mathrm{E}}^\top,
+\]
+zero its diagonal, symmetrize $S_{\mathrm{sym}}=\frac{1}{2}(S+S^\top)$, and compute eigenvectors of the normalized matrix $D^{-1/2}S_{\mathrm{sym}}D^{-1/2}$ ($D_i=\sum_j S_{\mathrm{sym},ij}$).
+Let $v_2 = D^{-1/2}u_2$, $v_3 = D^{-1/2}u_3$ correspond to the second and third largest eigenvalues, and assign preliminary rank-uniformized angles $\theta_{\mathrm{raw},i}=2\pi\,\text{rank}_i/47$ from $\operatorname{atan2}(v_3,v_2)$.
+Using thresholded neuropil-specific PB ($\text{EPG}\!\to\!\text{PEN}$) and EB ($\text{PEN}\!\to\!\text{EPG}$) synapse matrices (for PEN neurons with $\ge 10$ PB input and $\ge 10$ EB output synapses), compute circular mean PB$\to$EB phase shifts for left and right PEN populations; if left PEN shift is negative and right PEN shift is positive, reflect $v_3\mapsto -v_3$ so left PEN produces positive ($+\theta$) angular shift and right PEN produces negative ($-\theta$) shift, then rank-uniformize to final EPG ring angles $\theta_i\in\{2\pi m/47\}_{m=0}^{46}$.
+
+For neuropil-separated $W_{\mathrm{NM}}$, restrict $\text{EPG}\!\to\!\text{PEN}$ weights to PB-neuropil synapses and $\text{PEN}\!\to\!\text{EPG}$ weights to EB-neuropil synapses, scaling each restricted block so its total synapse sum matches $W_0$ while keeping $\text{EPG}\!\to\!\text{EPG}$, $\Delta 7\!\to\!\text{EPG}$, and $\text{EPG}\!\to\!\Delta 7$ blocks bitwise identical to $W_0$.
+Operating point \texttt{OP-A} multiplies the $\text{PEN}\!\to\!\text{EPG}$ block by $0.25$ and the $\Delta 7\!\to\!\text{EPG}$ block by $2.25$ at global gain $g=5.2$ (an engineered operating gain setting for bump stability, not a measured physiological gain).
+
+\subsection*{1.3 Initialization, dual decoders, calibration families, and solvers}
+Dynamics follow $x_{t+1}=x_t+\alpha(-x_t+\tanh(gW_{\mathrm{eff}}x_t+b))$ with $\alpha=0.2$.
+For each target angle $\theta_0\in\{2\pi m/47\}_{m=0}^{46}$, initial activity is $x_i(0)=-0.3$ for non-EPG neurons and $x_i(0)=0.9\tanh(2\cos(\theta_i-\theta_0))$ for EPG neurons.
+\begin{itemize}
+  \setlength{\itemsep}{1.5pt}
+  \item \textbf{Training decoder ($T_{\mathrm{est}}=80$ steps):} Unrectified projection $z = M_1^\top x_{\mathrm{EPG}}/47$ with $M_1=[\sqrt{2}\cos\theta,\allowbreak \sqrt{2}\sin\theta]$, phase $\psi_T=\operatorname{atan2}(z_2,z_1)$, radius $r_T=\|z\|_2$, and residual $r=[\wrap(\psi_T-\theta_{\mathrm{tr}}),\; \sqrt{30}\max(0,\allowbreak 0.9r_0-r_T)/r_0]$, where $r_0$ is the uncalibrated round-$0$ radius.
+  \item \textbf{Evaluation decoder ($600$-step static; $1{,}200$-step pre-rotation settling):} Rectified EPG activity $a_i=\max(x_i,0)$, decoded angle $\psi=\arg(\sum_i a_i e^{i\theta_i})$, concentration $R=|\sum_i a_i e^{i\theta_i}|/\max(\sum_i a_i,\allowbreak 10^{-12})$, and unimodality score $\sum_{|\wrap(\theta_i-\psi)|\le \pi/4} a_i / \max(\sum_i a_i,\allowbreak 10^{-12})$. States with $R\le 0.5$ count as non-held and incur a $90^\circ$ penalty in composite RMS. Valid held states ($R>0.5$) are greedily sorted into pinning sites by circular ascending angle, starting a new site whenever circular distance to every existing site circular mean exceeds $5^\circ$.
+  \item \textbf{Calibration families on EPG--EPG ($47\times 47$) and EPG biases:} Define harmonic blocks $B_{h,p}=\frac{1}{47}M_h\begin{pmatrix}1&0\\0&-1\end{pmatrix}M_h^\top$ and $B_{h,q}=\frac{1}{47}M_h\begin{pmatrix}0&1\\1&0\end{pmatrix}M_h^\top$ with $M_h=[\sqrt{2}\cos(h\theta),\sqrt{2}\sin(h\theta)]$.
+  \texttt{Direct2} ($P=2$): $\{B_{1,p},B_{1,q}\}$;
+  \texttt{Fly-Direct4} ($P=4$): $\{B_{1,p},B_{1,q}\}$ plus $\{\cos\theta,\sin\theta\}$ EPG biases;
+  \texttt{Harm10} ($P=10$): $\{B_{h,p},B_{h,q}\}_{h\in\{1,2,3\}}$ ($6$ weights) plus $\{\cos(h\theta),\sin(h\theta)\}_{h\in\{1,2\}}$ ($4$ biases);
+  \texttt{Gain94} ($P=94$): $47$ multiplicative row gains $(1+c_i)$ applied to the EPG--EPG submatrix plus $47$ per-EPG additive biases;
+  \texttt{FreeAdj}: unconstrained additive $\Delta W_{\mathrm{EE}}\in\R^{47\times 47}$.
+  \item \textbf{Variational GN vs.\ \texttt{FreeAdj} vs.\ \texttt{FD-Direct2}:} Variational GN runs $5$ rounds with exact tangent propagation along $T_{\mathrm{est}}=80$ steps, ridge $\lambda_{\mathrm{GN}}=0.02\,\operatorname{tr}(J^\top J)/P$, and $L_\infty$ phase-step trust scaling $\min(1, 0.15/\max_k|J_{\psi,k}\Delta c|)$. \texttt{FreeAdj} runs $4$ rounds with \emph{no extra line search}, reverse-mode adjoint propagation along $k$ phase rows plus $M_{r,t}\in[0,k]$ active radial rows in round~$t$ (where $0.9r_0-r_T>0$; total $\sum_{t=1}^{4}(k+M_{r,t})$ adjoint passes), dual ridge $\lambda_{\mathrm{adj}}=\max(10^{-12}, 0.05\,\operatorname{mean}(\diag(JJ^\top)))$, and $0.15$\,rad trust scaling. \texttt{FD-Direct2} replaces analytical variational derivatives with \texttt{float64} central differences ($\delta=10^{-5}$, $5k$ forward rollouts/round, frozen round-$0$ $r_0$, identical ridge $0.02$ and trust cap $0.15$\,rad) using only endpoint $(z_c,z_s)$ queries on predefined connectome-derived read and write channels.
+\end{itemize}
+
+\subsection*{1.4 Velocity-driven rotation drive and classification criteria}
+Starting from the $1{,}200$-step settled state $X_{\mathrm{settle}}$ (valid set $\mathcal{V}=\{m: R_{\mathrm{settle},m}>0.5\}$), output-gating drive adds $g v (W_{\mathrm{EL}} x_{\mathrm{PEN,L}} - W_{\mathrm{ER}} x_{\mathrm{PEN,R}})$ to the EPG recurrent drive at each step.
+Over $T$ driving steps ($T=3{,}000$ in the E5 $v_c$ sweep over $v\in[0.30,2.40]$ with $\Delta v=0.05$ coarse grid and $\Delta v=0.01$ refinement across the first $0.5$ continuous-rotation crossing; $T=6{,}000$ in sustained rotation checks at $v=\pm 0.8$; $1{,}500+1{,}500$ steps in midway reversal checks), let $\psi_{\mathrm{unw}}(t)$ be the unwrapped EPG angle in degrees, $\Delta\psi=\psi_{\mathrm{unw}}(T)-\psi_{\mathrm{unw}}(0)$, $\bar{\omega}$ the OLS slope of $\psi_{\mathrm{unw}}(t)$ vs.\ $t$, $\bar{R}=\frac{1}{T}\sum_{t=1}^T R(t)$, $\delta\psi_t=\psi_{\mathrm{unw}}(t)-\psi_{\mathrm{unw}}(t-1)$, and $f_{<2^\circ}=\sum_{|\delta\psi_t|<2^\circ}|\delta\psi_t|/\max(\sum_t|\delta\psi_t|,10^{-12})$.
+For each valid initialization $m\in\mathcal{V}$ (all fractions return $0$ if $|\mathcal{V}|=0$):
+\begin{itemize}
+  \setlength{\itemsep}{1pt}
+  \item \textbf{Continuous rotation:} $|\Delta\psi|\ge 180^\circ$, $\Delta\psi\cdot v > 0$, $\bar{R}\ge 0.5$, and $|\bar{\omega}|\ge 0.05^\circ$/step. Onset $v_c$ is the smallest scanned $|v|$ where the continuous-rotation fraction across $\mathcal{V}$ reaches $\ge 0.5$.
+  \item \textbf{Smooth rotation:} Continuous rotation \emph{and} $\max_t|\delta\psi_t|<3^\circ$ \emph{and} $f_{<2^\circ}\ge 0.70$. Observed smooth-hit ranges report $[\min|v|, \max|v|]$ over discrete scanned grid points where the smooth-rotation fraction reaches $\ge 0.5$ (verified to contain zero discrete drops below $0.5$ inside any reported range).
+  \item \textbf{Zero-drive settling diagnostics (fixed $1{,}200$ steps vs.\ numerical convergence):} In addition to the fixed $1{,}200$-step pre-rotation settling window used in all rotation scans, archived diagnostics ran $6{,}000$ zero-drive ($v=0$) steps starting either after $1{,}200$ steps (\texttt{v0\_drift\_6000\_from\_1200}) or after numerical convergence (\texttt{v0\_drift\_6000\_from\_converged}, requiring $\max_i|\Delta x_i|<\mathrm{tol}_{\Delta x}=10^{-8}$ with $\min 1{,}200$ and $\max 30{,}000$ steps). Among all scanned fold-$0$ configurations with post-convergence checks, the largest post-convergence zero-drive displacement was approximately $1.02\times 10^{-5}$ degrees (\texttt{Direct2} $k=4$, fold~$0$, $1{,}424$ settling steps). Crucially, for in-situ \texttt{Gain94} ($k=16$, fold~$0$), six of $47$ initial headings (indices $26$--$31$) shifted by $49.15^\circ$--$52.47^\circ$ (overall median $0^\circ$) during $6{,}000$ zero-drive steps after the fixed $1{,}200$-step settling period, although all $47$ remained decodable; when the same test began after numerical convergence ($2{,}030$ steps at $\mathrm{tol}_{\Delta x}=10^{-8}$), the largest displacement dropped to $2.18\times 10^{-6}$ degrees. This archived diagnostic demonstrates that decodability, short-horizon error, and asymptotic settling must be reported separately; all rotation results retain the original fixed $1{,}200$-step settling protocol without post hoc exclusion.
+\end{itemize}
+
+% =============================================================================
+\section*{Supplementary Tables}
+
+\begin{table}[htbp]
+  \centering
+  \caption{\textbf{Nominal \texttt{Ideal} and 4-bit quantized (\texttt{Q4-only}) synthetic ring baselines across network size $N$ ($\lambda=0$).} Train/Test Max Drift denotes maximum angular drift (degrees) over $T_{\mathrm{hold}}=100$ steps on $8$ training and $8$ held-out angles; Dynamic Max Err.\ is the maximum single-hop error across the $30$ frozen switching sequences (\texttt{S30}) at $T_{\mathrm{pulse}}=15$.}
+  \label{tab:s1_ideal_q4}
+  \scriptsize
+  \setlength{\tabcolsep}{2.8pt}
+  \begin{tabular}{rcccccc}
+    \toprule
+    $N$ & \texttt{Ideal} Tr.\ / Te.\ Drift (deg) & \texttt{Ideal} $\min r/r^*$ & \texttt{Ideal} Max Err. & \texttt{Q4} Tr.\ / Te.\ Drift (deg) & \texttt{Q4} $\min r/r^*$ & \texttt{Q4} Max Err. \\
+    \midrule
+    100  & $2.95\times 10^{-6}$ / $2.26\times 10^{-6}$ & 1.0000 & $11.86^\circ$ & $2.92\times 10^{-6}$ / $8.30\times 10^{-6}$ & 1.0090 & $12.01^\circ$ \\
+    200  & $5.90\times 10^{-6}$ / $2.53\times 10^{-6}$ & 1.0000 & $11.86^\circ$ & $2.91\times 10^{-6}$ / $9.87\times 10^{-6}$ & 1.0119 & $12.05^\circ$ \\
+    300  & $8.85\times 10^{-6}$ / $1.28\times 10^{-5}$ & 1.0000 & $11.86^\circ$ & $9.19\times 10^{-2}$ / $1.09\times 10^{-1}$ & 1.0068 & $12.00^\circ$ \\
+    1000 & $5.90\times 10^{-6}$ / $1.06\times 10^{-5}$ & 1.0000 & $11.86^\circ$ & $8.78\times 10^{-6}$ / $1.09\times 10^{-5}$ & 1.0074 & $11.98^\circ$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \caption{\textbf{Complete information-access, parameterization, replicate, and cost accounting across all synthetic and FlyWire calibration arms.} Single-fit training budgets are separated from multi-seed or multi-plane evaluation replicates. Note that synthetic \texttt{VecLM} uses \emph{forward} finite differences on an $8$-angle vector, \texttt{VecFree\_rank2} uses a distinct $16$-D angle+radius vector, \texttt{FreeAdj} runs $4$ rounds with no extra line search, and \texttt{FD-Direct2} uses central finite differences on predefined connectome-derived read/write channels.}
+  \label{tab:s2_access}
+  \scriptsize
+  \setlength{\tabcolsep}{2.0pt}
+  \begin{tabular}{>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.25cm}>{\raggedright\arraybackslash}p{2.65cm}>{\raggedright\arraybackslash}p{2.85cm}>{\raggedright\arraybackslash}p{2.55cm}>{\raggedright\arraybackslash}p{2.2cm}}
+    \toprule
+    Calibration Family & Access Class & Feedback Signal & Single-Fit Training Cost & Extra Passes / Replicates & Offline Evaluation \\
+    \midrule
+    Synth.\ \texttt{Direct4} / \texttt{Direct8} / \texttt{Direct8+bias} & Endpoint-only black-box (known $M$, write channel) & $4$ or $8$ signed endpoint angles $D(\theta_k)$ (no radial loss) & $4$ or $8$ fwd rollouts ($T_{\mathrm{hold}}=100$); \texttt{iter2}: $16$ & None (closed-form); $1$ deterministic fit/network & $8$ held-out static + $30\times 5$ unreset hops \\
+    Synth.\ \texttt{VecLM} (\texttt{sym2} 2p, \texttt{B1} full $2\times 2$ 4p, \texttt{Rplane} 4p) & Endpoint-only black-box (\textbf{forward FD}, $\epsilon=0.02$) & $8$-D signed angles $D(\theta_k)$ + validity gate $r_k\ge 10^{-4}$ & $8 + 8(P+1)$/iter: $32/56/80$ (2p), $48/88/128$ (4p) & Fwd-FD Jacobian billed inside count; \texttt{Rplane}: $5$ random planes/network & Same as above \\
+    Synth.\ Scalar \texttt{SPSA} (\texttt{B1}, \texttt{B1\_sym2}, \texttt{B1+}, \texttt{M\_rank1}, \texttt{R\_plane}, \texttt{B2}, \texttt{B3}, \texttt{Free\_r2}) & Endpoint-only black-box (scalar objective) & Scalar loss over $8$ angles: mean $(1-\cos D_k) + 0.5((r_k-r^*)/r^*)^2$ & $1{,}600$ ($50$ steps) or $6{,}400$ ($200$ steps) fwd ($q=2$, $32$/step) & $5$ seeds/network (subspace, odd-break, main bulk); $3$ seeds/network (fine $g^*$ grid); $3$ new fits/network (6-bit \texttt{Free\_r2} quant.\ ref.\ $56.96\%$ vs.\ 5-seed $58.76\%$, and spatial-gradient SPSA) & Same as above \\
+    Synth.\ \texttt{VecSPSA} (\texttt{VecFree\_rank2}, \texttt{VecB2}) & Endpoint-only black-box ($16$-D vector; \emph{differs from \texttt{VecLM}}) & $16$-D vector: $8$ signed angles + $8$ normalized radial errors $(r_k-r^*)/(\sqrt{2}r^*)$ & $1{,}600$ or $6{,}400$ fwd rollouts ($32$/step) & $5$ seeds/chip (descriptive overlay; different interface \& budget from \texttt{VecLM}) & Same as above \\
+    \midrule
+    FlyWire \texttt{Direct2} (2p), \texttt{Fly-Direct4} (4p), \texttt{Harm10} (10p), \texttt{Gain94} (94p) & \textbf{Model-assisted variational GN} (reads $W_c, X_t, \operatorname{sech}^2$) & Unrectified $M_1^\top x_{\mathrm{EPG}}/47$ phase + radial hinge residual over $k$ angles & $5$-rd: $5k$ fwd ($T_{\mathrm{est}}=80$; $20$ @$k=4$, $80$ @$k=16$, $160$ @$k=32$); $25$-rd: $25k$ fwd & $5kP$ (or $25kP$) variational sensitivity passes (not counted in $k$) & $47$ angles ($600$-step static) + E5 rotation ($1{,}200$ settle) \\
+    FlyWire \texttt{FreeAdj} ($47\times 47$ EPG--EPG) & \textbf{Model-assisted full adjoint} (dual ridge, \textbf{no line search}) & Same unrectified endpoint residual over $k$ angles & \textbf{$4$-rd: $4k$ fwd} ($64$ @$k=16$, $128$ @$k=32$; all $16$ JSON folds have $4$ rounds) & $\sum_{t=1}^{4}(k+M_{r,t})$ reverse-mode adjoint passes ($M_{r,t}\in[0,k]$ active radial rows in round $t$) & Same as above \\
+    \midrule
+    FlyWire \texttt{FD-Direct2} ($2$p, Impl.~B \texttt{OP-A}) & \textbf{Endpoint-only} (predefined connectome-derived read/write basis; \textbf{central FD} $\delta=10^{-5}$) & Endpoint $(z_c,z_s)$ only; $\psi_T, r_T$ derived from $z$ & $5k$/rd ($5$-rd: $100$/f @$k=4$, $400$/f @$k=16$; \textbf{total $1{,}500$ train traj}) & None (central FD perturbations billed inside $5k$/rd; $3$ shifts each) & $1{,}457$ separate offline eval.\ rollouts ($600$-step) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \caption{\textbf{Theorem~1 finite-$N$ verification: \texttt{float64} exact tangent Jacobian $J_N$, full-$N$ central-difference cross-checks, odd parity, and $\pi/4$ rotational equivariance ($g=2.0, \Delta t=0.1, T_{\mathrm{hold}}=100, K=8$).} All upper-block entries are generated directly from the single archived run in \texttt{review\_package/data/r1\_finite\_N\_jacobian\_equivariance.csv}; lower-block entries are read directly from \texttt{review\_package/data/r1\_theory\_did\_results.json}. Rotational equivariance tests $\|F_N(Qc)-QF_N(c)\|_\infty$ with $Q(p,q)=(-q,p)$ across $20$ deterministic nonzero random parameter vectors ($\|c\|_2\in[10^{-4},0.05]$, \texttt{PCG64(20261220)}): observed maximum residual across the tested $8\mid N$ sizes is approximately $7.55\times 10^{-16}$ in the archived run (of order $10^{-15}$ across floating-point environments; machine-precision level, not a general analytical error bound), whereas $N=12,20$ ($8\nmid N$) show nonzero deviations. At $N=8, (p,q)=(0.003,0.002)$, $F_{8,p}(p,q)=-0.00667428543544$ matches $F_{8,q}(-q,p)=-0.00667428543544$.}
+  \label{tab:s3_r1}
+  \scriptsize
+  \setlength{\tabcolsep}{4.0pt}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{rrrrccccccc}
+    \toprule
+    $N$ & $r_N^*$ & $J_{pp}$ & $J_{qq}$ & $\|I_2+J_N\|_2$ & $\kappa$ & Odd Max & Rot.\ Equiv.\ Max & $|\Delta J|_{10^{-4}}$ & $|\Delta J|_{10^{-5}}$ & $|\Delta J|_{10^{-6}}$ \\
+    \midrule
+    8   & 1.61681254 & $-2.23241219$ & $-2.23241219$ & $1.2324$ & 1.0000 & $7.3\times 10^{-16}$ & $7.6\times 10^{-16}$ & $8.76\times 10^{-6}$ & $8.76\times 10^{-8}$ & $8.84\times 10^{-10}$ \\
+    12  & 1.63620400 & $-0.91744265$ & $-1.09210876$ & $9.21\times 10^{-2}$ & 1.1904 & $4.4\times 10^{-16}$ & $3.81\times 10^{-3}$ & $5.30\times 10^{-7}$ & $5.30\times 10^{-9}$ & $1.25\times 10^{-10}$ \\
+    16  & 1.63776773 & $-1.00923783$ & $-1.00923783$ & $9.24\times 10^{-3}$ & 1.0000 & $1.8\times 10^{-16}$ & $2.4\times 10^{-16}$ & $2.35\times 10^{-7}$ & $2.35\times 10^{-9}$ & $3.53\times 10^{-11}$ \\
+    20  & 1.63789172 & $-0.99909481$ & $-1.00090735$ & $9.07\times 10^{-4}$ & 1.0018 & $3.3\times 10^{-16}$ & $2.63\times 10^{-5}$ & $1.92\times 10^{-7}$ & $1.92\times 10^{-9}$ & $2.44\times 10^{-11}$ \\
+    32  & 1.63790236 & $-1.00000071$ & $-1.00000071$ & $7.15\times 10^{-7}$ & 1.0000 & $9.0\times 10^{-17}$ & $1.8\times 10^{-16}$ & $1.84\times 10^{-7}$ & $1.84\times 10^{-9}$ & $2.99\times 10^{-11}$ \\
+    64  & 1.63790236 & $-1.00000000$ & $-1.00000000$ & $3.57\times 10^{-15}$ & 1.0000 & $1.1\times 10^{-16}$ & $2.0\times 10^{-16}$ & $1.84\times 10^{-7}$ & $1.84\times 10^{-9}$ & $2.88\times 10^{-11}$ \\
+    100 & 1.63790236 & $-1.00000000$ & $-1.00000000$ & $2.89\times 10^{-15}$ & 1.0000 & $6.2\times 10^{-16}$ & $4.4\times 10^{-16}$ & $1.84\times 10^{-7}$ & $1.84\times 10^{-9}$ & $5.10\times 10^{-11}$ \\
+    200 & 1.63790236 & $-1.00000000$ & $-1.00000000$ & $2.90\times 10^{-15}$ & 1.0000 & $5.3\times 10^{-16}$ & $4.7\times 10^{-16}$ & $1.84\times 10^{-7}$ & $1.84\times 10^{-9}$ & $3.99\times 10^{-11}$ \\
+    \midrule
+    \multicolumn{11}{l}{\textit{Small-$N$ counterexamples at fixed direction $\phi=0.61$\,rad ($\varepsilon=\|C_{\mathrm{true}}\|_F\in\{10^{-4},10^{-3},10^{-2},10^{-1}\}$; fit over $[10^{-4},10^{-2}]$)}} \\
+    \multicolumn{3}{l}{Model / Estimator} & \multicolumn{2}{c}{$\varepsilon=10^{-4}$} & \multicolumn{2}{c}{$\varepsilon=10^{-3}$} & \multicolumn{2}{c}{$\varepsilon=10^{-2}$} & $\varepsilon=10^{-1}$ & Slope \\
+    \midrule
+    \multicolumn{3}{l}{$N=8$ raw $F_8$ (1-rd)} & \multicolumn{2}{c}{$1.23\times 10^{-4}$} & \multicolumn{2}{c}{$1.23\times 10^{-3}$} & \multicolumn{2}{c}{$1.21\times 10^{-2}$} & $4.23\times 10^{-2}$ & 0.997 \\
+    \multicolumn{3}{l}{$N=8$ norm.\ $F_8^{\mathrm{norm}}$ (1-rd)} & \multicolumn{2}{c}{$1.10\times 10^{-10}$} & \multicolumn{2}{c}{$1.10\times 10^{-7}$} & \multicolumn{2}{c}{$1.08\times 10^{-4}$} & $3.77\times 10^{-2}$ & 2.996 \\
+    \multicolumn{3}{l}{$N=12$ raw $F_{12}$ (1-rd)} & \multicolumn{2}{c}{$8.58\times 10^{-6}$} & \multicolumn{2}{c}{$8.58\times 10^{-5}$} & \multicolumn{2}{c}{$8.55\times 10^{-4}$} & $6.63\times 10^{-3}$ & 0.999 \\
+    \multicolumn{3}{l}{$N=12$ norm.\ $F_{12}^{\mathrm{norm}}$ (1-rd)} & \multicolumn{2}{c}{$4.12\times 10^{-12}$} & \multicolumn{2}{c}{$4.12\times 10^{-9}$} & \multicolumn{2}{c}{$4.10\times 10^{-6}$} & $2.18\times 10^{-3}$ & 2.999 \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \caption{\textbf{Precision audit at $N=200$: archived \texttt{float32} sweep ($5$ random orientations/amplitude) versus independent \texttt{float64} replay (median across $5$ fixed directions $\phi\in\{0,0.31,0.61,1.05,1.57\}$\,rad).}}
+  \label{tab:s4_prec}
+  \scriptsize
+  \setlength{\tabcolsep}{2.4pt}
+  \begin{tabular}{rccccc}
+    \toprule
+    $\varepsilon$ & Arch.\ \texttt{B0} Drift & Arch.\ \texttt{D8} (\texttt{fp32}) & Arch.\ \texttt{D8\_it2} (\texttt{fp32}) & Replay \texttt{D8} (\texttt{fp64}) & Replay \texttt{D8\_it2} (\texttt{fp64}) \\
+    \midrule
+    0.02 & $3.975^\circ$  & $3.747\times 10^{-5}$ & $2.887\times 10^{-8}$ (floored) & $5.980\times 10^{-5}$ & $1.491\times 10^{-12}$ \\
+    0.05 & $9.948^\circ$  & $2.666\times 10^{-4}$ & $3.151\times 10^{-8}$ (floored) & $9.190\times 10^{-4}$ & $5.362\times 10^{-9}$ \\
+    0.10 & $19.397^\circ$ & $7.592\times 10^{-3}$ & $3.477\times 10^{-6}$           & $6.934\times 10^{-3}$ & $2.230\times 10^{-6}$ \\
+    0.20 & $35.775^\circ$ & $3.914\times 10^{-2}$ & $3.564\times 10^{-4}$           & $4.469\times 10^{-2}$ & $5.442\times 10^{-4}$ \\
+    0.30 & $50.742^\circ$ & $1.056\times 10^{-1}$ & $7.555\times 10^{-3}$           & $1.108\times 10^{-1}$ & $8.270\times 10^{-3}$ \\
+    \midrule
+    \multicolumn{2}{l}{All-5-point OLS slope} & 3.0707 & 4.8682 & 2.7982 & 8.3373 \\
+    \multicolumn{2}{l}{Top-3-point ($\varepsilon\ge 0.10$) OLS} & --- & 6.9601 (raw) / 6.9684 ($-3\times 10^{-8}$) & --- & 7.5290 \\
+    \bottomrule
+  \end{tabular}
+  \\[3pt]
+  \parbox{\textwidth}{\scriptsize \textit{Notes:} Along a single fixed direction ($\phi=0.61$\,rad) in \texttt{float64}, the $5$-point two-round slope is $9.821$ (consistent with iterated cubic scaling $O(\varepsilon^9)$). Nominal off-plane norm note: the archived numerical field for $\|h_\perp\|_2/\sqrt{N}$ is $0.1649758$ ($0.1650$), whereas an earlier hand-estimated prose comment in the locked spec read $0.1463$; exact $0.1650$ is used throughout.}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \caption{\textbf{Stratified CPU \texttt{float64} replay coverage across all $6{,}135$ checked synthetic GPU \texttt{float32} runs.} Fixed-parameter evaluations were replayed without retraining; zero pass/fail flips occurred among all checked decisions.}
+  \label{tab:s5_replay}
+  \scriptsize
+  \setlength{\tabcolsep}{2.2pt}
+  \begin{tabular}{>{\raggedright\arraybackslash}p{3.0cm}rr>{\raggedright\arraybackslash}p{6.0cm}r}
+    \toprule
+    Synthetic Archive & Total & Full & Partial / Boundary Mode Breakdown & Max Static Diff / Flips \\
+    \midrule
+    Subspace-alignment screen & 192 & 192 & 192 full static + \texttt{new30} + 64-angle harmonics & $6.33\times 10^{-5}$ deg / 0 \\
+    100-chip \& odd-breaking  & 2,421 & 590 & 590 \texttt{full\_S30}; 1,766 \texttt{boundary\_seqs\_only}; 65 \texttt{static\_only} & $1.33\times 10^{-4}$ deg / 0 \\
+    Bulk-disorder tracks      & 3,508 & 3,426 & 1,026 full; 2,400 \texttt{boundary\_full\_S30}; 82 \texttt{boundary\_static\_only} & $3.08\times 10^{-5}$ deg / 0 \\
+    Operating-point / $g^*$ grid & 14 & 14 & 14 full static + \texttt{S30} sample checkpoints & $1.47\times 10^{-5}$ deg / 0 \\
+    \midrule
+    \textbf{Combined total} & \textbf{6,135} & \textbf{4,222} & \textbf{1,766 boundary-seq + 147 static-only} & \textbf{$1.33\times 10^{-4}$ deg / 0} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \caption{\textbf{FlyWire Implementation~B \texttt{OP-A} fold summary, same-index shift-$16$ rescue, and \texttt{FD-Direct2} snapshots.} This table summarizes per-$k$ averages; the complete $75$-row \texttt{OP-A} audit CSV ($70$ non-oracle holdout rows plus $5$ full-training oracle rows; all $16$ \texttt{FreeAdj} folds at $4$ rounds; all $59$ variational GN folds at $5$ rounds) is archived in \texttt{review\_package/data/r2\_flywire\_folds\_audit.csv}, and the $118$-row in-situ $W_{\mathrm{NM}}$ and matched \texttt{OP-A} per-fold table is archived in \texttt{review\_package/data/wnm\_insitu\_folds.csv}. Bottom section lists \texttt{FD-Direct2} round-$1$ and round-$5$ snapshots (intermediate rounds $2$--$4$ in \texttt{o1\_fd\_direct2\_results.json}); max differences across all $6$ folds are $9.23\times 10^{-8}$ ($<9.3\times 10^{-8}$) in parameter norm and $6.10\times 10^{-5}$ degrees ($<6.1\times 10^{-5}$ degrees) in holdout RMS.}
+  \label{tab:s6_fly_folds}
+  \scriptsize
+  \setlength{\tabcolsep}{4.0pt}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{rcrrrrrrr}
+    \toprule
+    $k$ ($n_{\mathrm{ho}}$) & Gap ($^\circ$) & \texttt{B0\_ho} (s0/s16) & \texttt{D2} (s0/s16/s31) & \texttt{D2} c2 [a3] & \texttt{G94} (s0/s16) & \texttt{G94} c2 & \texttt{D4}/\texttt{H10} c2 & \texttt{FreeAdj} (4-rd) c2 [a3] \\
+    \midrule
+    2 (45)  & $7.66$--$352.34$ & $41.39/42.24$ & $25.53/25.79/40.83$ & $25.66$ $[30.72]$ & $69.11/39.79$ & $54.45$ & $44.71$ / $33.27$ & $39.46$ $[39.33]$ \\
+    4 (43)  & $7.66$--$122.55$ & $40.64/41.03$ & $13.49/15.21/13.33$ & $14.35$ $[14.01]$ & $50.23/42.08$ & $46.15$ & $25.01$ / $21.84$ & $17.75$ $[18.49]$ \\
+    8 (39)  & $7.66$--$53.62$  & $41.39/41.75$ & $12.97/13.80/17.65$ & $13.38$ $[14.81]$ & $23.07/25.42$ & $24.25$ & $15.75$ / $16.55$ & $12.49$ $[14.43]$ \\
+    16 (31) & $7.66$--$30.64$  & $40.75/40.94$ & $13.93/\mathbf{24.21}/13.70$ & $19.07$ $[17.28]$ & $15.19/13.06$ & $14.12$ & $14.19$ / $17.38$ & $11.77$ $[11.16]$ \\
+    32 (15) & $7.66$--$15.32$  & $42.46/39.74$ & $23.51/23.76/14.15$ & $23.63$ $[20.47]$ & $7.14/9.46$   & $8.30$  & $16.64$ / $17.86$ & $13.39$ $[12.59]$ \\
+    \midrule
+    \multicolumn{9}{l}{\textit{Endpoint-only \texttt{FD-Direct2} on Impl.~B $W_0$/\texttt{OP-A} ($\delta=10^{-5}$, $1{,}500$ train + $1{,}457$ eval traj; r1 and r5 shown)}} \\
+    $k$ / Shift & Train (r1/r5) & \texttt{B0\_ho} ($^\circ$) & \texttt{FD} r1 ($^\circ$) & \texttt{FD} r5 ($^\circ$) & $\Delta$ r5 vs.\ \texttt{B0} & \texttt{GN} 5-rd ($^\circ$) & $|\text{FD}-\text{GN}|$ (deg) & $\|c_{\mathrm{FD}}-c_{\mathrm{GN}}\|_2$ \\
+    \midrule
+    4 / s0   & $20 / 100$ & $40.64$ & $39.00$ & $13.49$ & $-27.15^\circ$ & $13.49$ & $1.57\times 10^{-6}$ & $2.34\times 10^{-8}$ \\
+    4 / s16  & $20 / 100$ & $41.03$ & $39.69$ & $15.21$ & $-25.82^\circ$ & $15.21$ & $1.36\times 10^{-6}$ & $1.01\times 10^{-8}$ \\
+    4 / s31  & $20 / 100$ & $41.21$ & $29.80$ & $13.33$ & $-27.88^\circ$ & $13.33$ & $3.85\times 10^{-7}$ & $1.69\times 10^{-8}$ \\
+    16 / s0  & $80 / 400$ & $40.75$ & $40.10$ & $13.93$ & $-26.82^\circ$ & $13.93$ & $3.80\times 10^{-6}$ & $5.28\times 10^{-8}$ \\
+    16 / s16 & $80 / 400$ & $40.94$ & $40.21$ & $\mathbf{24.21}$ & $-16.73^\circ$ & $24.21$ & $6.10\times 10^{-5}$ & $9.23\times 10^{-8}$ \\
+    16 / s31 & $80 / 400$ & $40.10$ & $36.44$ & $13.70$ & $-26.40^\circ$ & $13.70$ & $1.69\times 10^{-6}$ & $2.94\times 10^{-8}$ \\
+    \bottomrule
+  \end{tabular}}
+  \\[3pt]
+  \parbox{\textwidth}{\scriptsize \textit{Same-index shift-$16$ rescue on \texttt{OP-A} \texttt{Direct2} ($k=16$, exact shifts $0,16,31$):} locked $5$-rd tr $0.15$ ($13.93/\mathbf{24.21}/13.70^\circ$) improves to $13.94/\mathbf{14.91}/13.07^\circ$ at $25$-rd tr $0.15$ and $13.49/\mathbf{14.90}/13.45^\circ$ at $5$-rd tr $0.30$.}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \caption{\textbf{Auxiliary decoder-only control: $6$th-order Fourier readout correction on Impl.~B \texttt{OP-A} (exact same holdout folds).} Fitted on held training angles via least squares ($13$ basis coefficients including the constant term; underdetermined at small $k$) to uncalibrated drift $D(\theta)$ without modifying recurrent weights. \textit{Blind} evaluation subtracts $\hat{f}(\psi)$ using only the decoded endpoint angle $\psi$ (deployable readout); \textit{oracle} evaluation subtracts $\hat{f}(\theta_0)$ using the true ground-truth heading $\theta_0$ and is reported strictly separately. The tested sixth-order Fourier correction did not improve mean held-out RMS error at any training size examined (all-three-fold means $43.13^\circ$--$51.20^\circ$ vs.\ matched all-three-fold same-fold \texttt{B0} baselines $39.56^\circ$--$41.63^\circ$). The $47$ uncalibrated endpoints remain numerically distinct in double precision (minimum spacing $\approx 3.72\times 10^{-12}$ degrees) while clustering around four sites under the $5^\circ$ criterion; this clustering does not establish mathematical non-invertibility, nor does this single decoder test rule out alternative decoders. Included as an archived auxiliary diagnostic rather than a prespecified primary comparison.}
+  \label{tab:s7_readout}
+  \scriptsize
+  \setlength{\tabcolsep}{3.5pt}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{rcccccc}
+    \toprule
+    $k$ & Same-fold \texttt{B0} c2 [a3] ($^\circ$) & \texttt{Direct2} c2 [a3] ($^\circ$) & Blind Readout f0/f1/f2 ($^\circ$) & Blind c2 [a3] ($^\circ$) & Oracle Readout f0/f1/f2 ($^\circ$) & Oracle a3 ($^\circ$) \\
+    \midrule
+    2  & 41.81 [41.46] & 25.66 [30.72] & 41.53 / 42.22 / 48.72 & 41.88 [44.16] & 40.48 / 41.79 / 47.95 & 43.41 \\
+    4  & 40.84 [40.96] & 14.35 [14.01] & 43.69 / 44.61 / 49.57 & 44.15 [45.96] & 36.58 / 36.61 / 47.39 & 40.19 \\
+    8  & 41.57 [41.63] & 13.38 [14.81] & 45.12 / 47.07 / 61.41 & 46.09 [51.20] & 30.27 / 34.14 / 48.89 & 37.77 \\
+    16 & 40.85 [40.60] & 19.07 [17.28] & 45.22 / 45.35 / 44.38 & 45.28 [44.98] & 24.94 / 24.77 / 22.14 & 23.95 \\
+    32 & 41.10 [39.56] & 23.63 [20.47] & 43.37 / 45.54 / 40.47 & 44.45 [43.13] & 10.68 / 26.26 / 25.76 & 20.90 \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \caption{\textbf{Positioning against closely related theoretical neuroscience and neuromorphic hardware literature.} Positioning of Ref.~\cite{martinelli2026hardware} is based on published bibliographic metadata and abstract.}
+  \label{tab:s8_related}
+  \scriptsize
+  \setlength{\tabcolsep}{2.2pt}
+  \begin{tabular}{>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{3.3cm}}
+    \toprule
+    Work & Substrate & Access Model & Mechanism & Task / Regime & Distinction of Present Study \\
+    \midrule
+    Renart, Song \& Wang \cite{renart2003robust} & Heterogeneous cortical ring & White-box local plasticity & Homeostatic synaptic scaling & Static pinning wells & Compares endpoint-only synthetic and model-assisted connectome calibration under explicit rollout budgets \\
+    Kilpatrick \& Ermentrout \cite{kilpatrick2013wandering} & Stochastic neural field & White-box theory & Diffusion / pinning analysis & Time-varying noise & Static quenched mismatch; finite-budget calibration \\
+    Darshan \& Rivkind \cite{darshan2022learning} & Heterogeneous RNN & White-box gradient & Low-rank manifold training & Continuous variable & Per-instance low- vs.\ high-dimensional trade-off \\
+    Cramer et al.\ \cite{cramer2022surrogate} & BrainScaleS-2 silicon & Surrogate grad.\ (\texttt{hxtorch}) & Host-side backprop & Spiking classification & Continuous attractors; simulation-only $N=128$ model \\
+    Zendrikov et al.\ \cite{zendrikov2023brain} & Mixed-signal chip & Hardware-aware design & Population robustness & Robust dynamics & Per-instance bypass vs.\ disorder trade-off \\
+    Se\c{c}er et al.\ \cite{secer2025explicit} & Continuous bump ring & Local plasticity + error & Velocity-gain recalibration & Path integration & Static mismatch + hold/rotation separation \\
+    Clark et al.\ \cite{clark2026symmetries} & Disordered RNN & Data-fitted / DMFT & Hidden circular symmetry & Large-$N$ manifold & Operational finite-$N$ calibration + FlyWire model \\
+    Li et al.\ \cite{li2026aimclora} & AIMC Transformer & Gradient surrogate & Digital LoRA adapters & Feedforward inference & Recurrent attractors; static vs.\ dynamic regimes \\
+    Karfakis \& Gupta \cite{karfakis2026retraining} & Analog CIM (PCM/ReRAM) & Offline layer-wise transform & Input centering + Hadamard rotation & Feedforward inference & Recurrent attractors accumulating static drift; closed-loop calibration \\
+    Martinelli et al.\ \cite{martinelli2026hardware} & Mixed-signal chip & Hardware-aware design & Network-design mitigation & Attractor dynamics & Per-instance calibration across mismatch regimes \\
+    \midrule
+    \textbf{This work (Branch~A)} & Synthetic quantized rings & Endpoint-only black-box ($x_0, z_T$ or $L$, known $M$) & \texttt{Direct8}/\texttt{VecLM} vs.\ \texttt{Free\_r2} & Static hold \& 5-hop switching & Finite-$N$ Theorem~1 ($J_N\neq -I_2$) + matched-budget disorder trade-off \\
+    \textbf{This work (Branch~B)} & FlyWire FAFB v783 rate model & Model-assisted variational GN / adjoint & \texttt{Direct2}, \texttt{Fly-\allowbreak Direct4}, \texttt{Harm10}, \texttt{Gain94}, \texttt{FreeAdj} & Hold, bulk stress, $W_{\mathrm{NM}}$ rotation, \texttt{OP-B} & Common-fold accounting, trust-cap diagnosis, static/rotation decoupling \\
+    \textbf{This work (Bridge)} & FlyWire Impl.~B \texttt{W0/OP-A} & Endpoint-only central FD (predefined basis) & \texttt{FD-Direct2} ($k=4,16$; $1{,}500$ train traj) & Static holdout bridge & Quantifies $5\times$ fwd rollout cost of removing $W$/derivative access \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% =============================================================================
+\clearpage
+\section{Descriptive Negative-Control Record: ER Ring-Neuron Visual-Anchoring Experiment}
+\label{note:er_negative}
+
+\noindent\textbf{Scope and provenance disclosure.}
+An exploratory two-arm ER ring-neuron visual-anchoring experiment tested whether visual-cue plasticity onto the FlyWire EPG ring rate model improves heading anchoring when paired with model-assisted \texttt{Direct2} calibration ($S_{\mathrm{cal}}$) versus an uncalibrated baseline ($S_{\mathrm{mis}}$).
+Because none of the three prespecified criteria achieved an unqualified pass and training required falling back from closed-loop exploration to open-loop clamped stimulation, this experiment is excluded from all main-text claims and documented here strictly as a descriptive negative-control record.
+
+\textbf{Unavailable raw archive.}
+The raw upstream output file (\texttt{er\_two\_arm\_results.json}, noted in prior records with partial SHA-256 prefix \texttt{6ab0c74b\ldots}) is not present in this review package.
+To avoid reporting unverified inferential test statistics, back-calculated sample sizes ($n$), or unverified distribution plots without source data, Supplementary Table~\ref{tab:s9_er} retains only the qualitative outcome status and protocol limitations documented in the archived adjudication record, and omits inferential $p$-values, confidence intervals, and distribution plots.
+
+\subsection*{2.1 Prespecified criteria and descriptive outcomes}
+
+\begin{table}[ht]
+  \centering
+  \caption{\textbf{Descriptive negative-control summary of the excluded two-arm ER visual-anchoring experiment.} Inferential $p$-values, confidence intervals, per-condition sample sizes ($n$), and permutation resample counts are intentionally omitted because the raw upstream archive (\texttt{er\_two\_arm\_results.json}) is not present in the local review package.}
+  \label{tab:s9_er}
+  \scriptsize
+  \setlength{\tabcolsep}{3.0pt}
+  \begin{tabular}{>{\raggedright\arraybackslash}p{1.2cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.8cm}>{\raggedright\arraybackslash}p{5.5cm}>{\raggedright\arraybackslash}p{1.8cm}}
+    \toprule
+    Criterion & Question & Prespecified Threshold & Descriptive Outcome Summary & Status \\
+    \midrule
+    \textbf{C1} & Visual-cue error reduction and capture success & Significant error reduction AND capture success rate $\ge 0.50$ & Error reduction was observed on tested probes, but capture success fell well below the $0.50$ threshold & \textbf{PARTIAL} \\
+    \midrule
+    \textbf{C2} & Calibration advantage across arms ($S_{\mathrm{cal}}$ vs.\ $S_{\mathrm{mis}}$) & Significant arm-level advantage on primary permutation test ($p < 0.05$) & Did not pass the prespecified primary arm-level permutation threshold & \textbf{FAIL} \\
+    \midrule
+    \textbf{C3} & Margin of improvement under calibration & Paired median margin $\ge 10^\circ$ & Did not reach the prespecified $10^\circ$ paired median improvement threshold & \textbf{FAIL} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection*{2.2 Protocol deviations and qualitative diagnosis}
+Five protocol deviations relative to the initial ER plan occurred and severely limit interpretation:
+(1)~calibration weights used the harmonic-residual-corrected model-assisted variational GN estimator;
+(2)~baseline and dark-hold runs added explicit settling-convergence checks;
+(3)~\textbf{open-loop clamped fallback (evidence downgrade):} closed-loop exploration failed the angular coverage threshold, forcing fallback to open-loop clamped training (which must not be interpreted as self-organized closed-loop visual anchoring);
+(4)~\textbf{\texttt{ER2+ER4d} subset restriction:} ER-to-EPG mapping used the \texttt{ER2+ER4d} subset ($15{,}717$ synapses), under which neuron \texttt{EPG30} receives $0$ synapses (versus $107$ synapses under the full-ER definition); and
+(5)~PEN directional connectivity was checked against the rotating $W_{\mathrm{NM}}$ substrate prior to running the two arms.
+
+Qualitatively, visual cues captured the activity bump only within favorable local basins (mismatch contamination caused capture failure rather than smooth small-angle bias); dark-period stability reflected passive settling into discrete pinning wells rather than restoration of a continuous neutral manifold; teleportation pull-back and continuous stripe-following gain were near zero; and conflict remapping erased the prior inhibition notch without cleanly writing a new heading map.
+
+\clearpage
+\bibliographystyle{unsrt}
+\bibliography{refs}
+
+\end{document}

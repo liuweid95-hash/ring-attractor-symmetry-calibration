@@ -1,17 +1,24 @@
 \documentclass[11pt,a4paper]{article}
 
-\usepackage[margin=0.80in]{geometry}
-\usepackage{fontspec}
-\setmainfont{lmroman10-regular.otf}[
-  BoldFont=lmroman10-bold.otf,
-  ItalicFont=lmroman10-italic.otf,
-  BoldItalicFont=lmroman10-bolditalic.otf
-]
-\setmonofont{lmmono10-regular.otf}[
-  ItalicFont=lmmono10-regular.otf,
-  BoldFont=lmmonolt10-bold.otf,
-  BoldItalicFont=lmmonolt10-bold.otf
-]
+\usepackage[margin=0.82in]{geometry}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{lmodern}
+\else
+  \usepackage{fontspec}
+  \setmainfont{lmroman10-regular.otf}[
+    BoldFont=lmroman10-bold.otf,
+    ItalicFont=lmroman10-italic.otf,
+    BoldItalicFont=lmroman10-bolditalic.otf
+  ]
+  \setmonofont{lmmono10-regular.otf}[
+    ItalicFont=lmmono10-regular.otf,
+    BoldFont=lmmonolt10-bold.otf,
+    BoldItalicFont=lmmonolt10-bold.otf
+  ]
+\fi
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs}
 \usepackage{array}
@@ -23,13 +30,13 @@
 \newtheorem{observation}{Observation}
 \newtheorem{proposition}{Proposition}
 \newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
 
 \newcommand{\R}{\mathbb{R}}
 \newcommand{\E}{\mathbb{E}}
 \newcommand{\Var}{\operatorname{Var}}
 \newcommand{\diag}{\operatorname{diag}}
 \newcommand{\wrap}{\operatorname{wrap}}
-\newcommand{\rms}{\operatorname{rms}}
 \newcommand{\pp}{\,\text{pp}}
 \newcommand{\nchip}{n_{\mathrm{chip}}}
 
@@ -37,780 +44,572 @@
 \renewcommand{\bottomfraction}{0.82}
 \renewcommand{\textfraction}{0.07}
 \renewcommand{\floatpagefraction}{0.72}
+\emergencystretch=1.5em
 
-\title{\Large\textbf{Symmetry-Aware Few-Trajectory Calibration and Predictable Regime Reversal in Simulated Quantized Ring Attractors}}
+\title{\Large\textbf{Mismatch structure guides calibration of ring attractors under limited feedback}}
 
 \author{
-  \textbf{Weida Liu}\\
+  \textbf{Weida Liu$^*$}\\
   \small Independent Researcher, Guangzhou, China\\
-  \small Email: \href{mailto:liuweid95@gmail.com}{\texttt{liuweid95@gmail.com}}
+  \small $^*$Correspondence: \href{mailto:liuweid95@gmail.com}{\texttt{liuweid95@gmail.com}}
 }
 
-\date{December 2026}
+\date{}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-We conduct a controlled simulation study of per-instance black-box calibration in quantized low-rank ring attractors given a known nominal ring basis and static endpoint observations.
-For unbiased odd-symmetric dynamics, antipodal inversion symmetry removes all odd angular drift harmonics, motivating a closed-form first-order estimator (\texttt{Direct8}) that targets the leading second-harmonic drift from eight static endpoint rollouts.
-Across $100$ simulated instances ($N=200$) with strong structured row/column mismatch evaluated on $30$ unreset five-hop switching sequences, \texttt{Direct8} raises mean sequence pass rate from $39.50\%$ to $89.53\%$, compared with $90.41\%$ for $1{,}600$-trajectory scalar simultaneous perturbation stochastic approximation (SPSA; paired difference $-0.87\pp$, 95\% CI $[-3.31, +1.31]\pp$, not proving equivalence).
-Same-interface baselines show that eight-angle vector feedback accounts for roughly $20\times$ trajectory reduction over scalar SPSA, while the symmetry-aligned analytical estimator adds another $5\times$--$10\times$ reduction.
-When activation odd symmetry is broken ($\phi_\lambda(x)=\tanh(x)+\lambda|\tanh(x)|$), adding a two-dimensional latent bias yields a $+15.24\pp$ interaction gain ($[+9.53, +21.25]\pp$) at $\lambda=0.25$ and saturates near $38\%$--$42\%$ at $\lambda=1.0$.
-Introducing full-rank quenched disorder $(g_{\mathrm{bulk}}/\sqrt{N})Z$ reverses the parameter hierarchy even under matched vector feedback: free-basis rank-two adapters (\texttt{Free\_rank2}) outperform fixed-basis two-parameter calibration by up to $+36.36\pp$ at $g_{\mathrm{bulk}}=0.8$, with an empirically shifting reversal threshold $g^*(N)\in[0.2, 0.3]$ across $N\in\{100,200,300\}$.
-Hardware-realism stress tests (8-bit readout, 6-bit bypasses, process noise, spatial gradients, and an $N=128$ mixed-signal baseline) map deployment boundaries; all results are numerical simulations without physical silicon measurements.
+Ring attractors can retain a stable activity pattern while losing the direction it represents.
+We ask when a small number of measurements can correct this drift.
+In simulated quantized rings with structured mismatch, a two-parameter correction estimated from eight trajectories increases five-step switching success from $39.5\%$ to $89.5\%$ across $100$ paired networks.
+Quarter-turn symmetry cancels even orders of the estimator in an idealized model, while finite network size alters its linear response.
+Adding two biases improves recovery when inversion symmetry is broken.
+Under strong full-rank disorder, flexible rank-two updates outperform fixed-subspace updates at the same training budget.
+In a separate fly-connectome rate model, a $94$-parameter gain-and-bias correction achieves lower mean error at $32$ training headings on the primary static circuit, yet lower static error does not guarantee smoother rotation in a separate neuropil-separated circuit.
+These results distinguish storing a direction from updating it.
 \end{abstract}
 
 % =============================================================================
-\section{Introduction}
+\section*{Introduction}
 \label{sec:intro}
 
-Continuous attractor neural networks (CANNs), including ring attractors encoding circular variables such as head direction or orientation, rely on approximate rotational symmetry of recurrent connectivity \cite{amari1977dynamics,benyishai1995theory,zhang1996representation,wu2016continuous,khona2022attractor}.
-In low-rank recurrent neural network (RNN) parameterizations \cite{mastrogiuseppe2018linking,beiran2021shaping,dubreuil2022role}, a nominal ring attractor can be embedded through rank-two connectivity $W_{\mathrm{ideal}} = (g/N)MM^\top$, separating a two-dimensional latent plane from individual neural indices.
-Mixed-signal neuromorphic processors and analog in-memory computing (AIMC) crossbars execute matrix--vector products efficiently \cite{sebastian2020memory,pehle2022brainscales2}, yet fabricated devices exhibit weight quantization, row/column peripheral gain--offset errors, readout quantization, and device-to-device conductance disorder.
-Because continuous attractors have near-neutral tangential dynamics, static synaptic mismatch breaks rotational symmetry and causes angular drift, pinning, or failed state transitions \cite{burak2012fundamental,kilpatrick2013wandering,darshan2022learning}.
+Continuous attractor neural networks (CANNs) store graded angular variables along a near-neutral manifold of persistent activity states, underpinning head-direction coding in mammalian postsubiculum \cite{taube1990head,chaudhuri2019intrinsic} and the \textit{Drosophila} ellipsoid body \cite{seelig2015landmark,kim2017ring}, as well as recurrent memory proposals for analog in-memory computing (AIMC) and mixed-signal neuromorphic hardware \cite{sebastian2020memory,pehle2022brainscales2,ambrogio2023analog,davies2018loihi}.
+Unlike feedforward classifiers, ring attractors integrate small static weight perturbations over time: quantization, multiplicative row/column gain--offset errors, or unstructured conductance disorder break rotational symmetry into discrete pinning wells, causing stored headings to drift even while the population bump stays intact \cite{amari1977dynamics,benyishai1995theory,zhang1996representation,renart2003robust,burak2012fundamental,kilpatrick2013wandering,wu2016continuous,khona2022attractor}.
+When hardware-aware training \cite{joshi2020accurate} cannot anticipate per-chip post-fabrication variability, a practical design question arises: \emph{when does a two-parameter symmetry-aligned correction suffice, when must bias parameters be added, when is a flexible $O(N)$ update warranted, and does repairing static heading hold preserve dynamic rotation?}
 
-\textbf{Relation to prior literature.}
-Prior efforts span computational neuroscience and neuromorphic hardware engineering, differing in access assumptions and target dynamics:
-(i)~Stochastic neural-field theory studies time-varying noise-driven bump diffusion \cite{burak2012fundamental,kilpatrick2013wandering}, whereas we calibrate static (quenched) per-instance weight mismatch from endpoint rollouts.
-(ii)~Neuroscience studies form or recalibrate continuous manifolds via white-box gradient training over disordered backgrounds \cite{darshan2022learning}, explicit velocity-error gain recalibration \cite{secer2025explicit}, or hidden-symmetry analysis in data-fitted disordered circuits \cite{clark2026symmetries}.
-(iii)~On mixed-signal neuromorphic hardware, prior works realize on-chip spiking head-pose ring attractors \cite{kreiser2020onchip}, improve robustness to device heterogeneity through population-level network design \cite{zendrikov2023brain,martinelli2026hardware}, or perform chip-in-the-loop training using host-side surrogate gradients and PyTorch interfaces such as \texttt{hxtorch} on BrainScaleS-2 \cite{spilger2020hxtorch,weis2020inference,cramer2022surrogate}.
-(iv)~In AIMC feedforward inference, hardware-aware low-rank adapters (AHWA-LoRA) attach digital low-rank modules to frozen analog matrices using gradient surrogates \cite{hu2022lora,li2026aimclora}.
-By contrast, we study gradient-free, black-box, per-instance calibration of recurrent ring attractors and map how mismatch structure governs the choice between $O(1)$ ring-plane corrections and $O(N)$ free-basis adapters (Figure~\ref{fig:concept}).
+Existing work addresses adjacent pieces of this problem under distinct assumptions (Supplementary Table~S8).
+Theoretical analyses have characterized noise-driven bump diffusion \cite{burak2012fundamental,kilpatrick2013wandering}, white-box homeostatic synaptic scaling for static heterogeneity \cite{renart2003robust}, gradient training of heterogeneous low-rank attractors \cite{mastrogiuseppe2018linking,beiran2021shaping,dubreuil2022role,darshan2022learning}, velocity-gain recalibration via error-coding plasticity \cite{secer2025explicit}, visual landmark remapping \cite{fisher2019sensorimotor}, and large-$N$ hidden circular symmetries in disordered networks \cite{clark2026symmetries,mastrogiuseppe2026fullcircle}.
+On the hardware side, prior studies have built spiking rings \cite{kreiser2020onchip}, mitigated mismatch through architectural redundancy \cite{zendrikov2023brain,martinelli2026hardware}, applied surrogate-gradient host training on BrainScaleS-2 \cite{spilger2020hxtorch,weis2020inference,cramer2022surrogate}, adapted feedforward AIMC transformers with gradient-trained low-rank bypasses \cite{hu2022lora,li2026aimclora}, or used offline input centering and Hadamard transforms for feedforward inference \cite{karfakis2026retraining}.
+Less is known about how different bypass parameterizations trade off across mismatch structures and explicit feedback budgets in finite-$N$ recurrent attractors, or whether static hold calibration remains compatible with velocity-driven updating.
+
+To examine these trade-offs without conflating distinct information regimes or equating numerical models with physical silicon or live animals, we separate two simulation branches (Fig.~\ref{fig:concept}a; complete access and cost accounting in Supplementary Table~S2).
+In \emph{Branch~A}, simulated quantized synthetic rings ($N=8$--$2{,}000$) are calibrated strictly from endpoint measurements (known nominal modes $M$, controllable initial states, and terminal readouts) without accessing hardware weights $W_{\mathrm{hw}}$ or internal state derivatives.
+In \emph{Branch~B}, a single rate-network model constrained by the adult \textit{Drosophila} FlyWire FAFB v783 compass connectome ($151$ neurons, $47$ EPG ring neurons \cite{dorkenwald2024neuronal,schlegel2024whole,turnerevans2017angular,green2017circuit,hulse2021connectome}) is calibrated primarily via model-assisted variational Gauss--Newton (GN) and full-matrix adjoint updates, complemented by an endpoint-only finite-difference bridge (\texttt{FD-Direct2}) that uses predefined connectome-derived read and write channels without inspecting weights or internal derivatives.
+Across both models, neither parameter count nor static error alone determines utility: mismatch structure and feedback budget govern the value of flexible parameterization, while static retention and smooth rotation remain distinct functional tests (Fig.~\ref{fig:concept}b).
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\textwidth]{figures/fig1_concept_decision_map_v3.pdf}
-  \caption{\textbf{Conceptual overview and calibration decision map.}
-  (a)~Black-box calibration interface: a frozen mismatched analog core $W_{\mathrm{hw}}$ is paired with a tunable digital bypass $(\Delta W, b)$ calibrated strictly from $8$ static endpoint projections $z_T(\theta_k)=\frac{1}{N}M^\top x_T(\theta_k)$ using the known nominal basis $M$, without reading $W_{\mathrm{hw}}$ or backpropagating through time.
-  (b)~Empirical design-space map across mismatch and symmetry regimes (Experiments~1--5): $2$-parameter traceless ring-plane updates (\texttt{Direct8}) suffice under odd-symmetric structured row/column mismatch; $4$-parameter bias-augmented updates (\texttt{Direct8+bias}) are needed when odd symmetry breaks ($\lambda>0$ or CADC offsets); and free-basis rank-two adapters (\texttt{Free\_rank2}, $4N-4$ effective degrees of freedom) reverse the ranking once full-rank disorder exceeds $g^*(N,B)$.}
+  \includegraphics[width=\textwidth]{figures/fig1_concept_decision_map_nc.pdf}
+  \caption{\textbf{Information-access regimes, synthetic mismatch-to-channel mapping, and separate connectome test.}
+  \textbf{a}, Two separated information-access regimes. \emph{Branch~A} (simulated quantized rings) uses strictly endpoint readouts $z_T(\theta_k)$ or scalar losses without accessing $W_{\mathrm{hw}}$ or internal derivatives (budgets $8$--$16$ trajectories for \texttt{Direct8}, $32$--$128$ for forward finite-difference [\texttt{FD}] Levenberg--Marquardt \texttt{VecLM}, $1{,}600$--$6{,}400$ for scalar SPSA). \emph{Branch~B} (FlyWire FAFB v783 rate model) uses model-assisted variational Gauss--Newton (\texttt{GN}, $5$ rounds) or full EPG--EPG adjoints ($4$ rounds), bridged at $k\in\{4,16\}$ by endpoint-only central-FD \texttt{FD-Direct2} on predefined connectome-derived read/write channels (matching $5$-round GN below $6.1\times 10^{-5}$ degrees at $5\times$ forward rollouts).
+  \textbf{b}, Empirical summary separating synthetic quantized-ring regimes---two weights under structured odd mismatch ($39.5\%\to 89.5\%$ at $8$ observations, $91.0\%$ at $16$), two weights plus two biases under broken odd symmetry ($+16.4\pp$ at $\lambda=0.25$, $+39.6\pp$ in the BrainScaleS-2-aligned model), and flexible $O(N)$ rank-two bypasses under strong full-rank disorder in tested regimes ($+33$ to $+36\pp$ at $g_{\mathrm{bulk}}=0.8$, $6{,}400$ trajectories)---from the independent FlyWire static-hold ($W_0$, \texttt{OP-A}: \texttt{Direct2} cuts root-mean-square [RMS] error rapidly at $k=4$--$8$, \texttt{Gain94} reaches lower mean error at $k=32$) and velocity-driven rotation ($W_{\mathrm{NM}}$) tests.}
   \label{fig:concept}
 \end{figure}
 
-\textbf{Imported foundations vs.\ new results.}
-To keep theoretical and empirical claims transparent, we separate imported tools—low-rank RNN embeddings \cite{mastrogiuseppe2018linking}, standard antipodal Fourier parity (Observation~\ref{obs:parity}), independent Gaussian projection variance (Proposition~\ref{prop:proj}), and dual-perturbation SPSA \cite{spall1992multivariate,spall1998implementation}—from our new contributions:
-\begin{enumerate}
+% =============================================================================
+\section*{Results}
+\label{sec:results}
+
+\subsection*{Eight endpoints recover switching under structured mismatch}
+\label{sec:res_structured}
+
+We study an $N$-neuron discrete-time ring attractor with nominal rank-two connectivity $W_{\mathrm{ideal}}=(g/N)MM^\top$ ($g=2.0$, $\Delta t=0.1$, uniform phase grid, orthonormal $M=[m_1,m_2]\in\R^{N\times 2}$; Methods, `Synthetic ring model, mismatch, and endpoint optimizers') under symmetric 4-bit weight quantization $W_{q4}$ and static quenched mismatch combining multiplicative row/column gains ($\sigma_{\mathrm{rc}}$), additive row/column offsets ($\sigma_{\mathrm{off}}$), and full-rank i.i.d.\ Gaussian bulk disorder $(g_{\mathrm{bulk}}/\sqrt{N})Z$ (Eq.~\eqref{eq:mismatch}).
+Each independent simulated network (referred to as a chip in archived table identifiers; count $\nchip$) is evaluated on two held-out tests unseen during calibration: free static hold across eight interleaved angles ($T_{\mathrm{hold}}=100$, $|\text{drift}|<15^\circ$, $\min r/r^*>0.5$) and $30$ unreset five-hop directional switching sequences (\texttt{S30}, or \texttt{new30} in the initial $30$-network screen; Methods, `Synthetic evaluation, statistics, and float64 audit'), where every hop must remain decodable ($r\ge 10^{-4}$) and settle within $15^\circ$ without resetting state $x_t$.
+Quantization alone causes negligible drift (below $1.1\times 10^{-5}$ degrees at $N\in\{100,200,1000\}$ and $0.11^\circ$ at $N=300$; Supplementary Table~S1).
+
+Under Strong structured row/column mismatch ($\sigma_{\mathrm{rc}}=0.30, \sigma_{\mathrm{off}}=0.50, g_{\mathrm{bulk}}=0, N=200$), aligning the bypass with the nominal ring plane dominates recovery (Fig.~\ref{fig:synth_core}a, Table~\ref{tab:exp1}).
+Across $\nchip=30$ paired simulated networks calibrated with $6{,}400$ scalar SPSA trajectories (five optimization seeds averaged within each network before cross-network aggregation), uncalibrated \texttt{B0} achieves $31.00\%$ mean switching pass rate ($50.0\%$ static hold).
+Ring-plane \texttt{B1} ($4$ parameters) reaches $91.47\%$ ($100.0\%$ static), outperforming an equal-parameter random-plane bypass \texttt{R\_plane} ($51.07\%$) by $+40.40\pp$ (95\% percentile bootstrap CI $[+31.02, +49.96]\pp$, two-sided Wilcoxon $p=1.73\times 10^{-6}$, $30/0/0$ wins), while traceless $2$-parameter \texttt{B1\_sym2} reaches $91.56\%$.
+At $g_{\mathrm{bulk}}=0$, high-dimensional scalar SPSA offers no gain: rank-1 \texttt{B3} ($400$ parameters) reaches $66.64\%$ (\texttt{B1}$-$\texttt{B3} $=+24.82\pp$, $[+15.95, +34.09]\pp$, Holm-adjusted $p=2.07\times 10^{-4}$), and $800$-parameter \texttt{Free\_rank2} ($796$ effective dof; $90.04\%$) differs from \texttt{B1} by $-1.42\pp$ ($[-5.89, +2.76]\pp$).
+
+On $100$ fresh Strong simulated networks evaluated on \texttt{S30} (Fig.~\ref{fig:synth_core}b, Table~\ref{tab:exp1}), an eight-trajectory closed-form estimator targeting the second angular harmonic (\texttt{Direct8}, Eq.~\eqref{eq:direct_pq}) lifts mean switching pass rate from $39.50\%$ (\texttt{B0}) to $89.53\%$ (paired difference $+50.03\pp$, 95\% CI $[+44.03, +55.97]\pp$, $92/5/3$; $66/100$ networks pass all $30$ sequences versus $5/100$ for \texttt{B0}).
+Against $1{,}600$-trajectory scalar \texttt{B1\_sym2@1600} ($90.41\%$), the paired difference is $-0.87\pp$ ($[-3.31, +1.31]\pp$, $16/67/17$), crossing zero and leaving the direction uncertain rather than establishing equivalence.
+Across rotated starting headings ($31.5^\circ, 40.5^\circ, 49.5^\circ$), \texttt{Direct8} sustains $90.1\%/92.1\%/90.9\%$; under Moderate mismatch ($\sigma_{\mathrm{rc}}=0.15, \sigma_{\mathrm{off}}=0.20$), it reaches $99.67\%$ ($98/100$ all-pass) versus $99.70\%$ for \texttt{B1\_sym2@1600}.
+We also evaluated forward finite-difference Levenberg--Marquardt (\texttt{VecLM} \cite{more1978levenberg}; Methods, `Synthetic ring model, mismatch, and endpoint optimizers') on the exact same $100$ networks using the same eight signed endpoint angles (comparing concrete operating points because optimizer, Jacobian source, and budget co-vary).
+Two key contrasts stand out: two-round $16$-trajectory \texttt{Direct8\_iter2} ($91.03\%$) exceeds $80$-trajectory \texttt{VecLM\_sym2@80} ($89.63\%$) by $+1.40\pp$ ($[+0.37, +2.73]\pp$, $16/80/4$), whereas removing the traceless constraint in angle-only $4$-parameter \texttt{VecLM\_B1@128} degrades performance to $25.73\%$ (below $5$-plane-averaged \texttt{VecLM\_Rplane@128} at $52.31\%$, diff $-26.57\pp$, $[-35.84, -16.77]\pp$), reflecting ill-conditioning along the radial-trace mode without radial feedback.
+Additional pairwise contrasts (including \texttt{Direct8@8} vs.\ \texttt{VecLM\_sym2@32} and \texttt{VecLM\_sym2@80}) are listed in Table~\ref{tab:exp1} and Fig.~\ref{fig:synth_core}b.
+
+In unbiased odd-symmetric rings ($\phi_0(x)=\tanh(x)$, $b_{\mathrm{eff}}=0$), antipodal symmetry $F(-x)=-F(x)$ suppresses all odd harmonics of the free-hold drift $D(\theta)$ whenever states remain decodable away from the $\pm\pi$ cut (Observation~\ref{obs:parity}).
+In uncalibrated structured networks ($g_{\mathrm{bulk}}=0$, $30$ networks per condition), the median fraction of demeaned drift energy in the second harmonic is $86.82\%$ under Moderate mismatch and $89.94\%$ under Strong mismatch; the corresponding median amplitudes $A_2$ are $6.47^\circ$ and $12.90^\circ$.
+Within this noiseless antipodal design, $4$-angle \texttt{Direct4} and $8$-angle \texttt{Direct8} are algebraically identical, whereas under synthetic i.i.d.\ angular readout noise ($\sigma_{\mathrm{obs}}=3^\circ$, $20$ draws/network), \texttt{Direct8} outperforms \texttt{Direct4} by $+1.81\pp$ ($[+1.20, +2.41]\pp$; $87.65\%$ vs.\ $85.84\%$) in Strong and $+1.55\pp$ ($[+1.17, +1.95]\pp$; $98.85\%$ vs.\ $97.30\%$) in Moderate mismatch.
+A linear pre-calibration failure score (\texttt{risk}, Spearman $\rho=0.210$) did not reliably improve on baseline drift RMS ($\rho=0.083$; $\Delta\rho=+0.126$, $[-0.106, +0.357]$) and was discarded.
+
+For the idealized unquantized ring under pure ring-plane perturbations $\Delta W=\frac{1}{N}MC(c)M^\top$ ($c=(p,q)^\top$), finite-ring symmetry analysis separates \emph{even-order cancellation} from \emph{unit linear gain} (Theorem~\ref{thm:bound}; Methods, `Analytical results and finite-N proof'): for $4\mid N$ and $K=8$, quarter-turn lattice shifts prove exact antisymmetry $F_N(-c)=-F_N(c)$ and a diagonal first-order Jacobian $J_N=DF_N(0)$, so $c+F_N(c)=(I_2+J_N)c + O_{N,T}(\|c\|_2^3)$.
+When $8\mid N$, $\pi/4$ rotational equivariance forces $J_{pp}(N)=J_{qq}(N)$; when $4\mid N$ but $8\nmid N$, the symmetry does not require the two gains to coincide, and they differ at $N=12$ and $N=20$.
+Pre-multiplying by $-J_N^{-1}$ defines a nominal-model diagnostic normalization $F_N^{\mathrm{norm}}$ that restores cubic residuals (Corollary~\ref{cor:norm}), kept distinct from historical unnormalized \texttt{Direct8} runs.
+Double-precision tangent differentiation and independent full-$N$ central finite differences ($h\in\{10^{-4},10^{-5},10^{-6}\}$, agreeing below $8.8\times 10^{-8}$ at $h=10^{-5}$ and below $9.9\times 10^{-10}$ at $h=10^{-6}$; observed maximum rotational-equivariance residual approximately $7.55\times 10^{-16}$ in the archived run, of order $10^{-15}$ across floating-point environments, across the tested $8\mid N$ sizes; Supplementary Table~S3) confirm this behavior.
+For example, at $N=12$ ($J_{12}=\diag(-0.9174,-1.0921)$, $\|I_2+J_{12}\|_2=0.0921$), raw $F_{12}$ leaves a linear $O(\varepsilon)$ residual (empirical slope $0.999$ over $\varepsilon\in[10^{-4},10^{-2}]$ along $\phi=0.61$\,rad), whereas $F_{12}^{\mathrm{norm}}$ restores cubic $O(\varepsilon^3)$ decay (slope $2.999$; Fig.~\ref{fig:reversal}d).
+The deviation $\|I_2+J_N\|_2$ decreases rapidly over the tested sizes ($9.24\times 10^{-3}$ at $N=16$, $9.07\times 10^{-4}$ at $N=20$, $7.15\times 10^{-7}$ at $N=32$, and below $3.6\times 10^{-15}$ for $N\ge 64$ in the archived \texttt{float64} run).
+Thus, at $N=200$, unnormalized \texttt{Direct8} behaves near-cubically on pure ring-plane perturbations (archived \texttt{float32} five-point slope $3.07$; two-round slope $4.87$ due to the $\approx 3\times 10^{-8}$ \texttt{float32} floor, rising to $8.34$ across five fixed directions in \texttt{float64}; Fig.~\ref{fig:reversal}d, Supplementary Table~S4).
+This local idealized theorem does not by itself imply that arbitrary quantized or hardware-mismatched rings are second-harmonic dominated or cubically accurate.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig2_synthetic_subspace_symmetry_nc.pdf}
+  \caption{\textbf{Synthetic quantized rings: subspace alignment, tested operating points, and odd-symmetry breaking ($N=200$).}
+  Abbreviations: \texttt{S30}, $30$ frozen unreset five-hop switching sequences; \texttt{FD}, forward finite-difference; \texttt{sc.}, scalar SPSA; \texttt{vec}, $8$-angle vector readout.
+  \textbf{a}, Structured Strong mismatch ($\nchip=30$ simulated networks, $6{,}400$ scalar SPSA trajectories, \texttt{new30}; single-arm 95\% CIs resampled across the $30$ networks): ring-plane \texttt{B1} outperforms equal-parameter \texttt{R\_plane} by $+40.40\pp$ ($[+31.02,+49.96]\pp$, $30/0/0$), while high-dimensional SPSA offers no gain at $g_{\mathrm{bulk}}=0$.
+  \textbf{b}, Paired operating points on the exact same $\nchip=100$ Strong networks (\texttt{S30}): \texttt{Direct8@8} ($89.53\%$) lifts pass rate by $+50.03\pp$ ($[+44.03,+55.97]\pp$) over \texttt{B0} ($39.50\%$), exceeds $32$-trajectory \texttt{VecLM\_sym2@32} ($84.97\%$) by $+4.57\pp$ ($[+1.57,+7.77]\pp$), and differs from \texttt{VecLM\_sym2@80} ($89.63\%$) by $-0.10\pp$ ($[-2.17,+1.90]\pp$) and from scalar \texttt{B1\_sym2@1600} ($90.41\%$) by $-0.87\pp$ ($[-3.31,+1.31]\pp$). Two-round \texttt{Direct8\_iter2@16} ($91.03\%$) exceeds \texttt{VecLM\_sym2@80} by $+1.40\pp$ ($[+0.37,+2.73]\pp$); \texttt{VecLM\_sym2@80} trails \texttt{B1\_sym2@1600} by $-0.77\pp$ ($[-1.89,-0.07]\pp$); unconstrained $4$-parameter angle-only \texttt{VecLM\_B1@128} drops to $25.73\%$.
+  \textbf{c}, Controlled odd-symmetry breaking ($\nchip=50$): uncalibrated \texttt{B0} median harmonics $A_1,A_2,A_3$ and offline leading DC approximation $A_1^{(1)}(\lambda)$ (open circles; Proposition~\ref{prop:a1}, $r=0.842$--$0.869$).
+  \textbf{d}, Adding $2$D bias $b=Md$ ($2$ weights $+ 2$ biases) lifts \texttt{S30} at $\lambda=0.25$ to $87.00\%$ (\texttt{Direct8+bias}) and $86.76\%$ (\texttt{B1\_sym2+bias}) with interaction gains ($G_{0.25}-G_0$) of $+16.40\pp$ and $+15.24\pp$, saturating at $37.5\%$--$41.8\%$ under full rectification ($\lambda=1.0$).}
+  \label{fig:synth_core}
+\end{figure}
+
+\begin{table}[t]
+  \centering
+  \caption{\textbf{Synthetic structured mismatch and paired operating points ($N=200$, $\lambda=0$, Strong RowCol).} All arms use strictly endpoint-only access without reading $W_{\mathrm{hw}}$ (full interface accounting in Supplementary Table~S2). Static Drift Med.\ is the cross-chip median of maximum held-out drift; Dyn.\ Seq.\ Pass is the mean five-hop sequence pass rate. Dashes (\textemdash) denote metrics not exported in the corresponding archive (see notes).}
+  \label{tab:exp1}
+  \scriptsize
+  \setlength{\tabcolsep}{3.0pt}
+  \begin{tabular}{llrrrr}
+    \toprule
+    Arm@Traj (Params / DOF) & Interface & Static Pass & Static Drift Med. & Dyn.\ Seq.\ Pass (95\% CI) & All-30 Inst. \\
+    \midrule
+    \multicolumn{6}{l}{\textit{Subspace-alignment screen (Strong RowCol, $\nchip=30$, $6{,}400$ traj, \texttt{new30})$^a$}} \\
+    \texttt{B0@0} (0) & None & 50.0\% & $15.00^\circ$ & 31.00\% & ---$^a$ \\
+    \texttt{R\_plane@6400} (4) & Scalar SPSA & 62.7\% & $12.09^\circ$ & 51.07\% & ---$^a$ \\
+    \texttt{B3@6400} (400 / 399) & Scalar SPSA & 79.3\% & $9.64^\circ$ & 66.64\% & ---$^a$ \\
+    \texttt{Free\_rank2@6400} (800 / 796) & Scalar SPSA & 99.3\% & $5.94^\circ$ & 90.04\% & ---$^a$ \\
+    \texttt{B1@6400} (4) & Scalar SPSA & 100.0\% & $5.27^\circ$ & 91.47\% & ---$^a$ \\
+    \texttt{B1\_sym2@6400} (2) & Scalar SPSA & 100.0\% & $5.30^\circ$ & 91.56\% & ---$^a$ \\
+    \midrule
+    \multicolumn{6}{l}{\textit{Paired operating points (Strong RowCol, exact same $\nchip=100$, \texttt{S30})$^b$}} \\
+    \texttt{B0@0} (0) & None & 54.0\% & $14.28^\circ$ & 39.50\% $[33.93, 45.00]$ & 5/100 \\
+    \texttt{Direct8@8} (2) & Vector 8-ang. & 100.0\% & $5.85^\circ$ & 89.53\% $[86.10, 92.77]$ & 66/100 \\
+    \texttt{Direct8\_iter2@16} (2) & Vector 8-ang. & 100.0\% & ---$^b$ & 91.03\% $[88.07, 93.80]$ & ---$^b$ \\
+    \texttt{VecLM\_sym2@32} (2, it1) & Fwd-FD 8-ang.\ LM & 99.0\% & ---$^b$ & 84.97\% $[80.93, 88.80]$ & ---$^b$ \\
+    \texttt{VecLM\_sym2@80} (2, it3) & Fwd-FD 8-ang.\ LM & 100.0\% & ---$^b$ & 89.63\% $[86.30, 92.80]$ & ---$^b$ \\
+    \texttt{VecLM\_B1@128} (4, it3) & Fwd-FD 8-ang.\ LM & 90.0\% & ---$^b$ & 25.73\% $[18.10, 33.73]$ & ---$^b$ \\
+    \texttt{VecLM\_Rplane@128} (4, it3) & Fwd-FD 8-ang.\ LM & 60.2\% & ---$^b$ & 52.31\% $[46.92, 57.47]$ & ---$^b$ \\
+    \texttt{B1\_sym2@1600} (2) & Scalar SPSA & 100.0\% & $5.83^\circ$ & 90.41\% $[87.29, 93.36]$ & 65/100 \\
+    \texttt{B1@1600} (4) & Scalar SPSA & 99.0\% & $6.00^\circ$ & 89.33\% $[86.13, 92.37]$ & 60/100 \\
+    \bottomrule
+  \end{tabular}
+  \\[3pt]
+  \parbox{\textwidth}{\scriptsize $^a$Five SPSA seeds were averaged within each chip ($\nchip=30$, \texttt{new30}); single-arm 95\% CIs plotted in Fig.~\ref{fig:synth_core}a were resampled across these $30$ chip means, while paired contrasts are reported in the text. $^b$The five added vector rows on the exact same $100$ chips logged static pass rate and \texttt{S30} mean/95\% CI without exporting separate median drifts or all-$30$ integer counts (\texttt{VecLM\_Rplane} averages $5$ random planes per chip).}
+\end{table}
+
+\subsection*{Bias augmentation under broken inversion symmetry}
+\label{sec:res_bias}
+
+Replacing $\tanh(x)$ with $\phi_\lambda(x)=\tanh(x)+\lambda|\tanh(x)|$ ($\lambda\in\{0,0.25,1.0\}$, $\nchip=50$ paired Strong networks) introduces a positive activity mean $\bar{\phi}(\lambda)>0$ (Fig.~\ref{fig:synth_core}c,d).
+An offline leading DC approximation (Proposition~\ref{prop:a1}, using $W_{\mathrm{hw}}$ strictly as a mechanistic diagnostic) links this mean to ring-plane forcing $\delta d_0(\lambda)=\frac{\bar{\phi}(\lambda)}{N}M^\top W_{\mathrm{hw}}\mathbf{1}$, driving uncalibrated first-harmonic drift $A_1$ from $0.00^\circ\to 4.48^\circ\to 16.28^\circ$ (with $A_3$: $0.00^\circ\to 1.80^\circ\to 5.68^\circ$, off-plane RMS ratio $0.287\to 0.292\to 0.354$, and $A_2$: $12.18^\circ\to 11.76^\circ\to 11.61^\circ$).
+Predicted medians ($4.57^\circ, 9.14^\circ, 18.29^\circ$ across $\lambda\in\{0.25,0.50,1.00\}$) track observed values ($4.48^\circ, 8.70^\circ, 16.28^\circ$; Pearson $r=0.842$--$0.869$ vs.\ $r=0.328$ from additive offsets alone).
+
+Weight-only calibration leaves $A_1\approx 4.6^\circ$ intact at $\lambda=0.25$ and falls to $70.60\%$--$71.53\%$.
+Augmenting with a $2$D latent bias $b=Md$ ($2$ weights $+ 2$ biases; Eq.~\eqref{eq:direct_d}) reduces $A_1$ (first averaged across seeds within each chip, then taking the cross-chip median) to $0.88^\circ$ (\texttt{Direct8+bias}) and $0.61^\circ$ (\texttt{B1\_\allowbreak sym2+bias@1600}), raising \texttt{S30} to $87.00\%$ and $86.76\%$.
+The interaction gain ($G_{0.25}-G_0$) is $+16.40\pp$ ($[+11.33, +21.80]\pp$) for \texttt{Direct8+bias} over \texttt{Direct8} and $+15.24\pp$ ($[+9.53, +21.25]\pp$, $34/10/6$) for \texttt{B1\_\allowbreak sym2+bias@1600} over \texttt{B1\_\allowbreak sym2@1600} (equal-$4$-parameter lift over weight-only \texttt{B1@1600}: $+16.87\pp$, $[+11.53, +22.73]\pp$).
+Under full half-wave rectification ($\lambda=1.0$), however, $2$D bias saturates at $37.53\%$ (\texttt{Direct8+bias}) and $41.77\%$ (\texttt{B1\_\allowbreak sym2+bias@1600}) amid residual $A_1$ ($3.02^\circ$--$3.53^\circ$), $A_3$ ($5.94^\circ$--$6.01^\circ$), and off-plane distortion ($0.358$).
+
+\subsection*{Full-rank disorder favours flexible updates}
+\label{sec:res_disorder}
+
+Adding full-rank i.i.d.\ Gaussian bulk disorder $(g_{\mathrm{bulk}}/\sqrt{N})Z$ \cite{sompolinsky1988chaos} across $g_{\mathrm{bulk}}\in\{0,0.2,0.5,0.8,1.1\}$ ($N=200$, $\nchip=30$/track) in pure bulk (Track~1A: \texttt{Q4 + Bulk}) and combined mismatch (Track~1B: \texttt{Strong RowCol + Bulk}) shifts the advantage toward flexible rank-two updates at matched optimization budgets (Fig.~\ref{fig:reversal}a, Table~\ref{tab:exp3}).
+Fixed-subspace arms degrade sharply for $g_{\mathrm{bulk}}\ge 0.5$ (Track~1B \texttt{Direct8}: $83.67\%\to 39.33\%\to 23.11\%\to 16.78\%$).
+At matched $6{,}400$-trajectory scalar SPSA budgets, free-basis \texttt{Free\_rank2@6400} ($796$ effective dof) gains a clear advantage over \texttt{B1\_sym2@6400} in strong disorder, peaking at $g_{\mathrm{bulk}}=0.8$: $+36.36\pp$ ($[+25.42, +46.98]\pp$; $61.22\%$ vs.\ $24.87\%$) in Track~1A and $+33.47\pp$ ($[+25.44, +41.80]\pp$; $58.76\%$ vs.\ $25.29\%$) in Track~1B, alongside lower median $A_4$ ($3.69^\circ$ vs.\ $7.12^\circ$ for \texttt{Direct8} in 1A at $g_{\mathrm{bulk}}=0.8$, without isolating $A_4$ as the sole mechanism).
+At $g_{\mathrm{bulk}}=0$, Track~1A ties at $100\%$ and Track~1B shows only a non-significant numerical ordering favoring fixed basis (\texttt{Free\_rank2}$-$\texttt{B1\_sym2} $=-3.04\pp$, $[-10.71, +4.98]\pp$), so strict two-sided significance is not established at both ends simultaneously.
+
+To quantify directly how the relative benefit of flexible calibration changes as bulk disorder grows on the exact same $30$ paired Track~1B simulated networks (which share RowCol draws and $Z$ across $g_{\mathrm{bulk}}$), we performed a \emph{post hoc} difference-in-differences analysis (not preregistered, with uncorrected pointwise 95\% percentile CIs across $30{,}000$ network resamples; Methods, `Synthetic evaluation, statistics, and float64 audit').
+Defining $d_i(g)=S_{i,\mathrm{Free}}(g)-S_{i,\mathrm{sym2}}(g)$, relative to $g=0$, the estimated advantage of the flexible update was greater at every positive disorder level tested, with the largest estimated shift occurring at $g=0.8$: $+9.38\pp$ ($[+2.93, +16.31]\pp$) at $g=0.2$, $+24.47\pp$ ($[+12.84, +36.20]\pp$) at $g=0.5$, $+36.51\pp$ ($[+22.76, +50.40]\pp$) at $g=0.8$, and $+31.51\pp$ ($[+19.07, +43.64]\pp$) at $g=1.1$ (Table~\ref{tab:exp3}; without claiming a significant downturn after $g=0.8$ or a universal critical point; note that $+36.51\pp$ is the shift from $g=0$ to $g=0.8$, distinct from the single-point margin $+33.47\pp$, and reflects the tested dev-tuned optimization pipelines at each level).
+As a separate descriptive check using $16$-dimensional vector directional Gauss--Newton (\texttt{VecFree\_rank2@6400}, receiving eight angular plus eight radial residuals over $5$ seeds/chip) alongside $8$-angle \texttt{VecLM\_sym2@80}, the same high-disorder direction appears ($+29.53\pp$ in 1A and $+28.60\pp$ in 1B at $g=0.8$; Table~\ref{tab:exp3}), though this contrast changes feedback interface, optimizer, and budget simultaneously.
+
+Along the nominal ring orbit $h(\theta)=\tanh(r^* M u(\theta))$ (independent of $Z$; Proposition~\ref{prop:proj}), the off-plane norm is $\|h_\perp\|_2/\sqrt{N}=0.1650$ (versus $\|h_{\mathrm{proj}}\|_2/\sqrt{N}=0.8190$), motivating $O(g_{\mathrm{bulk}}/\sqrt{N})$ dilution of cross-subspace forcing.
+On a fresh fine grid ($g_{\mathrm{bulk}}\in\{0,0.1,0.2,0.3,0.4,0.5,0.8\}$, $N\in\{100,200,300\}$, $\nchip=30$/cell, $3$ SPSA seeds/chip; Fig.~\ref{fig:reversal}b, Table~\ref{tab:exp3}), the empirical detection point $g^*(N,B)$---the smallest $g_{\mathrm{bulk}}>0$ where the pointwise 95\% CI lower bound of matched-budget \texttt{Free\_rank2}$-$\texttt{B1\_sym2} exceeds zero (dependent on $N$, budget, grid spacing, and sample size, not a phase transition)---shifts from $0.2$ ($N=100,200$) to $0.3$ ($N=300$) in Track~1A at $B=6{,}400$ (with the $g=0.2$ margin narrowing from $+15.6\pp$ to $+6.6\pp$ to $+2.9\pp$), equals $g^*(N,1600)$ across $6/6$ cells on this grid, and satisfies $g^*_{\mathrm{1B}}\ge g^*_{\mathrm{1A}}$ in $6/6$ cells ($0.3$ vs.\ $0.2$ at $N=200$).
+Across $N=100$--$2{,}000$ ($\nchip=30$/scale; Fig.~\ref{fig:reversal}c), uncalibrated median $A_2$ generally declined with network size in both RowCol ($17.17^\circ\to 4.59^\circ$, empirical exponent $\alpha=0.488$, 95\% CI $[0.371,0.578]$) and pure bulk $g=0.5$ ($8.11^\circ\to 2.51^\circ$, $\alpha=0.392$, $[0.264,0.536]$, with a small non-monotonic uptick from $7.58^\circ$ at $N=200$ to $7.62^\circ$ at $N=300$).
+\texttt{Direct8} reaches $100.00\%$ on RowCol at $N\in\{1000,2000\}$ ($30/30$ all-pass, Clopper--Pearson 95\% lower bound $88.43\%$) and lifts $N=2{,}000$ pure bulk $g=0.5$ by $+6.11\pp$ ($[+2.11,+11.22]\pp$, $90.89\%\to 97.00\%$).
+In contrast, $2{,}000$-parameter \texttt{B2} degraded at $N=1{,}000$ ($97.40\%$ at $320$ traj to $91.40\%$ at $6{,}400$ traj) because fixed step-size SPSA ($a_0=100$) diverged, with training and held-out losses rising together by $>12\times$ on the worst chip.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig3_bulk_reversal_scaling_nc.pdf}
+  \caption{\textbf{Full-rank disorder advantage, empirical detection point $g^*(N,B)$, finite-$N$ scaling, and Theorem~\ref{thm:bound} verification.}
+  \textbf{a}, Matched-budget $6{,}400$-trajectory scalar SPSA on Track~1A (\texttt{Q4 + Bulk}) and Track~1B (\texttt{Strong RowCol + Bulk}) at $N=200$ ($\nchip=30$ simulated networks): \texttt{Free\_rank2} (\texttt{Fr\_r2}) overtakes \texttt{B1\_sym2} (\texttt{B1\_s2}) at $g_{\mathrm{bulk}}\ge 0.5$ ($+36.4\pp$ in 1A, $+33.5\pp$ in 1B at $g=0.8$); the complete post hoc Track~1B difference-in-differences curve vs.\ $g=0$ ($+9.4, +24.5, +36.5, +31.5\pp$) is reported with uncorrected pointwise CIs in Table~\ref{tab:exp3}. Stars show descriptive $16$-D \texttt{VecFree\_rank2@6400} (\texttt{VecFr}; different interface and budget from \texttt{VecLM@80}).
+  \textbf{b}, Empirical detection point $g^*(N,B)$ ($\nchip=30$/cell, pointwise 95\% CIs; first tested $g>0$ whose CI lower bound exceeds zero, not a physical phase transition): shifts from $0.2$ to $0.3$ across $N=100,200,300$ in 1A and satisfies $g^*_{\mathrm{1B}}\ge g^*_{\mathrm{1A}}$.
+  \textbf{c}, Finite-$N$ uncalibrated median $A_2$ decay ($N=100$--$2{,}000$, $\nchip=30$/scale, Q1--Q3 bars).
+  \textbf{d}, Post-calibration parameter residual $\|C_{\mathrm{true}}+\hat{C}\|_F$ over $\varepsilon\in[10^{-4},0.30]$: yellow band marks the $N=12$ slope fit interval $[10^{-4},10^{-2}]$ (all fitted points shown; raw $F_{12}$ slope $0.999$ vs.\ normalized $F_{12}^{\mathrm{norm}}$ slope $2.999$ at $\phi=0.61$\,rad), contrasted with archived $N=200$ \texttt{float32} runs ($5$ random orientations/amplitude, grey $\approx 3\times 10^{-8}$ \texttt{float32} floor) and an independent \texttt{float64} replay (median across $5$ fixed directions; external legend below axis avoids covering bottom-right points).}
+  \label{fig:reversal}
+\end{figure}
+
+\begin{table}[t]
+  \centering
+  \caption{\textbf{Full-rank disorder comparison ($N=200$, $\nchip=30$), post hoc Track~1B difference-in-differences, and fine-grid $g^*(N,B)$.} Top: mean \texttt{S30} pass rates (\%) and paired margins (pp, pointwise 95\% CI). Primary comparison is matched-budget scalar SPSA ($6{,}400$ vs.\ $6{,}400$); \texttt{VFr@6.4k} ($16$-D vector) vs.\ \texttt{VLM@80} ($8$-D angle) is descriptive only (different interface, optimizer, and budget). Abbreviations: \texttt{Fr\_r2} = \texttt{Free\_rank2}, \texttt{VFr} = \texttt{VecFree\_rank2}, \texttt{VLM} = \texttt{VecLM\_sym2}.}
+  \label{tab:exp3}
+  \scriptsize
+  \setlength{\tabcolsep}{1.7pt}
+  \begin{tabular}{rcccccrr}
+    \toprule
+    $g_{\mathrm{bulk}}$ & \texttt{B0} & \texttt{D8} & \texttt{B1\_s2} & \texttt{B2} & \texttt{Fr\_r2} & \texttt{Fr\_r2}$-$\texttt{B1\_s2} (6.4k) & Post hoc 1B DiD / Descr.\ \texttt{VFr}$-$\texttt{VLM}$^a$ \\
+    \midrule
+    \multicolumn{8}{l}{\textit{Track 1A: \texttt{Q4 + Bulk} ($N=200$, $\nchip=30$; SPSA arms at $6{,}400$ traj)}} \\
+    0.0 & 100.00 & 100.00 & 100.00 & 100.00 & 100.00 & $+0.00$ $[+0.00, +0.00]$ & Descr.\ $+0.00$ $[+0.00, +0.00]$ \\
+    0.2 &  78.56 &  88.44 &  88.33 &  89.64 &  98.60 & $+10.27$ $[+5.13, +15.91]$ & ---$^a$ \\
+    0.5 &  33.00 &  42.89 &  42.11 &  63.29 &  72.18 & $+30.07$ $[+20.44, +39.38]$ & Descr.\ $+31.22$ $[+21.07, +41.47]$ \\
+    0.8 &  20.44 &  25.89 &  24.87 &  48.67 &  61.22 & $+36.36$ $[+25.42, +46.98]$ & Descr.\ $+29.53$ $[+19.96, +38.69]$ \\
+    1.1 &  12.11 &  21.00 &  20.44 &  43.09 &  46.51 & $+26.07$ $[+17.67, +34.44]$ & ---$^a$ \\
+    \midrule
+    \multicolumn{8}{l}{\textit{Track 1B: \texttt{Strong RowCol + Bulk} ($N=200$, $\nchip=30$; right col.: post hoc DiD $d_i(g)-d_i(0)$)}} \\
+    0.0 &  36.44 &  83.67 &  84.91 &  86.24 &  81.87 & $-3.04$ $[-10.71, +4.98]$ & Base $d(0)$ (Descr.\ $-4.11$ $[-10.8,+2.8]$) \\
+    0.2 &  30.67 &  71.78 &  72.93 &  57.62 &  79.27 & $+6.33$ $[-1.40, +13.89]$ & \textbf{DiD:} $+9.38$ $[+2.93, +16.31]$ \\
+    0.5 &  17.22 &  39.33 &  41.67 &  56.69 &  63.09 & $+21.42$ $[+12.91, +30.02]$ & \textbf{DiD:} $+24.47$ $[+12.84, +36.20]$ \\
+    0.8 &  14.89 &  23.11 &  25.29 &  47.38 &  58.76 & $+33.47$ $[+25.44, +41.80]$ & \textbf{DiD:} $+36.51$ $[+22.76, +50.40]$ \\
+    1.1 &   8.33 &  16.78 &  18.13 &  38.13 &  46.60 & $+28.47$ $[+20.53, +36.02]$ & \textbf{DiD:} $+31.51$ $[+19.07, +43.64]$ \\
+    \midrule
+    \multicolumn{8}{l}{\textit{Fine-grid empirical detection point $g^*(N,B)$ ($\nchip=30$ fresh chips/cell, $3$ seeds/chip; pointwise 95\% CI $>0$)}} \\
+    \multicolumn{3}{l}{Track / Size ($N=100$ / $200$ / $300$)} & \multicolumn{2}{c}{$g^*(B=1600)$} & $g^*(B=6400)$ & \multicolumn{2}{r}{\texttt{Fr\_r2}$-$\texttt{B1\_s2} @6.4k at $g=0.2$ / $g=0.3$ (pp)} \\
+    \midrule
+    \multicolumn{3}{l}{1A ($N=100$ / $200$ / $300$)} & \multicolumn{2}{c}{$0.2$ / $0.2$ / $0.3$} & $0.2$ / $0.2$ / $0.3$ & \multicolumn{2}{r}{$+15.6$ / $+6.6$ / $+2.9$ ($0.2$); $+23.1$ / $+20.3$ / $+13.7$ ($0.3$)} \\
+    \multicolumn{3}{l}{1B ($N=100$ / $200$ / $300$)} & \multicolumn{2}{c}{$0.2$ / $0.3$ / $0.3$} & $0.2$ / $0.3$ / $0.3$ & \multicolumn{2}{r}{$+13.1$ / $+2.9$ / $+0.3$ ($0.2$); $+15.6$ / $+11.7$ / $+8.7$ ($0.3$)} \\
+    \bottomrule
+  \end{tabular}
+  \\[3pt]
+  \parbox{\textwidth}{\scriptsize $^a$Post hoc Track~1B difference-in-differences ($30{,}000$ chip bootstrap draws, \texttt{PCG64(20261220)}, uncorrected pointwise 95\% CIs) is not preregistered and reflects the dev-tuned pipelines at each $g_{\mathrm{bulk}}$. Descriptive \texttt{VFr@6.4k}$-$\texttt{VLM@80} contrasts in Track~1B were $+23.87\pp$ $[+15.64,+32.44]$ at $g=0.5$ and $+28.60\pp$ $[+20.93,+36.33]$ at $g=0.8$ (not run at $g\in\{0.2,1.1\}$).}
+\end{table}
+
+\subsection*{Hardware-realism stress tests in pure simulation}
+\label{sec:res_hardware}
+
+We tested four circuit-inspired non-idealities and a BrainScaleS-2-aligned $N=128$ model (Fig.~\ref{fig:hardware}; all pure simulations without physical silicon data).
+First, symmetric 8-bit readout quantization on $[-2.5,2.5]$ shifts Strong \texttt{Direct8} by $-0.23\pp$ ($[-0.70,+0.20]\pp$; $89.53\%\to 89.30\%$) and $\lambda=0.25$ \texttt{Direct8+bias} by $+0.20\pp$ ($87.00\%\to 87.20\%$), while 6-bit signed bypass quantization shifts \texttt{Direct8} by $-0.07\pp$, \texttt{Direct8+bias} by $+0.27\pp$, and Track~1B $g_{\mathrm{bulk}}=0.8$ \texttt{Free\_rank2} by $-0.44\pp$ ($[-1.11,+0.22]\pp$; $56.96\%\to 56.52\%$; Fig.~\ref{fig:hardware}a).
+The quantization comparison for \texttt{Free\_rank2} used three new fits per network, paired before and after quantization; its floating-point reference ($56.96\%$) therefore differs from the five-seed main sweep ($58.76\%$; Table~\ref{tab:exp3}).
+
+Second, we evaluated switching after calibration with noisy trajectories by adding per-step independent neuronal process noise $\sigma_{\mathrm{dyn}}\sqrt{\Delta t}\,\eta_t$ ($\sigma_{\mathrm{dyn}}\in\{0.02,0.05,0.10\}$) \emph{during the calibration hold rollouts only}, and then testing the fitted parameters in the standard noiseless \texttt{S30} evaluator (Fig.~\ref{fig:hardware}b).
+Single-shot \texttt{Direct8} sustains $89.47\%/88.90\%/88.73\%$, while circular repeat averaging over $R=4$ noisy calibration rollouts ($32$ trajectories) yields $89.60\%/89.27\%/89.40\%$---within $\approx 0.3\pp$ of the $89.53\%$ noiseless baseline (maximum deviation $0.27\pp$ at $\sigma_{\mathrm{dyn}}=0.05$).
+Although direct projection of independent per-neuron noise scales as $1/\sqrt{N}$, we do not claim a proven nonlinear recurrent attenuation law, nor do these tests inject noise during the five-hop switching phase itself.
+
+Third, replacing i.i.d.\ row/column mismatch with variance-matched $70\%$ low-frequency spatial gradients ($k=1,2$ modes aligned with ring neuron order) plus $30\%$ i.i.d.\ mismatch across $\nchip=50$ networks amplifies drift sharply (median $A_2=49.85^\circ, A_4=21.93^\circ$; \texttt{B0} $5.53\%$), breaking one-shot linearization (\texttt{Direct8} $25.07\%$) while two-round \texttt{Direct8\_iter2} recovers $+18.40\pp$ to $43.47\%$ (vs.\ $51.69\%$ for \texttt{B1\_sym2@1600}; Fig.~\ref{fig:hardware}c).
+Whether permuting neuron-to-row placement restores i.i.d.-like behavior remains an untested hypothesis.
+
+Fourth, in a BrainScaleS-2 \texttt{hagen}-aligned single-chip simulation ($N=128$ split-row signed neurons, 6-bit signed weights with independent positive/negative row mismatch $\sigma_{\mathrm{rc}}=0.20, \sigma_{\mathrm{off}}=0.25$, 5-bit unsigned inputs, 8-bit CADC readout with fixed per-neuron offsets $\mathcal{N}(0,0.04^2)$ entering every recurrent step, and calibration-phase readout noise $\sigma_{\mathrm{read}}=0.02$ in the primary test or $10$-draw $\sigma_{\mathrm{read}}=0.04$ in prediction~P2, evaluated cleanly; $\nchip=50$; Fig.~\ref{fig:hardware}d), two of three prespecified model predictions pass and one fails:
+\texttt{Direct8+bias} reaches $84.40\%$ \texttt{S30} ($96.0\%$ static), outperforming weight-only \texttt{Direct8} ($44.80\%$) by $+39.60\pp$ ($[+32.27,+47.07]\pp$, $46/4/0$; P1 supported) and uncalibrated \texttt{B0} ($35.07\%$) by $+49.33\pp$ ($[+42.47,+56.13]\pp$, $48/2/0$; P3 supported).
+In the dedicated $10$-draw $\sigma_{\mathrm{read}}=0.04$ test without bias compensation, \texttt{Direct8} ($44.53\%$) versus \texttt{Direct4} ($43.28\%$) yields $+1.25\pp$ ($[-2.21,+4.69]\pp$, $24/2/24$; P2 not supported), crossing zero without allowing us to isolate a single cause from this test alone.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig4_hardware_realism_bss2_nc.pdf}
+  \caption{\textbf{Hardware-realism stress tests and BrainScaleS-2-aligned $N=128$ model (pure numerical simulations).}
+  All error bars denote pointwise 95\% percentile bootstrap CIs of mean \texttt{S30} pass rate across simulated networks (statistical unit: network).
+  \textbf{a}, Symmetric 8-bit readout and 6-bit signed bypass quantization shift mean \texttt{S30} pass rate by less than $0.45\pp$ (maximum absolute shift $0.444\pp$ on Track~1B $g_{\mathrm{bulk}}=0.8$ \texttt{Free\_rank2}; $\nchip=100$ for \texttt{Direct8}, $\nchip=50$ for $\lambda=0.25$ \texttt{Direct8+bias}, $\nchip=30$ for \texttt{Free\_rank2}). The quantization comparison for \texttt{Free\_rank2} used three new fits per network, paired before and after quantization; its floating-point reference ($56.96\%$) therefore differs from the five-seed main sweep ($58.76\%$).
+  \textbf{b}, Switching after calibration with noisy trajectories ($\nchip=100$ networks; $\sigma_{\mathrm{dyn}}\le 0.10$ added only during calibration hold rollouts; clean test evaluation): $R=4$ circular averaging stays within $\approx 0.3\pp$ (maximum deviation $0.27\pp$ at $\sigma_{\mathrm{dyn}}=0.05$) of noiseless \texttt{Direct8} ($89.53\%$).
+  \textbf{c}, Aligned spatial gradients ($70\%$ low-frequency $k=1,2$ variance $+ 30\%$ i.i.d., $\nchip=50$ networks; \texttt{B0} median $A_2=49.85^\circ, A_4=21.93^\circ$) break one-shot linearization (\texttt{Direct8} $25.07\%$); a second round recovers $+18.40\pp$ (both SPSA arms use three fits per network).
+  \textbf{d}, BrainScaleS-2-aligned $N=128$ simulation ($\nchip=50$ networks; fixed CADC offsets in recurrence, clean test evaluation): primary single-draw test ($\sigma_{\mathrm{read}}=0.02$) shows \texttt{Direct8+bias} reaching $84.40\%$ \texttt{S30} ($96.0\%$ static), supporting P1 (\texttt{Direct8+bias}$-$\texttt{Direct8} $=+39.60\pp$, $[+32.27,+47.07]\pp$) and P3 (\texttt{Direct8+bias}$-$\texttt{B0} $=+49.33\pp$, $[+42.47,+56.13]\pp$); in the separate $10$-draw $\sigma_{\mathrm{read}}=0.04$ readout test without bias compensation, P2 (\texttt{Direct8}$-$\texttt{Direct4} $=+1.25\pp$, $[-2.21,+4.69]\pp$) fails.}
+  \label{fig:hardware}
+\end{figure}
+
+\subsection*{Static accuracy and smooth rotation can diverge}
+\label{sec:res_fly}
+
+To examine whether these calibration trade-offs hold under biological wiring heterogeneity---and whether repairing static heading hold preserves velocity-driven rotation---we analyzed a single rate-network model constrained by the adult \textit{Drosophila} FlyWire FAFB v783 compass connectome ($151$ neurons, $81{,}615$ unthresholded synapses, $47$ EPG ring neurons; Methods, `FlyWire connectome model, calibration, and rotation') \cite{dorkenwald2024neuronal,schlegel2024whole,kim2017ring,turnerevans2017angular,green2017circuit,hulse2021connectome}.
+We report per-fold metrics directly from the archived specification-faithful codebase (Implementation~B, full per-fold JSON); report-level summaries from a second independent codebase sharing the same connectome matrix (Implementation~A, whose raw per-fold files are unavailable locally) are cited only as secondary consistency checks and never carry mechanistic claims alone.
+The main FlyWire arms use model-assisted variational Gauss--Newton (GN; $5$ rounds: $5k$ forward rollouts plus $5kP$ variational sensitivity passes over $T_{\mathrm{est}}=80$ steps): \texttt{Direct2} ($2$p $h=1$ traceless EPG--EPG weights), \texttt{Fly-Direct4} ($2$p weights $+ 2$p $h=1$ EPG biases), \texttt{Harm10} ($6$p traceless weight blocks at $h=1,2,3$ $+ 4$p biases at $h=1,2$), and \texttt{Gain94} ($47$ EPG--EPG row gains $+ 47$ EPG biases).
+An unconstrained $47\times 47$ EPG--EPG adjoint reference (\texttt{FreeAdj}) runs $4$ rounds with dual ridge damping and no extra line search ($4k$ forward rollouts plus active-constraint adjoint passes; Methods, `FlyWire connectome model, calibration, and rotation').
+
+At the engineered operating point \texttt{OP-A} ($\text{PEN}\!\to\!\text{EPG}\times 0.25$, $\Delta 7\!\to\!\text{EPG}\times 2.25$, $g=5.2$; $600$-step static evaluation penalizing non-held states $R_{\mathrm{end}}\le 0.5$ as $90^\circ$), uncalibrated $W_0$ holds $47/47$ states whose decoded endpoints cluster around $4$ sites under the $5^\circ$ criterion, with all-$47$ composite RMS $41.41^\circ$ ($600$-step endpoint $A_2=51.41^\circ$, $H_2=77.4\%$).
+Because training indices follow $\operatorname{round}(\operatorname{linspace}(0,46,k))$ shifted modulo $47$ ($2$--$3$ overlapping folds on one connectome, not independent animals; summary in Supplementary Table~S6 and complete $75$-row audit---$70$ non-oracle holdout rows plus $5$ full-training oracle rows---in \texttt{review\_package/data/r2\_flywire\_folds\_audit.csv}), $k=2$ selects adjacent indices separated by $7.66^\circ$ and the holdout complement varies with $k$ (same-fold \texttt{B0} holdout RMS $40.84^\circ$--$41.81^\circ$ on common shifts $0,16$ and $39.56^\circ$--$41.63^\circ$ across all three shifts).
+Comparing arms on the exact same two shifts ($0,16$; Fig.~\ref{fig:fly_dual}a, Table~\ref{tab:fly_dual}):
+\begin{itemize}
   \setlength{\itemsep}{2pt}
-  \item \textbf{Analytical error scaling and odd-breaking law:} We establish a small-perturbation error bound for \texttt{Direct8} under pure ring-plane perturbations (Theorem~\ref{thm:bound}), showing $O(\|C\|_F^3)$ parity cancellation across $25$ random targets (empirical slope $3.07$; $4.87$ for \texttt{Direct8\_iter2}), and a first-order odd-symmetry breaking law (Proposition~\ref{prop:a1}) predicting per-instance first-harmonic drift $A_1(\lambda)$ across $50$ instances ($r=0.842$--$0.869$).
-  \item \textbf{Same-interface decomposition and predictable regime reversal:} Across five protocol-locked simulation experiments, we separate feedback-interface gains from symmetry-prior gains via matched eight-angle Levenberg--Marquardt and vectorized SPSA/Gauss--Newton baselines (Experiment~1), confirm bias compensation under odd-symmetry breaking (Experiment~2), and upgrade full-rank disorder regime reversal into a preregistered ``predict--test'' threshold $g^*(N,B)$ verified across $N\in\{100,200,300\}$ (Experiment~3).
-  \item \textbf{Hardware-realism stress tests, expanded finite-$N$ scaling, and honest failure modes:} We test 8-bit readout quantization, step-wise process noise with repeat averaging, spatially correlated gradients, 6-bit signed bypass quantization, and an $N=128$ BrainScaleS-2-aligned simulation baseline (Experiment~4), expand finite-$N$ scaling to $\nchip=30$/scale across $N\in\{100,\dots,2000\}$ including pure bulk disorder, and resolve an $N=1000$ high-dimensional degradation as step-size divergence rather than overfitting (Experiment~5), alongside previously dropped failure screening.
-\end{enumerate}
+  \item \textbf{Low $k$ ($k=2$--$8$):} \texttt{Direct2} cuts holdout RMS rapidly to $25.66^\circ$ ($k=2$, all-$3$ $30.72^\circ$), $14.35^\circ$ ($k=4$, all-$3$ $14.01^\circ$), and $13.38^\circ$ ($k=8$, all-$3$ $14.81^\circ$), whereas $94$-parameter \texttt{Gain94} gives $54.45^\circ$, $46.15^\circ$, and $24.25^\circ$.
+  \item \textbf{Intermediate $k=16$:} \texttt{Direct2} folds span $13.93^\circ, 24.21^\circ, 13.70^\circ$ (all-$3$ mean $17.28^\circ$, median $13.93^\circ$), where shift~$16$ ($24.21^\circ$) stalls under the $0.15$\,rad trust cap; on common shifts ($0,16$), \texttt{Direct2} averages $19.07^\circ$ versus $14.12^\circ$ for \texttt{Gain94} ($15.19^\circ,13.06^\circ$; each arm wins one fold), whereas Implementation~A reports $12.79^\circ$ vs.\ $15.07^\circ$. Running $25$ rounds ($14.91^\circ$) or raising the trust cap to $0.30$\,rad at $5$ rounds ($14.90^\circ$) on the \emph{exact same shift-$16$ indices} resolves this stall. Neither \texttt{Fly-Direct4} ($14.19^\circ$ common-2) nor \texttt{Harm10} ($17.38^\circ$) improves on the leading arm, and shuffled-target controls fail ($40.60^\circ$--$46.45^\circ$).
+  \item \textbf{Largest training set with a nonempty holdout ($k=32$, $15$ held-out headings):} \texttt{Gain94} achieves lower mean holdout RMS in both codebases ($8.30^\circ$ vs.\ $23.63^\circ$ common-2 / $20.47^\circ$ all-$3$ for \texttt{Direct2} in Impl.~B; $12.09^\circ$ vs.\ $13.93^\circ$ in Impl.~A). \texttt{FreeAdj} ($4$ rounds, $64/128$ forward rollouts plus adjoints) gives $11.77^\circ$ ($k=16$) and $13.39^\circ$ ($k=32$) common-2 means (all-$3$ $11.16^\circ, 12.59^\circ$). The tested sixth-order Fourier readout correction ($13$ basis coefficients, underdetermined at small $k$) did not improve mean held-out RMS error at any training size examined (all-three-fold means $43.13^\circ$--$51.20^\circ$ versus matched all-three-fold same-fold \texttt{B0} baselines $39.56^\circ$--$41.63^\circ$; Supplementary Table~S7). The $47$ uncalibrated endpoints remain numerically distinct in double precision (minimum circular spacing $\approx 3.72\times 10^{-12}$ degrees) while clustering around four sites under the $5^\circ$ criterion; this clustering does not establish mathematical non-invertibility, nor does this single decoder test rule out all alternative decoders.
+\end{itemize}
+
+To quantify the cost of removing weight and derivative access on the $2$-parameter FlyWire channel, we ran an isolated endpoint-only central-difference fitter (\texttt{FD-Direct2}, $\delta=10^{-5}$, $5k$ forward rollouts/round; Methods, `FlyWire connectome model, calibration, and rotation') using predefined connectome-derived read and write channels on Impl.~B \texttt{W0/OP-A} across $k\in\{4,16\}$ and all three shifts ($1{,}500$ training trajectories total; $1{,}457$ offline evaluation trajectories tracked separately).
+At round~$5$ ($400$ training trajectories/fold at $k=16$), \texttt{FD-Direct2} lowers all-$3$-fold mean holdout RMS from $40.60^\circ$ to $17.28^\circ$ (change $-23.32^\circ$; common-2 $19.07^\circ$, reproducing the $24.21^\circ$ shift-$16$ stall), agreeing with $5$-round variational GN below $9.3\times 10^{-8}$ in parameter $L_2$ norm and below $6.1\times 10^{-5}$ degrees in holdout RMS at both $k=4$ and $k=16$ (Fig.~\ref{fig:fly_dual}a, diamonds showing common-2 means).
+At matched forward trajectory counts (round~$1$: $20$ rollouts at $k=4$, $80$ at $k=16$), however, trust clipping limits \texttt{FD-Direct2} to $36.16^\circ$ ($k=4$) and $38.92^\circ$ ($k=16$) all-$3$ means (common-2 $39.34^\circ, 40.16^\circ$; crosses in Fig.~\ref{fig:fly_dual}a).
+Thus, replacing variational derivatives with central differences on this $2$-parameter channel requires $5\times$ more forward rollouts to match $5$-round GN---a specific cost of this two-parameter scheme rather than a universal black-box bound or total-compute ratio.
+
+Recomputing $600$-step harmonics directly from Impl.~B per-fold angles (Fig.~\ref{fig:fly_dual}b) shows that \texttt{Direct2} reduces $A_2$ sharply ($51.41^\circ\to 3.68^\circ$--$11.39^\circ$ at $k=4$, and $5.79^\circ$--$23.93^\circ$ at $k=16$ including shift~$16$) while increasing the number of $5^\circ$ endpoint clusters after $600$ steps from $4$ to $11$--$12$ (cluster count after a fixed horizon does not directly measure well depth or asymptotic convergence) and leaving $A_4=7.65^\circ$--$11.66^\circ$, whereas \texttt{Gain94} ($k=32$) reaches $17$ clusters with $A_2=3.28^\circ$--$4.75^\circ$ and $A_4=2.00^\circ$--$2.77^\circ$.
+In effective-coupling variance decomposition on Impl.~B, the shift-invariant kernel explains $57.94\%$ of total variance for $\Delta 7$-only coupling ($R$ row/column gains explain $41.40\%$ of mismatch residual) and $62.28\%$ for full two-step (+PEN) coupling on \texttt{OP-A} ($R$ share $46.00\%$, vs.\ $57.97\%$ kernel and $40.16\%$ $R$ share on $W_{\mathrm{NM}}$; Fig.~\ref{fig:wnm_insitu}e).
+Adding extra full-rank Gaussian noise at $0.5\times$--$4\times$ native $\sigma_{\mathrm{bulk}}$ at $k=32$ ($2$ noise realizations on fold~$0$, plotted separately from the $2$-fold native $0\times$ condition rather than fitted as a matched dose--response curve; Fig.~\ref{fig:fly_dual}c) serves as a robustness stress test rather than a threshold bracket because \texttt{Gain94} already has lower mean error at $0\times$ extra noise: at $4\times$, \texttt{Direct2} sits near baseline in Impl.~B ($52.56^\circ$ vs.\ $52.47^\circ$) and is worse than baseline in the report-level Impl.~A comparison ($60.05^\circ$ vs.\ $49.87^\circ$), whereas \texttt{Gain94} retains partial calibration ($34.69^\circ$ B; $42.05^\circ$ A report).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig5_flywire_calibration_dual_nc.pdf}
+  \caption{\textbf{FlyWire FAFB v783 rate model: common-fold $k$-curves, endpoint bridge, Impl.~B harmonics, bulk stress test, and transfer rotation.}
+  Abbreviations: \texttt{GN}, variational Gauss--Newton; \texttt{FD}, central finite-difference; \texttt{RMS}, root-mean-square.
+  \textbf{a}, Impl.~B \texttt{OP-A} common-$2$-fold means (shifts $0,16$) and individual folds (filled: shifts $0,16$; hollow blue: shift~$31$): \texttt{Direct2} improves rapidly at $k=4$--$8$, stalls on shift~$16$ at $k=16$ ($24.21^\circ$; rescued to $14.9^\circ$ at $25$ rounds or $0.30$\,rad cap on identical indices), and trails \texttt{Gain94} ($8.30^\circ$) at $k=32$. Overlaid \texttt{FD-Direct2} points show common-$2$-fold means (primary $3$-fold mean $17.28^\circ$ at $k=16$): round~$5$ matches GN below $6.1\times 10^{-5}$ degrees (diamonds), whereas round~$1$ stays high (crosses).
+  \textbf{b}, Number of $5^\circ$ endpoint clusters after $600$ steps (not asymptotic well depth) and $600$-step harmonics computed directly from Impl.~B per-fold JSON (dots = folds, bars = means; effective-coupling decompositions in text and Fig.~\ref{fig:wnm_insitu}e).
+  \textbf{c}, Grouped scatter under extra bulk noise at $k=32$: native $0\times$ combines $2$ common folds, whereas $0.5\times$--$4\times$ test $2$ noise realizations on fold~$0$ (not a matched dose--response design; hollow triangles = Impl.~A report-level table means from \texttt{impl\_a\_report\_summary.md}). No crossover is bracketed; at $4\times$, \texttt{Direct2} sits near baseline in Impl.~B ($52.56^\circ$ vs.\ $52.47^\circ$) and worse than baseline in report-level Impl.~A ($60.05^\circ$ vs.\ $49.87^\circ$), while \texttt{Gain94} retains gains.
+  \textbf{d}, Cross-substrate transfer rotation ($W_0\to W_{\mathrm{NM}}$, $k=16$, $v=\pm 0.8$; corresponding static $600$-step RMS errors in Table~\ref{tab:fly_dual}): \texttt{Direct2} preserves smooth rotation ($0.98$--$1.00$ across all three Impl.~B folds), whereas \texttt{Gain94} fails at $v=-0.8$ in Impl.~B fold~$0$ ($0.00$; recovers above $v_{c-}=0.86$) while holding $0.94/0.94$ in fold~$1$.}
+  \label{fig:fly_dual}
+\end{figure}
+
+\begin{table}[t]
+  \centering
+  \caption{\textbf{FlyWire FAFB v783 rate model on \texttt{OP-A} ($g=5.2$) and endpoint-only bridge.} Impl.~B values come directly from archived per-fold JSON (common-$2$-fold shifts $0,16$ means shown first; all-$3$-fold means in brackets); Impl.~A values are report-level summaries only. Variational GN uses $5$ rounds ($5k$ fwd + $5kP$ var.\ passes); \texttt{FreeAdj} uses $4$ rounds ($4k$ fwd + adjoints, no line search); only \texttt{FD-Direct2} is endpoint-only (summary in Supplementary Table~S6; complete $75$-row audit---$70$ non-oracle $+$ $5$ oracle---in \texttt{review\_package/data/r2\_flywire\_folds\_audit.csv}).}
+  \label{tab:fly_dual}
+  \scriptsize
+  \setlength{\tabcolsep}{2.2pt}
+  \begin{tabular}{>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{2.25cm}rr>{\raggedright\arraybackslash}p{5.55cm}}
+    \toprule
+    Arm / Test (Access) & Condition & Impl.~A (rep.) & Impl.~B (JSON) & Common-Fold / Protocol Summary \\
+    \midrule
+    \multicolumn{5}{l}{\textit{Uncalibrated rotating substrate $W_{\mathrm{NM}}$ (identical matrix; $47$ initializations)}} \\
+    Static hold / clusters & $v=0$, settle $1.2\mathrm{k}$ & 47/47 (2) & 47/47 (2) & Two observed clusters $138.23^\circ/320.61^\circ$; basins $24/23$ \\
+    Smooth onset $v_{c\pm}$ & fine $\Delta v=0.01$ & 0.77 / 0.66 & 0.77 / 0.66 & Fine $[0.77,0.88]/[0.66,0.82]$; E5 $[0.77,0.85]/[0.66,0.80]$ \\
+    Pulsed ($v_p=1.2$) & 24 pulses + $1\mathrm{k}$ & $+3573^\circ / -2160^\circ$ & $+3573^\circ / -2160^\circ$ & P1--P3 pass; \textbf{P4 $+v$ drift $27.0^\circ$ fail; P5 uni $0.503$ fail} \\
+    \midrule
+    \multicolumn{5}{l}{\textit{Model-assisted static calibration on $W_0$/\texttt{OP-A} (holdout RMS $^\circ$; same-fold \texttt{B0} $40.84$--$41.81^\circ$)}} \\
+    \texttt{Direct2} (2p, 5-rd GN) & $k=4$ / $k=8$ & 17.23 / 14.76 & 14.35 / 13.38$^a$ & B all-3: $[14.01 / 14.81]$; rapid drop ($k=2$: $25.66$ $[30.72]$) \\
+    \texttt{Direct2} (2p, 5-rd GN) & $k=16$ / $k=32$ & 12.79 / 13.93 & 19.07 / 23.63$^a$ & B $k=16$ folds $13.93/24.21/13.70$ $[17.28]$; $k=32$ $[20.47]$ \\
+    \texttt{Fly-Direct4} / \texttt{Harm10} & $k=16$ (5-rd GN) & 14.41 / 13.28 & 14.19 / 17.38$^a$ & B all-3: $[13.83 / 16.74]$; no clear gain over leading arm \\
+    \texttt{Gain94} (94p, 5-rd GN) & $k=4$ / $k=8$ & 54.52 / 31.64 & 46.15 / 24.25 & High error at low $k$ (exact same shifts $0,16$) \\
+    \texttt{Gain94} (94p, 5-rd GN) & $k=16$ / $k=32$ & 15.07 / \textbf{12.09} & 14.12 / \textbf{8.30} & Lower mean than \texttt{Direct2} at $k=32$ in both codebases \\
+    \texttt{FreeAdj} (4-rd adj.) & $k=16$ / $k=32$ & 11.75 / 13.29 & 11.77 / 13.39$^a$ & B all-3: $[11.16 / 12.59]$; $64/128$ fwd + adjoints, no LS \\
+    \midrule
+    \multicolumn{5}{l}{\textit{Endpoint-only bridge \texttt{FD-Direct2} on Impl.~B $W_0$/\texttt{OP-A} (total $1{,}500$ train + $1{,}457$ eval traj)}} \\
+    \texttt{FD-Direct2} (5-rd) & $k=4$ / $k=16$ & --- & 14.35 / 19.07 & All-3: $[14.01 / 17.28]$; matches GN $<6.1\times 10^{-5}$ deg \\
+    \texttt{FD-Direct2} (1-rd) & $k=4$ / $k=16$ & --- & 39.34 / 40.16 & Matched fwd count ($20/80$): all-3 $[36.16 / 38.92]$ \\
+    \midrule
+    \multicolumn{5}{l}{\textit{Extra bulk noise ($k=32$, $2$ inst.\ f0) \& transfer rotation ($W_0\to W_{\mathrm{NM}}$, $k=16$)}} \\
+    Extra $4\times$: D2 vs.\ G94 & base $49.9$--$52.5^\circ$ & 60.05 vs.\ 42.05 & 52.56 vs.\ 34.69 & D2 near base (B) / worse than base (A rep.); G94 retains gains \\
+    Transfer $W_{\mathrm{NM}}$ D2 / G94 & $k=16$ ($v=\pm 0.8$) & f0: 1.00/1.00$^b$ & f0: 1.00/1.00 vs.\ 0.89/0$^b$ & B static RMS: D2 $43.81$--$53.64^\circ$ (3f), G94 $37.59$--$37.73^\circ$ (2f)$^b$ \\
+    \bottomrule
+  \end{tabular}
+  \\[3pt]
+  \parbox{\textwidth}{\scriptsize $^a$Impl.~B entries show common-$2$-fold (shifts $0,16$) means matching \texttt{Gain94}, with all-$3$-fold means in brackets. $^b$Transfer row reports fold~$0$ smooth-rotation fractions at $v=\pm 0.8$ (not fold averages). Across all five Impl.~B transfer folds ($47/47$ held; uncalibrated $W_{\mathrm{NM}}$ $53.57^\circ$), $600$-step static RMS and $\pm 0.8$ smoothness are: \texttt{Direct2} f0/f1/f2 = $46.82^\circ$ ($1.00/1.00$), $53.64^\circ$ ($1.00/1.00$), $43.81^\circ$ ($0.98/1.00$); \texttt{Gain94} f0/f1 = $37.59^\circ$ ($0.89/0.00$, recovers on $[0.86,1.25]$), $37.73^\circ$ ($0.94/0.94$). Impl.~A historical report-level static values ($42.73^\circ/46.52^\circ$) are not merged into Impl.~B ranges.}
+\end{table}
+
+Separating $\text{EPG}\!\to\!\text{PEN}$ (PB) and $\text{PEN}\!\to\!\text{EPG}$ (EB) synapses (total-weight matched; substrate $W_{\mathrm{NM}}$) unlocks bidirectional smooth rotation while reshaping $W_0$'s $4$ clusters ($41.41^\circ$ RMS) into two observed clusters ($138.23^\circ / 320.61^\circ$, basins $24/23$, $53.57^\circ$ RMS, $600$-step $A_2=57.34^\circ$ [$H_2=60.9\%$]; Fig.~\ref{fig:wnm_insitu}d,e).
+Both codebases match on baseline rotation: smooth onsets $v_{c+}=0.77$ and $v_{c-}=0.66$, E5 smooth hit ranges $[0.77,0.85]/[0.66,0.80]$, sustained $6{,}000$-step rotation at $v=\pm 0.8$ ($1.00/1.00$), and $1.00/1.00$ midway reversal, while pulsed saccadic drive ($24$ pulses, $v_p=1.2$) fails post-train hold drift (P4: $+v$ $27.0^\circ$ vs.\ $\le 15^\circ$) and final unimodality (P5: $0.503$ vs.\ $\ge 0.70$).
+Following transfer from $W_0$ to $W_{\mathrm{NM}}$ at $k=16$, $600$-step all-heading RMS errors in Implementation~B ranged from $43.81^\circ$ to $53.64^\circ$ across three \texttt{Direct2} folds ($46.82^\circ, 53.64^\circ, 43.81^\circ$) and from $37.59^\circ$ to $37.73^\circ$ across two \texttt{Gain94} folds ($37.59^\circ, 37.73^\circ$; uncalibrated $W_{\mathrm{NM}}$: $53.57^\circ$; Fig.~\ref{fig:fly_dual}d, Table~\ref{tab:fly_dual}).
+Despite lower static errors, \texttt{Gain94} failed the negative-direction smooth-rotation test at $v=-0.8$ in one of the two folds (Impl.~B f0 dropped to $0.00$, recovering on $[0.86,1.25]$; Impl.~B f1 stayed $0.94/0.94$; report-level Impl.~A stayed $1.00/1.00$), whereas all three \texttt{Direct2} folds preserved $0.98$--$1.00$ smooth rotation ($1.00/1.00$, $1.00/1.00$, $0.98/1.00$).
+
+Fitting \texttt{Direct2} and \texttt{Gain94} \emph{in situ} on $W_{\mathrm{NM}}$ (single-implementation Impl.~B, shifts $0,1,2$; Fig.~\ref{fig:wnm_insitu}, Table~\ref{tab:wnm_insitu}) pairs static error and rotation on the exact same circuit.
+Under $5$ rounds at a $0.15$\,rad trust cap, in-situ \texttt{Direct2} stalls as $k$ grows (holdout medians $23.13^\circ\to 51.91^\circ$ from $k=2$ to $k=32$) because round-$0$ trust clipping binds across all $k$ ($W_{\mathrm{NM}}$ shrink $0.117$--$0.234$; Fig.~\ref{fig:wnm_insitu}b) while $W_{\mathrm{NM}}$ demands a larger norm ($\|c\|\approx 0.039$ vs.\ $0.027$ on \texttt{OP-A}).
+Raising the cap to $0.30$\,rad at $5$ rounds ($k=16$ median $29.00^\circ$, $k=32$ $27.21^\circ$) or running $25$ rounds at $0.15$\,rad ($23.90^\circ$--$27.32^\circ$ medians for $k\ge 4$; matched $25$-round \texttt{OP-A} $12.88^\circ$--$13.89^\circ$; Fig.~\ref{fig:wnm_insitu}a) eliminates the stall and reveals an observed error plateau of $\approx 24^\circ$--$27^\circ$ under the tested solver and round limit (independent Impl.~A $25$-round $k=16$ f0 all-$47$ $29.97^\circ$ vs.\ $26.14^\circ$ here; fold-indexing variants $23.53^\circ$--$27.80^\circ$).
+Pairing fold-$0$ static RMS with observed E5 smooth-rotation hit ranges (Fig.~\ref{fig:wnm_insitu}c, Table~\ref{tab:wnm_insitu}; no discrete drop below $0.5$ inside any hit range, upper edge $2.40$ never hit): in-situ \texttt{Direct2} lowers $v_{c\pm}$ from $0.77/0.66$ ($[0.77,0.85]/[0.66,0.80]$) to $0.46$--$0.49 / 0.35$--$0.42$ with observed smooth ranges $[0.46,1.10]/[0.35,1.30]$ ($k=4$) and $[0.47,1.10]/[0.39,1.30]$ ($25$-rd $k=16$, $1.00/1.00$ across all $3$ folds at $v=\pm 0.8$; one local dip $0.85/1.00$ at $k=8$).
+In-situ \texttt{Gain94} ($k=16$, $5$-rd) achieves $21.63^\circ$ all-$47$ RMS on fold~$0$ ($19.95^\circ, 30.29^\circ$ holdout across two folds) and degrades to $46.55^\circ$ at $k=32$; its observed E5 smooth range ($[0.62,0.95]/[0.45,1.05]$) is narrower than several \texttt{Direct2} configurations (though wider than uncalibrated $W_{\mathrm{NM}}$) and lowers $+v$ smoothness at $v=+0.8$ to $0.94/1.00$.
+Moreover, an archived zero-drive diagnostic on this same \texttt{Gain94} fold ($k=16$, fold~$0$) separates decodability and short-horizon error from asymptotic settling (Table~\ref{tab:wnm_insitu}, Supplementary Note~1.4): after a fixed $1{,}200$-step settling period, six of $47$ initial headings shifted by $49.15^\circ$--$52.47^\circ$ over $6{,}000$ zero-drive steps while remaining decodable, whereas starting after numerical convergence ($2{,}030$ steps at $\mathrm{tol}_{\Delta x}=10^{-8}$) reduced the largest displacement to $2.18\times 10^{-6}$ degrees.
+
+Finally, at the unscaled marginal-hold operating point \texttt{OP-B} ($g=4.2$, Impl.~B; $44/47$ held, all-$47$ baseline composite RMS $27.26^\circ$, dispersed harmonics led by $H_3$ at $29.6\%$ vs.\ $H_2$ at $27.7\%$), for all $25$ method-by-training-size combinations with a nonempty holdout, mean holdout RMS across folds exceeded the corresponding same-fold baseline under $T_{\mathrm{est}}=80$ (\texttt{Direct2} fold means $40.95^\circ$--$48.80^\circ$, \texttt{Gain94} $32.65^\circ$--$73.16^\circ$, \texttt{FreeAdj} $36.59^\circ$--$43.82^\circ$; three individual folds improved slightly over their same-fold baseline, e.g., \texttt{Direct2} at $k=16$, shift~$31$: $31.97^\circ\to 28.09^\circ$).
+Within this tested \texttt{OP-B} and $T_{\mathrm{est}}=80$ regime, endpoint calibration therefore degraded average holdout accuracy when bump stability was marginal and drift harmonics were dispersed.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig6_wnm_insitu_vs_opa_nc.pdf}
+  \caption{\textbf{Single-implementation (Impl.~B) in-situ $W_{\mathrm{NM}}$ closed-loop analysis and substrate comparison.}
+  \textbf{a}, Matched-protocol \texttt{Direct2} $k$-curves (shifts $0,1,2$; medians and min--max ranges): $5$-round $W_{\mathrm{NM}}$ ($0.15$\,rad trust cap, orange) stalls at large $k$, whereas raising the cap to $0.30$\,rad (pink) recovers the $25$-round $W_{\mathrm{NM}}$ plateau (green, $23.90^\circ$--$27.32^\circ$) versus $25$-round \texttt{OP-A} (blue, $12.88^\circ$--$13.89^\circ$).
+  \textbf{b}, Fold-$0$ round-$0$ maximum variational Jacobian row norm and trust-region shrinkage factor across $k$ ($W_{\mathrm{NM}}$ shrink $0.117$--$0.234$ vs.\ \texttt{OP-A} $0.166$--$0.270$; the $0.15$\,rad cap binds at all $k$ while target $\|c\|$ is $\approx 0.039$ on $W_{\mathrm{NM}}$ vs.\ $0.027$ on \texttt{OP-A}).
+  \textbf{c}, Observed E5 smooth-rotation velocity ranges ($|v|$ where smooth fraction $\ge 0.5$; $\Delta v=0.01$ onset, $\Delta v=0.05$ upper edge, grid $[0.30,2.40]$) for the seven scanned fold-$0$ configurations; paired static $600$-step RMS errors and $v=\pm 0.8$ smoothness values are listed in Table~\ref{tab:wnm_insitu}.
+  \textbf{d}, Angular drift and residual comparison (all in degrees over the $600$-step static window): baseline all-$47$ RMS ($41.41^\circ$ vs.\ $53.57^\circ$), $600$-step endpoint second-harmonic amplitude $A_2$ ($51.41^\circ$ vs.\ $57.34^\circ$; distinct from the shorter $100$-step $D_{100}$ window $A_2$ of $27.07^\circ$ vs.\ $48.50^\circ$), and $25$-round $k=16$ $3$-fold median holdout RMS ($13.49^\circ$ vs.\ $27.32^\circ$; fold-$0$ all-$47$ RMS on $W_{\mathrm{NM}}$ is $26.14^\circ$).
+  \textbf{e}, Structural variance shares (percent): $600$-step endpoint $H_2$ variance share ($77.4\%$ vs.\ $60.9\%$) and full two-step (+PEN) row/column gain share $R$ of effective-coupling mismatch residual ($46.0\%$ vs.\ $40.2\%$).}
+  \label{fig:wnm_insitu}
+\end{figure}
+
+\begin{table}[t]
+  \centering
+  \caption{\textbf{Single-implementation (Impl.~B) in-situ $W_{\mathrm{NM}}$ re-evaluation and matched \texttt{OP-A} controls (shifts $0,1,2$).} Static holdout RMS reports $3$-fold median/mean ($2$-fold mean for \texttt{G94}); rotation reports fold~$0$ under the E5 scan protocol (onset $\Delta v=0.01$, upper $\Delta v=0.05$, grid $[0.30,2.40]$). Among the scanned fold-$0$ configurations with post-convergence checks ($\mathrm{tol}_{\Delta x}=10^{-8}$, $\max 30{,}000$ steps), the largest post-convergence zero-drive ($v=0$) displacement over $6{,}000$ steps was approximately $1.02\times 10^{-5}$ degrees (\texttt{Direct2} $k=4$, fold~$0$), reflecting fixed-attractor settling rather than a continuous manifold.}
+  \label{tab:wnm_insitu}
+  \scriptsize
+  \setlength{\tabcolsep}{2.2pt}
+  \begin{tabular}{lrrccc}
+    \toprule
+    In-Situ Arm ($W_{\mathrm{NM}}$ / Ctrl) & Holdout Med/Mean ($^\circ$) & All f0 & Clusters (600/1.2k) & $v_{c\pm}$ (E5 obs.\ hit range) & $\pm 0.8$ sm. \\
+    \midrule
+    Uncalibrated $W_{\mathrm{NM}}$ & 53.57 (all-47) & 53.57 & 2 / 2 & 0.77/0.66 ($[0.77,0.85]/[0.66,0.80]$) & 1.00/1.00 \\
+    \texttt{D2} $k=2$ (5-rd, tr 0.15) & \textbf{23.13} / 23.62 & 22.83 & 6 / 4 & \textbf{0.49/0.42} ($[0.49,1.10]/[0.42,1.30]$) & 1.00/1.00 \\
+    \texttt{D2} $k=4$ (5-rd, tr 0.15) & 31.61 / 31.62 & 31.58 & 5 / 4 & \textbf{0.46/0.35} ($[0.46,1.10]/[0.35,1.30]$) & 1.00/1.00 \\
+    \texttt{D2} $k=8$ (5-rd, tr 0.15) & 33.22 / 37.71 & 33.31 & 6 / 4 & 0.56/0.47 ($[0.56,1.10]/[0.47,1.25]$) & 0.85/1.00 \\
+    \texttt{D2} $k=16$ (5-rd, tr 0.15) & 43.87 / 46.79 & 52.93 & 6 / 2 & 0.58/0.46 ($[0.58,1.05]/[0.46,1.20]$) & 1.00/1.00$^a$ \\
+    \texttt{D2} $k=32$ (5-rd, tr 0.15) & 51.91 / 52.02 & 51.70 & 6 / 2 & 0.65/0.55 ($[0.65,1.00]/[0.55,1.20]$) & 1.00/1.00 \\
+    \texttt{D2} $k=16$ (5-rd, tr 0.30) & \textbf{29.00} / 28.46 & 27.30 & 7 / --- & \multicolumn{2}{c}{\textit{cap check ($k=32$: $27.21/26.47^\circ$)}} \\
+    \texttt{D2} $k=16$ (25-rd, tr 0.15) & \textbf{27.32} / 27.36 & 26.14 & 9 / 4 & \textbf{0.47/0.39} ($[0.47,1.10]/[0.39,1.30]$) & 1.00/1.00$^a$ \\
+    \texttt{G94} $k=16$ (5-rd, tr 0.15) & 25.12 / 25.12 & 21.63 & 9 / 8 & 0.62/0.45 ($[0.62,0.95]/[0.45,1.05]$) & 0.94/1.00$^b$ \\
+    \texttt{G94} $k=32$ (5-rd, tr 0.15) & 46.55 / 46.55 & 46.13 & 6 / --- & \multicolumn{2}{c}{\textit{degrades in 5-rd in-situ fit}} \\
+    \midrule
+    \texttt{OP-A} \texttt{D2} $k=16$ (25-rd) & \textbf{13.49} / 13.60 & 14.42 & 10 / --- & \multicolumn{2}{c}{\textit{matched \texttt{OP-A} plateau ($k=47$: $13.58^\circ$)}} \\
+    \bottomrule
+  \end{tabular}
+  \\[3pt]
+  \parbox{\textwidth}{\scriptsize $^a$All three folds achieve $1.00/1.00$ smooth rotation at $v=\pm 0.8$; midway reversal is $1.00/1.00$ sign-correct across all arms (leg-2 smooth $0.53$--$1.00$ vs.\ $0.49/0.00$ uncalibrated). Shuffled $k=16$ f0 control: $53.64^\circ$ holdout. Complete per-fold $W_{\mathrm{NM}}$ and matched \texttt{OP-A} records ($118$ rows) are archived in \texttt{review\_package/data/wnm\_insitu\_folds.csv} (summary controls in Supplementary Table~S6). $^b$Archived zero-drive diagnostic (\texttt{Gain94} $k=16$, fold~$0$): six of $47$ initial headings (indices $26$--$31$) shifted by $49.15^\circ$--$52.47^\circ$ (overall median $0^\circ$) during $6{,}000$ zero-drive steps after a fixed $1{,}200$-step settling period, although all $47$ remained decodable; when the same test began after numerical convergence ($2{,}030$ steps at $\mathrm{tol}_{\Delta x}=10^{-8}$, $\max 30{,}000$ steps), the largest displacement was $2.18\times 10^{-6}$ degrees. Rotation scans retain the original fixed $1{,}200$-step settling protocol without post hoc exclusion.}
+\end{table}
 
 % =============================================================================
-\section{Model, Hardware Mismatch, and Calibration Framework}
-\label{sec:model}
+\section*{Discussion}
+\label{sec:discussion}
 
-\subsection{Discrete Ring Dynamics and Simulated Mismatch}
-\label{sec:model_dyn}
-We simulate an $N$-neuron discrete-time recurrent network on a uniform angular grid $\theta_i = 2\pi i/N$ ($i=0,\dots,N-1$), with nominal ring basis $M=[m_1, m_2]\in\R^{N\times 2}$ given by $m_{1,i}=\sqrt{2}\cos\theta_i$ and $m_{2,i}=\sqrt{2}\sin\theta_i$ (so $\frac{1}{N}M^\top M = I_2$ and $M^\top\mathbf{1}=0$ for even $N$).
-States evolve as
+Our simulations address a conditional design question for continuous ring memories: when a stable activity bump drifts under static mismatch, which calibration degrees of freedom pay off under limited feedback, and does calibrating static memory also calibrate dynamic updating?
+In synthetic rings dominated by second-harmonic drift, a two-parameter correction improved five-hop switching after eight endpoint measurements.
+Adding two bias terms improved recovery under partial rectification (and under fixed per-neuron CADC offsets in the BrainScaleS-2-aligned model), up to a saturation boundary under full rectification.
+At matched scalar-feedback budgets, flexible rank-two updates gained an advantage over fixed-subspace updates under strong full-rank disorder as measured by five-hop switching pass rate.
+In a separate connectome-constrained rate model, the correction with the lowest static error did not always have the widest range of smooth rotation: on the same $W_{\mathrm{NM}}$ substrate and fold ($k=16$, fold~$0$, $5$-round GN, $0.15$\,rad trust cap; Table~\ref{tab:wnm_insitu}), in-situ \texttt{Gain94} achieved lower all-$47$ static RMS ($21.63^\circ$ vs.\ $52.93^\circ$ for \texttt{Direct2}) yet exhibited a narrower sampled positive-velocity smooth-rotation range ($[0.62,0.95]$ vs.\ $[0.58,1.05]$; these are sampled velocity ranges on one connectome model rather than independent animals or matched derivative-evaluation costs).
+
+These results complement white-box homeostatic synaptic scaling \cite{renart2003robust}, error-driven velocity-gain recalibration \cite{secer2025explicit}, sensory landmark remapping \cite{fisher2019sensorimotor}, and large-$N$ mean-field analyses of hidden circular symmetries \cite{clark2026symmetries,mastrogiuseppe2026fullcircle} by examining finite-$N$ post-fabrication bypass calibration under explicit access and budget constraints.
+Similarly, unlike feedforward analog CIM adaptations \cite{li2026aimclora,karfakis2026retraining}, recurrent attractors accumulate static tangential errors over time and must satisfy distinct storage and update requirements.
+Crucially, pulsed directional switching in synthetic rings and continuous velocity-driven rotation in the FlyWire model are different dynamical tasks, and the two experimental branches should not be collapsed into a single phase diagram.
+On the FlyWire circuit, our model-level results demonstrate that lowering static holdout RMS does not automatically improve smooth rotation, without asserting how living \textit{Drosophila} brains maintain compass stability in vivo.
+
+Four boundaries delimit our conclusions.
+First, all results come from numerical simulations: we report no physical silicon measurements (prospective BrainScaleS-2 silicon tests remain future work), no live-animal physiological or behavioral data, and no universal disorder thresholds or hardware energy/latency benchmarks.
+Second, the biological circuit relies on a single FlyWire FAFB v783 wiring graph; the main FlyWire arms use model-assisted variational or adjoint derivatives, while the endpoint-only finite-difference bridge covers only $2$-parameter \texttt{FD-Direct2} on \texttt{OP-A} at $k\in\{4,16\}$ and relies on predefined connectome-derived read and write channels.
+Third, multiple negative and failure regimes bound applicability: full rectification ($\lambda=1.0$), aligned wafer-scale spatial gradients, BrainScaleS-2 model prediction~P2, pulsed $W_{\mathrm{NM}}$ criteria P4--P5, and marginal-hold \texttt{OP-B} (where mean holdout RMS worsened across all $25$ method-by-$k$ combinations under $T_{\mathrm{est}}=80$).
+Fourth, a separate two-arm ring-neuron visual-anchoring control experiment did not meet its prespecified success criteria (partial visual-cue capture and failed arm-level criteria after falling back to open-loop clamped training); because its raw upstream archive is unavailable locally, it is documented solely as a descriptive negative-control record in Supplementary Note~2 rather than used to support any main-text claim.
+
+% =============================================================================
+\section*{Methods}
+\label{sec:methods}
+
+\subsection*{Synthetic ring model, mismatch, and endpoint optimizers}
+\label{sec:meth_synth}
+
+We simulate an $N$-neuron discrete-time ring attractor on $\theta_i=2\pi i/N$ ($i=0,\dots,N-1$) with orthonormal ring basis $M=[m_1,m_2]\in\R^{N\times 2}$, $m_{1,i}=\sqrt{2}\cos\theta_i$, $m_{2,i}=\sqrt{2}\sin\theta_i$ ($\frac{1}{N}M^\top M=I_2$, $M^\top\mathbf{1}=0$ for even $N$):
 \begin{equation}
-  x_{t+1} = (1 - \Delta t)\,x_t + \Delta t\left( W_{\mathrm{eff}}\,\phi_\lambda(x_t) + b_{\mathrm{eff}} + I_{\mathrm{ext},t} \right),
+  x_{t+1} = (1-\Delta t)\,x_t + \Delta t\left( W_{\mathrm{eff}}\,\phi_\lambda(x_t) + b_{\mathrm{eff}} + I_{\mathrm{ext},t} \right),
   \qquad \phi_\lambda(x) = \tanh(x) + \lambda\,|\tanh(x)|,
   \label{eq:dynamics}
 \end{equation}
-with $\Delta t = 0.1$, recurrent gain $g=2.0$, ideal connectivity $W_{\mathrm{ideal}}=(g/N)MM^\top$, and $\lambda\in\{0, 0.25,\allowbreak 0.50, 1.0\}$.
-The latent coordinate is $z_t = \frac{1}{N}M^\top x_t = r_t(\cos\psi_t, \sin\psi_t)^\top$.
-For $\lambda=0$ across all tested $N$, solving $(g/N)m_1^\top\tanh(r^* m_1)=r^*$ yields $r^* = 1.6379023620$.
-Symmetric 4-bit quantization is applied to $W_{\mathrm{ideal}}$ before adding continuous mismatch:
+with $\Delta t=0.1$, $g=2.0$, $W_{\mathrm{ideal}}=(g/N)MM^\top$, unit direction vector $u(\theta)=(\cos\theta,\sin\theta)^\top$, and latent readout $z_t=\frac{1}{N}M^\top x_t=r_t\,u(\psi_t)$.
+At $\lambda=0$, solving $(g/N)m_1^\top\tanh(r_N^* m_1)=r_N^*$ gives $r_N^*=1.6379023620$ for $N\ge 64$ (small-$N$ values in Supplementary Table~S3).
+Symmetric 4-bit quantization applies step $\delta_{q4}=\max_{i,j}|(W_{\mathrm{ideal}})_{ij}|/7$ and $W_{q4}=\delta_{q4}\operatorname{clip}(\operatorname{round}(W_{\mathrm{ideal}}/\delta_{q4}),-7,7)$ prior to static quenched mismatch:
 \begin{equation}
-  \delta_{q4} = \frac{\max_{i,j}|(W_{\mathrm{ideal}})_{ij}|}{7}, \qquad
-  W_{q4} = \delta_{q4}\,\operatorname{clip}\!\left(\operatorname{round}\!\left(\frac{W_{\mathrm{ideal}}}{\delta_{q4}}\right), -7, 7\right).
-  \label{eq:q4}
-\end{equation}
-Table~\ref{tab:ideal_q4} summarizes the unperturbed \texttt{Ideal} and \texttt{Q4-only} baselines across $N\in\{100,200,300,1000\}$; quantization alone introduces negligible drift ($\le 1.09\times 10^{-1\,\circ}$ at $N=300$ and $\le 1.09\times 10^{-5\,\circ}$ at $N\in\{100,200,1000\}$) and preserves $30/30$ dynamic switching.
-
-\begin{table}[t]
-  \centering
-  \caption{\textbf{Nominal \texttt{Ideal} and quantized \texttt{Q4-only} baselines across network size $N$ ($\lambda=0$).} Train/Test Max Drift denotes maximum angular drift over $T_{\mathrm{hold}}=100$ steps on $8$ training and $8$ held-out angles; Dynamic Max Err.\ is the maximum single-hop angular error across the frozen $30$-sequence switching suite under fixed pulse width $T_{\mathrm{pulse}}=15$.}
-  \label{tab:ideal_q4}
-  \scriptsize
-  \setlength{\tabcolsep}{3.0pt}
-  \begin{tabular}{rcccccc}
-    \toprule
-    $N$ & \texttt{Ideal} Tr.\ / Te.\ Drift & \texttt{Ideal} $\min r/r^*$ & \texttt{Ideal} Max Err. & \texttt{Q4} Tr.\ / Te.\ Drift & \texttt{Q4} $\min r/r^*$ & \texttt{Q4} Max Err. \\
-    \midrule
-    % ROW: tab_iq_100
-    100  & $2.95\times 10^{-6\,\circ}$ / $2.26\times 10^{-6\,\circ}$ & 1.0000 & $11.86^\circ$ & $2.92\times 10^{-6\,\circ}$ / $8.30\times 10^{-6\,\circ}$ & 1.0090 & $12.01^\circ$ \\
-    % ROW: tab_iq_200
-    200  & $5.90\times 10^{-6\,\circ}$ / $2.53\times 10^{-6\,\circ}$ & 1.0000 & $11.86^\circ$ & $2.91\times 10^{-6\,\circ}$ / $9.87\times 10^{-6\,\circ}$ & 1.0119 & $12.05^\circ$ \\
-    % ROW: tab_iq_300
-    300  & $8.85\times 10^{-6\,\circ}$ / $1.28\times 10^{-5\,\circ}$ & 1.0000 & $11.86^\circ$ & $9.19\times 10^{-2\,\circ}$ / $1.09\times 10^{-1\,\circ}$ & 1.0068 & $12.00^\circ$ \\
-    % ROW: tab_iq_1000
-    1000 & $5.90\times 10^{-6\,\circ}$ / $1.06\times 10^{-5\,\circ}$ & 1.0000 & $11.86^\circ$ & $8.78\times 10^{-6\,\circ}$ / $1.09\times 10^{-5\,\circ}$ & 1.0074 & $11.98^\circ$ \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-Each simulated chip instance draws static, quenched synaptic mismatch held fixed across all calibration and test rollouts:
-\begin{equation}
-  W_{\mathrm{hw}} = \diag(1 + \sigma_{\mathrm{rc}}\xi_{\mathrm{row}})\,W_{q4}\,\diag(1 + \sigma_{\mathrm{rc}}\xi_{\mathrm{col}})
-  + \frac{\sigma_{\mathrm{off}}}{N}\left(a\mathbf{1}^\top + \mathbf{1}b^\top\right)
+  W_{\mathrm{hw}} = \diag(1+\sigma_{\mathrm{rc}}\xi_{\mathrm{row}})\,W_{q4}\,\diag(1+\sigma_{\mathrm{rc}}\xi_{\mathrm{col}})
+  + \frac{\sigma_{\mathrm{off}}}{N}(a\mathbf{1}^\top + \mathbf{1}b^\top)
   + \frac{g_{\mathrm{bulk}}}{\sqrt{N}}\,Z,
   \label{eq:mismatch}
 \end{equation}
-with independent $\xi_{\mathrm{row}}, \xi_{\mathrm{col}}, a, b \sim \mathcal{N}(0, I_N)$ and $Z_{ij}\stackrel{\text{i.i.d.}}{\sim}\mathcal{N}(0,1)$.
-We distinguish recurrent gain $g=2.0$ from bulk disorder amplitude $g_{\mathrm{bulk}}$.
-Structured regimes use Moderate ($\sigma_{\mathrm{rc}}=0.15, \sigma_{\mathrm{off}}=0.20, g_{\mathrm{bulk}}=0$) or Strong ($\sigma_{\mathrm{rc}}=0.30, \sigma_{\mathrm{off}}=0.50, g_{\mathrm{bulk}}=0$) row/column mismatch; full-rank regimes test pure bulk disorder (\texttt{Track~1A}: $\sigma_{\mathrm{rc}}=\sigma_{\mathrm{off}}=0$) and combined disorder (\texttt{Track~1B}: Strong RowCol $+ g_{\mathrm{bulk}}$).
-Experiment~4 additionally introduces spatially correlated gradients (70\% variance in $k=1,2$ Fourier modes + 30\% i.i.d.) and a split-row 6-bit weight / 5-bit unsigned input / 8-bit CADC mixed-signal model.
+with independent $\xi_{\mathrm{row}},\xi_{\mathrm{col}},a,b\sim\mathcal{N}(0,I_N)$ and $Z_{ij}\stackrel{\text{i.i.d.}}{\sim}\mathcal{N}(0,1)$.
+Moderate mismatch uses $(\sigma_{\mathrm{rc}},\sigma_{\mathrm{off}})=(0.15,0.20)$; Strong uses $(0.30,0.50)$.
 
-\subsection{Consolidated Access Assumptions, Simulation Boundaries, and Calibration Arms}
-\label{sec:access}
-We state our access assumptions and simulation scope once here; they apply throughout all experiments unless explicitly relaxed in Experiment~4:
-\begin{enumerate}
-  \setlength{\itemsep}{1pt}
-  \item \textbf{Black-box weights and known basis:} Neither $W_{\mathrm{hw}}$ nor analytical gradients through Eq.~\eqref{eq:dynamics} are read. The calibrator knows $M$ and can initialize $x_0(\theta_k) = r^* M u(\theta_k)$ ($u(\theta)=(\cos\theta,\sin\theta)^\top$) at $K_{\mathrm{train}}=8$ angles $\theta_k=k\pi/4$ ($k=0,\dots,7$) for $T_{\mathrm{hold}}=100$ free steps ($T=T_{\mathrm{hold}}\Delta t=10$).
-  \item \textbf{Feedback interfaces:} We explicitly distinguish \emph{vector 8-angle feedback} (reading signed endpoint angles $\psi_T(\theta_k)$, or angles + radii for high-dimensional vector Gauss--Newton) from \emph{scalar feedback} (reading only a single loss aggregated over the $8$ angles). Equal trajectory counts across different interfaces do not imply equal information or hardware energy cost, and physical matrix--vector cost still scales with $N$.
-  \item \textbf{Hybrid simulation boundary:} Except where Experiment~4 applies 8-bit readout quantization, 6-bit signed bypass quantization, step-wise process noise, or 5-bit split-row input encoding, baseline arms apply continuous perturbations and \texttt{float32} bypasses (audited in CPU \texttt{float64}). No physical silicon measurements, power/area estimates, or end-to-end 4-bit bypasses are reported.
-\end{enumerate}
-
-Table~\ref{tab:arms} defines every calibration arm, its parameter count and effective degrees of freedom (accounting for factor-scale/basis gauge redundancy in \texttt{Free\_rank2}, which has $4N$ stored parameters and $4N-4$ effective degrees of freedom, e.g., $796$ at $N=200$), and its optimizer / feedback interface.
-
-\begin{table}[t]
-  \centering
-  \caption{\textbf{Summary of calibration parameterizations, degrees of freedom, and feedback interfaces.} All high-dimensional low-rank bypasses (\texttt{B3}, \texttt{Free\_rank2}) are asymmetrically initialized ($U_0=0$, columns of $V_0$ unit-RMS Gaussian) so $\Delta W_0=0$ while first-order perturbations remain nonzero; they are inspired by low-rank adapters \cite{hu2022lora,li2026aimclora} rather than direct AHWA-LoRA reproductions.}
-  \label{tab:arms}
-  \footnotesize
-  \setlength{\tabcolsep}{3.5pt}
-  \begin{tabular}{>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{3.9cm}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{4.8cm}}
-    \toprule
-    Arm & Bypass Form ($\Delta W$, $b_{\mathrm{eff}}$) & Params (Eff.\ DOF) & Optimizer / Feedback Interface \\
-    \midrule
-    \texttt{B0} & $\Delta W=0,\; b_{\mathrm{eff}}=0$ & $0$ ($0$) & None (uncalibrated baseline) \\
-    \texttt{Direct4} / \texttt{Direct8} / \texttt{Direct8\_iter2} & $\frac{1}{N}MCM^\top$, $C=\begin{pmatrix}p&q\\q&-p\end{pmatrix}$ & $2$ ($2$) & Closed-form harmonic (4 / 8 / 16 vec.\ 8-ang.\ obs.) \\
-    \texttt{Direct8+bias} & $\frac{1}{N}MCM^\top$ ($C$ traceless), $b=Md$ & $4$ ($4$) & Closed-form 1st+2nd harmonic (8 vec.\ 8-ang.\ obs.) \\
-    \texttt{VecLM\_sym2} & $\frac{1}{N}MCM^\top$ ($C$ traceless) & $2$ ($2$) & Finite-diff.\ LM (32--80 vec.\ 8-ang.\ obs.) \\
-    \texttt{VecLM\_B1} / \texttt{VecLM\_Rplane} & $\frac{1}{N}MCM^\top$ or $\frac{1}{N}RCR^\top$ ($C\in\R^{2\times 2}$) & $4$ ($4$) & Finite-diff.\ LM (128 vec.\ 8-ang.\ obs.) \\
-    \texttt{B1\_sym2} / \texttt{B1} / \texttt{R\_plane} / \texttt{M\_rank1} & Ring-plane (2p, 4p, rank-1) or random $R$ & $2$--$4$ ($2$--$4$; $3$ for rank-1) & Scalar dual-SPSA (320--6,400 scalar-loss traj.) \\
-    \texttt{B1\_sym2+bias} / \texttt{B1+} & Ring-plane + $b=Md$ & $4$ / $6$ ($4$ / $6$) & Scalar dual-SPSA (1,600--6,400 scalar-loss traj.) \\
-    \texttt{B2} / \texttt{VecB2} & $\diag(1+\gamma)W_{\mathrm{hw}},\; b_{\mathrm{eff}}=\beta$ & $2N$ ($2N$) & Scalar SPSA / 16D vector SPSA-GN (6,400 traj.) \\
-    \texttt{B3} & $\frac{1}{N}uv^\top$ ($u,v\in\R^N$) & $2N$ ($2N-1$) & Scalar dual-SPSA (6,400 traj.) \\
-    \texttt{Free\_rank2} / \texttt{VecFree\_rank2} & $\frac{1}{N}UV^\top$ ($U,V\in\R^{N\times 2}$) & $4N$ ($4N-4$) & Scalar SPSA / 16D vector SPSA-GN (1,600--6,400 traj.) \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-% =============================================================================
-\section{Symmetry-Aware Calibration Theory and Perturbation Analysis}
-\label{sec:theory}
-
-\subsection{Standard Algebraic Preliminaries (Imported Tools)}
-We first record two standard algebraic properties used as analytical tools rather than claimed as novel theorems.
-
-\begin{observation}[Standard: Antipodal Parity Selection Rule]
-\label{obs:parity}
-For Eq.~\eqref{eq:dynamics} with arbitrary fixed $W_{\mathrm{eff}}\in\R^{N\times N}$, $b_{\mathrm{eff}}=0$, $I_{\mathrm{ext},t}=0$, odd activation ($\lambda=0$), and noiseless deterministic readout, the step map obeys $F(-x)=-F(x)$.
-Hence $x_0(\theta+\pi)=-x_0(\theta)$ implies $z_T(\theta+\pi)=-z_T(\theta)$ and $D(\theta+\pi)=D(\theta)$ for the principal-branch drift $D(\theta)=\wrap(\psi_T(\theta)-\theta)\in(-\pi,\pi)$ whenever $r_T(\theta)>0$ and away from the $\pm\pi$ wrap cut.
-On any uniform even grid $\theta_j=2\pi j/K_{\mathrm{grid}}$, all odd Fourier harmonics vanish identically ($A_{2m+1}=0$), and the $4$-angle antipodally unpaired grid $\{k\pi/4\}_{k=0}^3$ yields algebraically identical $\sin(2\theta),\cos(2\theta)$ projections to the $8$-angle grid $\{k\pi/4\}_{k=0}^7$ (\texttt{Direct4} $\equiv$ \texttt{Direct8} when noiseless).
-\end{observation}
-\noindent Parity alone never guarantees that $A_2$ dominates over $A_0$ or $A_4$; empirical $A_2$ dominance under structured mismatch ($E_2=86.82\%$--$89.94\%$) is a property of Eq.~\eqref{eq:mismatch}.
-
-\begin{proposition}[Standard: Independent Random Projection Variance]
-\label{prop:proj}
-Let $Z\in\R^{N\times N}$ have i.i.d.\ mean-$0$, variance-$1$ entries, let $\|m_a\|_2^2=N$, and set $Y = \frac{1}{N}m_a^\top \frac{g_{\mathrm{bulk}}}{\sqrt{N}} Z h$.
-For deterministic $h\in\R^N$ (or random $h$ independent of $Z$ with $\E[\|h\|_2^2]<\infty$), $\E[Y]=0$ and $\Var(Y) = g_{\mathrm{bulk}}^2\,\E[\|h\|_2^2]/N^2$.
-When $\E[\|h\|_2^2]=O(N)$, the projection standard deviation scales as $O(g_{\mathrm{bulk}}/\sqrt{N})$.
-\end{proposition}
-\noindent Because finite-time trajectories $x_T(Z)$ depend nonlinearly on $Z$, Proposition~\ref{prop:proj} serves strictly as a first-order scaling heuristic for $A_2(N)$ and $g^*(N)$, tested empirically in Experiments~3 and~5.
-
-\subsection{Closed-Form Estimator and Small-Perturbation Error Bound}
-\label{sec:direct_method}
-\textbf{Sign convention and closed-form update.}
-Let $D(\theta) = \wrap(\psi_T(\theta) - \theta)$ denote the \emph{observed uncalibrated angular drift} over $T=T_{\mathrm{hold}}\Delta t=10$.
-Adding a weak traceless symmetric perturbation $\Delta W = \frac{1}{N}MCM^\top$ ($C=\begin{pmatrix}p&q\\q&-p\end{pmatrix}$) and bias $b=Md$ near $x(\theta)\approx r^* M u(\theta)$ (where $\frac{1}{N}M^\top\tanh(x(\theta))\approx (r^*/g)u(\theta)$) induces tangential velocity $\dot{\psi}_{C,d}(\theta) \approx \frac{1}{g}(q\cos 2\theta - p\sin 2\theta) + \frac{1}{r^*}(d_2\cos\theta - d_1\sin\theta)$, and hence cumulative calibration angular shift $\Delta\psi_{C,d}(\theta) \approx T\dot{\psi}_{C,d}(\theta)$.
-To cancel the uncalibrated drift we require $D(\theta) + \Delta\psi_{C,d}(\theta) \approx 0$, equivalently $-D(\theta) \approx \Delta\psi_{C,d}(\theta)$.
-Projecting $-D(\theta_k)$ onto orthogonal Fourier modes on $K\in\{4,8\}$ uniform angles $\theta_k=k\pi/4$ yields the closed-form estimator (in radians; $g/T=0.2$, $r^*/T\approx 0.1638$):
+\textbf{Bypass parameterizations and endpoint optimizers.}
+Synthetic bypass families are: \texttt{B1\_sym2} ($2$p traceless symmetric $\frac{1}{N}MC(p,q)M^\top$ with $C(p,q)=\bigl(\begin{smallmatrix}p & q\\ q & -p\end{smallmatrix}\bigr)$); \texttt{B1} (full $2\times 2$ $\frac{1}{N}MCM^\top$, $4$p); \texttt{B1+} (\texttt{B1} plus $2$D bias $b=Md$, $6$p); \texttt{M\_rank1} (rank-1 inside $\operatorname{span}(M)$, $4$p); \texttt{R\_plane} (full $2\times 2$ on a random orthonormal $2$D subspace $R=\sqrt{N}Q$, $4$p); \texttt{B2} (per-row gain $\diag(1+\gamma)W_{\mathrm{hw}}$ plus per-neuron bias $\beta$, $2N$p); \texttt{B3} (free rank-1 $\frac{1}{N}uv^\top$, $2N-1$ dof); and \texttt{Free\_rank2} (free rank-2 $\frac{1}{N}UV^\top$, $4N-4$ dof).
+Free low-rank bypasses initialize $U_0=0$ and unit-RMS Gaussian $V_0$ so $\Delta W_0=0$ with nonzero first-order perturbations.
+Scalar SPSA \cite{spall1992multivariate,spall1998implementation} (cf.\ dimension-linear complexity for random gradient-free methods \cite{nesterov2017random}) uses dual Rademacher perturbations ($q=2$, $32$ trajectories/step, $\alpha=0.602, \gamma=0.101, A=20$, dev-locked $(a_0,c_0)$ on $5$ separate dev chips) minimizing $\frac{1}{8}\sum_{k=0}^7[(1-\cos D_k)+0.5((r_k-r^*)/r^*)^2]$ over $K_{\mathrm{train}}=8$ angles $\theta_k=k\pi/4$.
+Synthetic \texttt{VecLM} uses \emph{forward} finite-difference Levenberg--Marquardt ($\epsilon_{\mathrm{FD}}=0.02$, damping $\lambda_{\mathrm{LM}}=10^{-3}$, step clipped to $[-1.5,1.5]$, parameter clipped to $[-5.0,5.0]$, strict cost-decrease acceptance with validity gate $r_k\ge 10^{-4}$) on the $8$-angle signed drift vector $D(\theta_k)$: reusing the initial $8$-trajectory residual, each iteration consumes $8(P+1)$ trajectories ($32/56/80$ for $P=2$; $48/88/128$ for $P=4$).
+Separately, \texttt{VecFree\_rank2} runs vector directional Gauss--Newton SPSA ($32$ trajectories/step) on a \emph{different} $16$-dimensional residual concatenating eight signed angular drifts and eight normalized radial deviations $(r_k-r^*)/(\sqrt{2}r^*)$ (Supplementary Table~S2).
+Closed-form estimators \texttt{Direct4} ($K=4$ using the first four angles $\{0^\circ,45^\circ,90^\circ,135^\circ\}$ of the eight-angle grid, not $90^\circ$-spaced probes), \texttt{Direct8} ($K=8$ across $\{0^\circ,45^\circ,\dots,315^\circ\}$), and \texttt{Direct8+bias} compute $\hat{c}=(\hat{p},\hat{q})^\top$ and $\hat{d}=(\hat{d}_1,\hat{d}_2)^\top$ from $D(\theta_k)=\wrap(\psi_T(\theta_k)-\theta_k)$ ($T=T_{\mathrm{hold}}\Delta t=10$):
 \begin{align}
   \hat{p} &= \frac{2}{K}\frac{g}{T}\sum_{k=0}^{K-1} D(\theta_k)\sin(2\theta_k), &
   \hat{q} &= -\frac{2}{K}\frac{g}{T}\sum_{k=0}^{K-1} D(\theta_k)\cos(2\theta_k), \label{eq:direct_pq} \\
   \hat{d}_1 &= \frac{2}{8}\frac{r^*}{T}\sum_{k=0}^{7} D(\theta_k)\sin\theta_k, &
-  \hat{d}_2 &= -\frac{2}{8}\frac{r^*}{T}\sum_{k=0}^{7} D(\theta_k)\cos\theta_k \quad (\texttt{Direct8+bias}, K=8).
-  \label{eq:direct_d}
+  \hat{d}_2 &= -\frac{2}{8}\frac{r^*}{T}\sum_{k=0}^{7} D(\theta_k)\cos\theta_k, \label{eq:direct_d}
 \end{align}
-Any nonfinite or undecodable state ($\|z_T\|_2<10^{-4}$) triggers a fail-safe zero output (\texttt{cal\_failed=True}).
-Two-round refinement (\texttt{Direct8\_iter2}, $16$ observations) applies Eq.~\eqref{eq:direct_pq} once more to the residual drift on $W_{\mathrm{hw}}+\frac{1}{N}M\hat{C}_1 M^\top$ and outputs $\hat{C}_1+\Delta\hat{C}_2$.
-Under i.i.d.\ white angular readout noise $\tilde{D}_k=D_k+\eta_k$ ($\Var(\eta_k)=\sigma_{\mathrm{obs}}^2$) without wrapping, $\Var(\hat{p})=\Var(\hat{q})=2(g/T)^2\sigma_{\mathrm{obs}}^2/K$, halving variance for $K=8$ vs.\ $K=4$.
+returning zero on nonfinite or undecodable states ($\|z_T\|_2<10^{-4}$). Two-round \texttt{Direct8\_iter2} ($16$ trajectories) reapplies Eq.~\eqref{eq:direct_pq} to the residual drift.
 
-\begin{theorem}[Small-Perturbation Error Bound and Cubic Parity Cancellation for \texttt{Direct8}]
-\label{thm:bound}
-Consider the unquantized odd ring ($\lambda=0$, even $N\ge 8$) perturbed strictly within the ring plane by $W = W_{\mathrm{ideal}} + \frac{1}{N}M C_{\mathrm{true}} M^\top$, where $C_{\mathrm{true}}=\begin{pmatrix}p_0&q_0\\q_0&-p_0\end{pmatrix}$ has $\varepsilon = \|C_{\mathrm{true}}\|_F$ sufficiently small that $D(\theta)$ remains within $(-\pi/2,\pi/2)$ over $T=T_{\mathrm{hold}}\Delta t$.
-Let $\hat{C}$ be the $8$-angle estimate from Eq.~\eqref{eq:direct_pq} (whose exact canceling target is $-C_{\mathrm{true}}$). Then:
-\begin{enumerate}
-  \item For general smooth radial--tangential dynamics with $8$-angle sampling, the estimation error satisfies
-  \begin{equation}
-    \|\hat{C} + C_{\mathrm{true}}\|_F \le L_1 \varepsilon^2 T + \frac{\sqrt{2}\,g}{T}\,|A_6^{\mathrm{alias}}(\varepsilon)| + \delta_{\mathrm{disc}}(N),
-    \label{eq:thm_bound}
-  \end{equation}
-  where $L_1$ depends only on $(g, r^*, \Delta t)$ and $\delta_{\mathrm{disc}}(N)=O(10^{-5})$ is finite-$N$ grid discretization.
-  \item Moreover, because rotating the ring by $\pi/2$ maps $u(\theta)\mapsto u_\perp(\theta)$ and conjugates $C_{\mathrm{true}} \mapsto R_{\pi/2}^\top C_{\mathrm{true}} R_{\pi/2} = -C_{\mathrm{true}}$ while leaving $W_{\mathrm{ideal}}$ and the $K=8$ grid invariant (when $4\mid N$), the drift map satisfies $D(\theta+\pi/2; C_{\mathrm{true}}) = D(\theta; -C_{\mathrm{true}})$, which implies $\hat{C}(-C_{\mathrm{true}}) = -\hat{C}(C_{\mathrm{true}})$.
-  Consequently, all even powers of $\varepsilon$ vanish identically in the Taylor expansion of $\hat{C}+C_{\mathrm{true}}$, tightening the asymptotic error to $\|\hat{C} + C_{\mathrm{true}}\|_F = O(\varepsilon^3)$ as $\varepsilon\to 0$ (up to $\delta_{\mathrm{disc}}(N)$).
-\end{enumerate}
-\end{theorem}
-\noindent\emph{Proof sketch.}
-(1)~Writing the discrete ring-plane flow in polar coordinates $(r_t,\psi_t)$ around the normally hyperbolic limit circle $r_t=r^*$, the radial deviation is $\delta r_t = O(\varepsilon)$ with uniform contraction rate $1 - \Delta t(1 - g\,\E[m_1^2\operatorname{sech}^2(r^*m_1)]) < 1$, while angular travel is $\psi_t-\theta = \frac{t\Delta t}{g}(q_0\cos 2\theta - p_0\sin 2\theta) + O(\varepsilon^2 t\Delta t)$. Evaluating the second-harmonic discrete Fourier projection on $K=8$ angles isolates the linear $2\theta$ term exactly (recovering $-C_{\mathrm{true}}$) while folding $6\theta$ residuals into $2\theta$ ($A_6^{\mathrm{alias}}$) and leaving $O(\varepsilon^2 T)$ trajectory-curvature and radial-coupling remainders.
-(2)~For $4\mid N$, the $\pi/2$ index shift $S_{\pi/2}$ commutes with $W_{\mathrm{ideal}}$ and maps $M \mapsto M R_{\pi/2}$. Hence $S_{\pi/2}(W_{\mathrm{ideal}}+\frac{1}{N}M C_{\mathrm{true}} M^\top)S_{\pi/2}^\top = W_{\mathrm{ideal}} + \frac{1}{N}M(-C_{\mathrm{true}})M^\top$, so $D(\theta_k+\pi/2; C_{\mathrm{true}}) = D(\theta_k; -C_{\mathrm{true}})$. Substituting $\sin(2(\theta_k+\pi/2))=-\sin(2\theta_k)$ and $\cos(2(\theta_k+\pi/2))=-\cos(2\theta_k)$ into Eq.~\eqref{eq:direct_pq} gives $\hat{C}(-C_{\mathrm{true}})=-\hat{C}(C_{\mathrm{true}})$; analyticity around $C_{\mathrm{true}}=0$ kills all even-order error terms. $\square$
+\subsection*{Analytical results and finite-\texorpdfstring{$N$}{N} proof}
+\label{sec:meth_theory}
 
-\textbf{Empirical verification across $25$ random targets.}
-Testing $25$ random traceless symmetric perturbations ($\varepsilon\in\{0.02, 0.05, 0.10, 0.20, 0.30\}$, $5$ random orientations each, $N=200$; Figure~\ref{fig:exp5}(c)) confirms Theorem~\ref{thm:bound}: median parameter error $\|\hat{C}+C_{\mathrm{true}}\|_F$ scales from $3.75\times 10^{-5}$ ($\varepsilon=0.02$, held-out drift $3.97^\circ\to 0.0075^\circ$) to $1.06\times 10^{-1}$ ($\varepsilon=0.30$, drift $50.74^\circ\to 20.94^\circ$) with empirical log--log slope \textbf{$3.07$}, matching cubic cancellation.
-Two-round \texttt{Direct8\_iter2} reduces median error to $3.48\times 10^{-6}$ at $\varepsilon=0.10$ ($19.40^\circ\to 0.00062^\circ$) and $7.55\times 10^{-3}$ at $\varepsilon=0.30$ ($50.74^\circ\to 1.45^\circ$), achieving empirical slope \textbf{$4.87$} (floored near $3\times 10^{-8}$ by \texttt{float32} precision at $\varepsilon\le 0.05$).
+\begin{observation}[Antipodal Parity Selection Rule]
+\label{obs:parity}
+For Eq.~\eqref{eq:dynamics} with any fixed $W_{\mathrm{eff}}$, $b_{\mathrm{eff}}=0$, $I_{\mathrm{ext},t}=0$, $\lambda=0$, antipodal initializations $x_0(\theta+\pi)=-x_0(\theta)$, and noiseless readout, $F(-x)=-F(x)$ implies $D(\theta+\pi)=D(\theta)$ whenever $r_T(\theta)>0$ away from the $\pm\pi$ cut, eliminating all odd harmonics ($A_{2m+1}=0$). Under this noiseless antipodal design, \texttt{Direct4} and \texttt{Direct8} coincide algebraically; $K=8$ is chosen for noise averaging and bias estimation rather than as a universal minimum-sample bound.
+\end{observation}
 
-\subsection{First-Order Odd-Symmetry Breaking and Bulk Coupling}
-\begin{proposition}[First-Order Odd-Symmetry Breaking Law]
-\label{prop:a1}
-For $\phi_\lambda(x)=\tanh(x)+\lambda|\tanh(x)|$ with $\lambda>0$, let $\bar{\phi}(\lambda) = \frac{1}{N}\mathbf{1}^\top \phi_\lambda(r^* m_1) > 0$ be the nominal mean firing rate along the ring.
-Decomposing $\phi_\lambda(r^* M u(\theta)) = \bar{\phi}(\lambda)\mathbf{1} + h_1(\theta) + h_{\mathrm{higher}}(\theta)$, the angle-independent mean activity injects a constant 2D ring-plane forcing through the full mismatched matrix $W_{\mathrm{hw}}$:
-\begin{equation}
-  \delta d_0(\lambda) = \frac{\bar{\phi}(\lambda)}{N} M^\top W_{\mathrm{hw}}\mathbf{1}, \qquad
-  A_1^{(1)}(\lambda) = \frac{T}{r^*}\,\|\delta d_0(\lambda)\|_2 \quad (\text{in radians}).
-  \label{eq:prop_a1}
-\end{equation}
+\begin{proposition}[Random Projection Variance on the Nominal Orbit]
+\label{prop:proj}
+For $Z_{ij}\stackrel{\text{i.i.d.}}{\sim}\mathcal{N}(0,1)$, $\|m_a\|_2^2=N$, and any $h\in\R^N$ independent of $Z$ with $\E[\|h\|_2^2]<\infty$, $Y=\frac{1}{N}m_a^\top \frac{g_{\mathrm{bulk}}}{\sqrt{N}}Zh$ satisfies $\E[Y]=0$ and $\Var(Y)=g_{\mathrm{bulk}}^2\E[\|h\|_2^2]/N^2$, yielding $O(g_{\mathrm{bulk}}/\sqrt{N})$ scale when $\E[\|h\|_2^2]=O(N)$.
 \end{proposition}
-\noindent Crucially, $\delta d_0(\lambda)$ combines both the additive offset term $\frac{\sigma_{\mathrm{off}}\bar{\phi}}{N}M^\top a$ and multiplicative row/column leakage $\frac{\bar{\phi}}{N}M^\top \diag(1+\sigma_{\mathrm{rc}}\xi_{\mathrm{row}})W_{q4}\diag(1+\sigma_{\mathrm{rc}}\xi_{\mathrm{col}})\mathbf{1}$; Experiment~2 verifies Eq.~\eqref{eq:prop_a1} across $50$ instances.
-Under full-rank disorder $E=(g_{\mathrm{bulk}}/\sqrt{N})Z$, cross-subspace coupling $P_M E (I-P_M) h_m(\theta)$ excites both $(m-1)\theta$ and $(m+1)\theta$ angular harmonics (for $m=3$, both $A_2$ and $A_4$), creating drift outside fixed-basis $\frac{1}{N}MCM^\top$ updates that free-basis $\frac{1}{N}UV^\top$ can directly counter.
-As a purely descriptive bulk-gain diagnostic (not a stability threshold; definition in Appendix~\ref{app:sbulk}), the heuristic proxy $s_{\mathrm{bulk}}$ remained $\le 0.665$ across all $5{,}400$ finite bulk-disorder runs.
+Independence holds strictly on the nominal ring orbit $h(\theta)=\tanh(r^*Mu(\theta))$ ($\|h_\perp\|_2/\sqrt{N}=0.1650$, $\|h_{\mathrm{proj}}\|_2/\sqrt{N}=0.8190$), motivating finite-$N$ scaling without proving it for $Z$-dependent perturbed states.
+
+\begin{theorem}[Quarter-Turn Antisymmetry and Finite-$N$ First-Order Expansion]
+\label{thm:bound}
+Consider the unquantized, noiseless, unbiased odd ring (Eq.~\eqref{eq:dynamics} with $\lambda=0$, $b_{\mathrm{eff}}=0$, $I_{\mathrm{ext},t}=0$, fixed $\Delta t>0$, integer $T_{\mathrm{hold}}\ge 1$) with $4\mid N$ ($N\ge 8$) and pure ring-plane weights $W(c)=\frac{1}{N}M[gI_2+C(c)]M^\top$, initialized at $x_0(\theta_k)=r_N^*Mu(\theta_k)$ for $\theta_k=k\pi/4$ ($k=0,\dots,7$).
+Assume that on a symmetric open ball $U=B_\delta(0)\subset\R^2$ around $c=0$ (so $-c,Qc\in U$ whenever $c\in U$), terminal radii stay above $10^{-4}$ and no probe crosses the $\pm\pi$ branch cut, so $D(\theta_k;c)$ is $C^\infty$ on $U$.
+Let $F_N:U\to\R^2$ be defined by Eq.~\eqref{eq:direct_pq} ($K=8$) and $J_N=DF_N(0)$. Then:
+(1)~$F_N(-c)=-F_N(c)$ and $F_N(0)=0$;
+(2)~$J_N=\diag(J_{pp}(N),J_{qq}(N))$ is diagonal, and if $8\mid N$ then $J_{pp}(N)=J_{qq}(N)$;
+(3)~as $c\to 0$, $F_N(c)=J_Nc+O_{N,T}(\|c\|_2^3)$ and $c+F_N(c)=(I_2+J_N)c+O_{N,T}(\|c\|_2^3)$.
+\end{theorem}
+\begin{proof}
+Since $W(c)$ maps into $\operatorname{span}(M)$ and $x_0(\theta_k)\in\operatorname{span}(M)$, writing $x_t=Mz_t$ gives $z_{t+1}=(1-\Delta t)z_t+\Delta t[gI_2+C(c)]H_N(z_t)$ with $H_N(z)=\frac{1}{N}M^\top\tanh(Mz)$.
+For $4\mid N$, the cyclic shift $S_{\pi/2}$ by $N/4$ neurons obeys $S_{\pi/2}M=MR_{\pi/2}^\top$ (where $R_\phi$ rotates by $\phi$), so $H_N(R_{\pi/2}z)=R_{\pi/2}H_N(z)$ and $R_{\pi/2}C(c)R_{\pi/2}^\top=-C(c)=C(-c)$.
+By induction on $t$, $z_t(\theta_k+\pi/2;c)=R_{\pi/2}z_t(\theta_k;-c)$, hence $D(\theta_k+\pi/2;c)=D(\theta_k;-c)$.
+Reindexing $k\mapsto (k+2)\bmod 8$ in Eq.~\eqref{eq:direct_pq} flips the signs of $\sin(2\theta_k)$ and $\cos(2\theta_k)$, giving $F_N(-c)=-F_N(c)$ and $F_N(0)=0$.
+
+For~(2), neuron-index reflection $i\mapsto (-i)\bmod N$ gives $H_N(Pz)=PH_N(z)$ with $P=\diag(1,-1)$ and $PC(p,q)P=C(p,-q)$, whence $D(-\theta_k;p,-q)=-D(\theta_k;p,q)$.
+Relabeling $k\mapsto (-k)\bmod 8$ in Eq.~\eqref{eq:direct_pq} gives $F_{N,p}(p,-q)=F_{N,p}(p,q)$ and $F_{N,q}(p,-q)=-F_{N,q}(p,q)$, forcing $\partial F_{N,p}/\partial q(0)=\partial F_{N,q}/\partial p(0)=0$, so $J_N$ is diagonal.
+For $8\mid N$, let $Q(p,q)=(-q,p)$.
+A lattice rotation by $\pi/4$ conjugates $C(c)$ to $C(Qc)$ and gives $D(\theta+\pi/4;Qc)=D(\theta;c)$.
+Reindexing the eight probes in the estimator (whose weights $(\sin 2\theta,-\cos 2\theta)$ rotate by $\pi/2$) then yields $F_N(Qc)=QF_N(c)$ (equivalently $F_{N,p}(p,q)=F_{N,q}(-q,p)$).
+Thus $J_NQ=QJ_N$; since reflection symmetry has already made $J_N$ diagonal, its two diagonal entries are equal.
+
+For~(3), $F_N$ is $C^\infty$ on $U$; Taylor's theorem at $c=0$ together with $F_N(0)=0$ and $F_N(-c)=-F_N(c)$ eliminates all even-degree terms (including $D^2F_N(0)=0$), leaving $F_N(c)=J_Nc+O_{N,T}(\|c\|_2^3)$.
+\end{proof}
+
+\begin{corollary}[Nominal-Model Normalization]
+\label{cor:norm}
+Under Theorem~\ref{thm:bound}, whenever $J_N$ is invertible, defining $F_N^{\mathrm{norm}}(c)=-J_N^{-1}F_N(c)$ yields $c+F_N^{\mathrm{norm}}(c)=O_{N,T}(\|c\|_2^3)$ as $c\to 0$.
+\end{corollary}
+
+Independent \texttt{float64} unit tests over $20$ nonzero random parameter vectors observe $\|F_N(Qc)-QF_N(c)\|_\infty$ of approximately $7.55\times 10^{-16}$ in the archived run (of order $10^{-15}$ across floating-point environments) across the tested $8\mid N$ sizes $N\in\{8,16,32,64,200\}$ (while $N=12$ and $N=20$ exhibit nonzero deviations $3.81\times 10^{-3}$ and $2.63\times 10^{-5}$), and confirm agreement between exact reduced-tangent differentiation and full-$N$ central differences below $8.8\times 10^{-8}$ at $h=10^{-5}$ and below $9.9\times 10^{-10}$ at $h=10^{-6}$ (Supplementary Table~S3).
+
+\begin{proposition}[Leading DC Approximation for Odd-Symmetry Breaking]
+\label{prop:a1}
+For $\phi_\lambda(x)=\tanh(x)+\lambda|\tanh(x)|$ ($\lambda>0$) and angle-zero neuron mean $\bar{\phi}(\lambda)=\frac{1}{N}\mathbf{1}^\top\phi_\lambda(r^*m_1)>0$, approximating $\phi_\lambda(r^*Mu(\theta))\approx \bar{\phi}(\lambda)\mathbf{1}+h_1(\theta)+h_{\mathrm{higher}}(\theta)$ yields the offline leading ring-plane forcing $\delta d_0(\lambda)=\frac{\bar{\phi}(\lambda)}{N}M^\top W_{\mathrm{hw}}\mathbf{1}$ and $A_1^{(1)}(\lambda)=(T/r^*)\|\delta d_0(\lambda)\|_2$ in radians.
+\end{proposition}
+
+\subsection*{Synthetic evaluation, statistics, and \texttt{float64} audit}
+\label{sec:meth_protocol}
+
+Synthetic experiments follow locally locked protocols (local SHA-256 hashes ensure internal version integrity rather than public external preregistration).
+Held-out static hold evaluates $\{22.5^\circ+45^\circ k\}_{k=0}^7$ for $T_{\mathrm{hold}}=100$ steps.
+Unreset five-hop switching starts at $x_0(22.5^\circ)$ without resetting $x_t$ between hops, applying $T_{\mathrm{pulse}}=15$ steps of $I_{\mathrm{ext}}=A_pMu(\psi_{\mathrm{target}})$ ($A_p=4.4719260710$, $1.2\times$ ideal minimum) toward increments in $\{\pm 72^\circ,\pm 108^\circ,\pm 144^\circ\}$ followed by $T_{\mathrm{settle}}=60$ free steps across $30$ frozen sequences (\texttt{S30}; \texttt{new30} in the $30$-network subspace screen).
+Each hop passes iff $r_t$ and error are finite, $r_{\mathrm{end}}\ge 10^{-4}$, and angular error is strictly $<15^\circ$; a sequence passes iff all five hops pass.
+Harmonic amplitudes $A_h$ are extracted via $64$-angle discrete Fourier transform of $D(\theta)$ with second-harmonic energy fraction $E_2=2|c_2|^2/\Var(D)$ (computed whenever $\Var(D)\ge 10^{-10}\,\text{rad}^2$ and all $64$ angles remain decodable without wrap discontinuities).
+
+The independent statistical unit is the simulated network ($\nchip$).
+Multi-seed/multi-plane runs ($5$ SPSA seeds/network in the subspace, odd-symmetry, and main bulk tracks; $5$ seeds/network in \texttt{VecFree\_rank2}; $5$ random planes/network in \texttt{VecLM\_Rplane}; $3$ seeds/network in the fine $g^*(N,B)$ grid; single-fit budgets are reported per fit while replicate counts reflect evaluation averaging) are averaged within each network before computing cross-network means/medians and $10{,}000$-draw paired percentile bootstrap 95\% CIs \cite{efron1993bootstrap} (pointwise, not simultaneous across grids; $30{,}000$ draws with \texttt{PCG64(20261220)} for the post hoc Track~1B difference-in-differences curve).
+The quantization comparison for \texttt{Free\_rank2} on Track~1B ($g_{\mathrm{bulk}}=0.8$; Fig.~\ref{fig:hardware}a) used three new fits per network, paired before and after quantization; its floating-point reference ($56.96\%$) therefore differs from the five-seed main sweep ($58.76\%$); the two SPSA arms in the aligned spatial-gradient stress test (Fig.~\ref{fig:hardware}c) likewise used three fits per network (Supplementary Table~S2).
+Wilcoxon signed-rank tests are two-sided (\texttt{zero\_method="wilcox"}, dropping exact zero differences, with average-rank ties); Holm--Bonferroni correction was applied to the prespecified $8$-test mechanism family in the subspace screen, whereas other grid contrasts report uncorrected pointwise CIs.
+Across all synthetic archives, a stratified subset of $6{,}135$ MLX GPU \texttt{float32} (\texttt{MLX\_ENABLE\_TF32=0}) runs---$192$ full static/new30/harmonic checks in the subspace screen, $2{,}421$ in the $100$-chip/odd-breaking archives ($590$ full \texttt{S30}, $1{,}766$ boundary sequences only, $65$ static only), $3{,}508$ in the bulk tracks ($1{,}026$ full, $2{,}400$ boundary full, $82$ static only), and $14$ in the operating-point/grid checkpoints (Supplementary Table~S5)---was audited against an independent NumPy CPU \texttt{float64} fixed-parameter evaluator, with zero pass/fail flips in the checked decisions (max static drift difference $1.33\times 10^{-4}$ degrees).
+
+\subsection*{FlyWire connectome model, calibration, and rotation}
+\label{sec:meth_fly}
+
+Full step-by-step executable instructions, neuron IDs, and SHA-256 source checksums are provided in Supplementary Note~1; key definitions follow.
+
+\textbf{Substrate construction and ring ordering.}
+From the public FlyWire FAFB v783 release (\texttt{consolidated\_cell\_types}, \texttt{classification}, \texttt{neurons}, and Princeton synapse tables), we extract $151$ neurons across five primary types: $47$ EPG ($24$L/$23$R), $42$ $\Delta 7$ ($21$L/$21$R), $20$ PEN\_a/PEN1 ($10$L/$10$R), $22$ PEN\_b/PEN2 ($11$L/$11$R), and $20$ PEG ($9$L/$11$R), sorted by $(\text{primary\_type}, \text{root\_id})$.
+Neurotransmitter signs map $\text{ACH/DA/SER/OCT}\mapsto +1$ and $\text{GLUT/GABA}\mapsto -1$; four neurons with missing neurotransmitter labels are imputed by cell type (two $\Delta 7$ set to $-1$, two PEN2 set to $+1$; IDs in Supplementary Note~1).
+Dynamics use the unthresholded synapse table ($8{,}275$ directed edges, $81{,}615$ synapses), normalized by the mean absolute row sum $540.49669$ to form $W_0$.
+EPG ring angles $\theta_i=2\pi\,\text{rank}_i/47$ are obtained from the thresholded synapse table ($4{,}364$ edges, $73{,}686$ synapses) via spectral embedding of the symmetrized log-synapse co-connectivity matrix $S$, oriented so left PEN PB$\to$EB shifts are positive and right PEN shifts are negative, then rank-uniformized.
+Neuropil-separated $W_{\mathrm{NM}}$ restricts $\text{EPG}\!\to\!\text{PEN}$ to PB and $\text{PEN}\!\to\!\text{EPG}$ to EB (total-weight matched while keeping EPG--EPG and EPG--$\Delta 7$ subblocks bitwise identical to $W_0$).
+Operating point \texttt{OP-A} ($\text{PEN}\!\to\!\text{EPG}\times 0.25$, $\Delta 7\!\to\!\text{EPG}\times 2.25$, $g=5.2$) is an engineered simulation gain setting rather than a physiological measurement.
+
+\textbf{Dynamics, dual decoders, and calibration families.}
+States evolve as $x_{t+1}=x_t+\alpha(-x_t+\tanh(gW_{\mathrm{eff}}x_t+b))$ ($\alpha=0.2$) from initial states $x_i(0)=-0.3$ (non-EPG) and $x_i(0)=0.9\tanh(2\cos(\theta_i-\theta_0))$ (EPG) over $47$ uniform targets $\theta_0$.
+\emph{Training} ($T_{\mathrm{est}}=80$ steps) uses the unrectified first-harmonic projection $z=M_1^\top x_{\mathrm{EPG}}/47$ ($M_1=[\sqrt{2}\cos\theta,\sqrt{2}\sin\theta]$), phase $\psi_T=\operatorname{atan2}(z_2,z_1)$, radius $r_T=\|z\|_2$, and residual $r=[\wrap(\psi_T-\theta_{\mathrm{tr}}),\; \sqrt{30}\max(0,0.9r_0-r_T)/r_0]$.
+\emph{Evaluation} ($600$-step static; $1{,}200$-step pre-rotation settling) uses the rectified population vector $a_i=\max(x_i,0)$ on EPG neurons, $\psi=\arg\sum_i a_i e^{i\theta_i}$, and concentration $R=|\sum_i a_i e^{i\theta_i}|/\max(\sum_i a_i,10^{-12})$ (distinct from training $r_T$ and synthetic $r_t$).
+States with $R\le 0.5$ are penalized as $90^\circ$ in composite RMS; valid held states ($R>0.5$) are greedily clustered into pinning sites using a $5^\circ$ circular gap.
+
+Calibration families act on the $47\times 47$ EPG--EPG submatrix and EPG biases:
+\texttt{Direct2} ($2$p $h=1$ traceless weight block),
+\texttt{Fly-Direct4} ($2$p $h=1$ weights $+ 2$p $h=1$ cosine/sine biases),
+\texttt{Harm10} ($6$p traceless weight blocks at $h=1,2,3$ $+ 4$p cosine/sine biases at $h=1,2$),
+\texttt{Gain94} ($47$ EPG--EPG multiplicative row gains $+ 47$ EPG biases), and
+\texttt{FreeAdj} (unconstrained $47\times 47$ EPG--EPG weights).
+Model-assisted variational GN runs $5$ rounds with ridge $0.02\,\operatorname{tr}(J^\top J)/P$ and $L_\infty$ phase-step trust cap $0.15$\,rad (derivatives cross-checked against finite differences to $<4.4\times 10^{-10}$ on $W_0$ and $<2.8\times 10^{-10}$ on $W_{\mathrm{NM}}$).
+\texttt{FreeAdj} runs $4$ rounds (no extra line search) with dual ridge $\max(10^{-12}, 0.05\,\operatorname{mean}(\diag(JJ^\top)))$, trust cap $0.15$\,rad, and $\sum_{t=1}^{4}(k+M_{r,t})$ reverse-mode adjoint passes across the four rounds ($M_{r,t}\in[0,k]$ active radial penalties in round~$t$; $4k$ training forward rollouts).
+Isolated \texttt{FD-Direct2} operates strictly via endpoint $(z_c,z_s)$ queries on predefined connectome-derived read and write channels using \texttt{float64} central differences ($\delta=10^{-5}$, frozen round-$0$ $r_0$, circular wrapping, identical ridge $0.02$ and trust cap $0.15$\,rad; $5k$ forward rollouts/round).
+
+\textbf{Rotation drive and criteria.}
+Under output-gating velocity drive $v$, the EPG input receives $+gv(W_{\mathrm{EL}}x_{\mathrm{PEN,L}}-W_{\mathrm{ER}}x_{\mathrm{PEN,R}})$ starting from $1{,}200$-step settled states.
+Among valid settled initializations ($n_{\mathrm{valid}}$, $R_{\mathrm{settle}}>0.5$; fractions default to $0$ if $n_{\mathrm{valid}}=0$), an initialization counts as \emph{continuous rotation} if unwrapped net displacement $|\Delta\psi|\ge 180^\circ$ with correct sign ($\Delta\psi\cdot v>0$), mean $R\ge 0.5$, and linear-fit speed $|\bar{\omega}|\ge 0.05^\circ$/step; it counts as \emph{smooth rotation} if additionally $\max_t|\delta\psi_t|<3^\circ$ and steps $<2^\circ$ contribute $\ge 70\%$ of total angular path length.
+The E5 scan evaluates $3{,}000$ steps over $v\in[0.30,2.40]$ ($\Delta v=0.05$ coarse, $\Delta v=0.01$ around the continuous-rotation $0.5$ threshold $v_c$), reporting observed smooth-hit ranges (where smooth fraction $\ge 0.5$, not continuous mathematical intervals), complemented by $6{,}000$-step sustained rotation and $1{,}500+1{,}500$-step reversal checks at $v=\pm 0.8$.
+
+Custom simulation, verification, and plotting scripts were developed with assistance from large language model tools, as noted in the AI Use Declaration.
 
 % =============================================================================
-\section{Experimental Protocol and Statistical Accounting}
-\label{sec:protocol}
+\section*{Data availability}
 
-All experiments follow internally hash-locked specifications (\texttt{preregistered\_spec.json} with SHA-256 verification and read-only prior archives across versions v1.2--v1.5; Table~\ref{tab:exp_map}).
-Exploratory pilot v1.1 ($3$ sequences) is excluded from all analyses.
+The FlyWire FAFB v783 connectome tables are publicly available under the CC~BY~4.0 license from the FlyWire consortium (\href{https://codex.flywire.ai}{https://codex.flywire.ai}; Zenodo \href{https://doi.org/10.5281/zenodo.10676866}{doi:10.5281/zenodo.10676866}; \cite{dorkenwald2024neuronal,schlegel2024whole}).
+An earlier synthetic-ring-only release (\texttt{v1.0.1}) remains preserved unchanged on Zenodo (\href{https://doi.org/10.5281/zenodo.25270776}{doi:10.5281/zenodo.25270776}) and reflects that historical synthetic-only draft rather than the present manuscript.
+The data and scripts for the present manuscript---the source tables, derived connectome matrices (\texttt{CC BY 4.0}), fitted parameter arrays, per-figure source data, figure-plotting script, and offline verification script listed in its \texttt{README.md}---are publicly archived in GitHub release \texttt{v2.0.0} (\href{https://github.com/liuweid95-hash/ring-attractor-symmetry-calibration/releases/tag/v2.0.0}{liuweid95-hash/\allowbreak ring-attractor-symmetry-calibration}) and Zenodo (concept DOI \href{https://doi.org/10.5281/zenodo.25270556}{doi:10.5281/zenodo.25270556}), and are also bundled in the accompanying peer-review package (\texttt{review\_package.zip}).
+The \texttt{README.md} explicitly defines the verification scope---selected-value recomputation from stored observations, fixed-parameter $600$-step NumPy forward replay, two-sided source-data cross-checks, figure regeneration, and summary checks---and lists all items not bundled in the package (end-to-end GPU training scripts, full raw FlyWire synapse table downloads, raw per-fold JSON files for Implementation~A, and the unavailable raw upstream ER JSON archive).
 
-\begin{table}[t]
-  \centering
-  \caption{\textbf{Mapping from scientific experiments (Section~\ref{sec:results}) to frozen protocol-locked archives.} Internal version labels and test-suite identifiers are isolated here and in Appendix~\ref{app:protocol}.}
-  \label{tab:exp_map}
-  \footnotesize
-  \setlength{\tabcolsep}{3.4pt}
-  \begin{tabular}{>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{3.8cm}}
-    \toprule
-    Experiment & Scientific Focus & Frozen Archive(s) & Sample Unit ($\nchip$) & Evaluation Suite \& Notes \\
-    \midrule
-    Exp.\ 1 (\S\ref{sec:exp1}) & Subspace prior, M1 interface, noise, risk & v1.2; v1.3 S1; v1.5 M1-A & $30$ (v1.2); $100$ (v1.3/v1.5) & \texttt{new30} (v1.2) / \texttt{S30} (v1.3, v1.5); exact chip pairing \\
-    Exp.\ 2 (\S\ref{sec:exp2}) & Odd-symmetry breaking ($\lambda$) & v1.3 S2; v1.5 Prop.\ 2 & $50$ (paired $W_{\mathrm{hw}}$) & \texttt{S30}; chip-mean harmonics \\
-    Exp.\ 3 (\S\ref{sec:exp3}) & Bulk reversal, M1-B, M2 fine $g^*$ & v1.4 B1; v1.5 M1-B, M2 & $30$/track/cell & \texttt{S30}; shared $Z$; prereg.\ $g^*$ test \\
-    Exp.\ 4 (\S\ref{sec:exp4}) & Hardware realism \& BSS-2 $N=128$ & v1.5 M4(a--d), H3 & $100$ (a,b,d); $50$ (c, H3) & \texttt{S30}; 8b/6b quant., noise, grad., H3 \\
-    Exp.\ 5 (\S\ref{sec:exp5}) & Finite-$N$ ($100$--$2000$), Thm.\ 1, m12 & v1.4 B2; v1.5 M3b, M5, m12 & $10$ (v1.4); $30$ (v1.5) & \texttt{S30}; 5-pt scaling \& B2 trace \\
-    \bottomrule
-  \end{tabular}
-\end{table}
+\section*{Code availability}
 
-\textbf{Evaluation tasks, threshold rationale, and statistical units.}
-Calibration never sees held-out angles or switching pulses.
-All tests use fixed directional pulse amplitude $A_p = 4.4719260710$ ($1.2\times$ ideal minimum):
-(i)~\emph{Static Hold}: $8$ held-out angles $\{22.5^\circ+45^\circ k\}_{k=0}^7$ for $T_{\mathrm{hold}}=100$ steps, passing iff $\max_k|D(\theta_k)|<15^\circ$, $\min_k r_{\mathrm{end}}/r^*>0.5$, and all states are finite;
-(ii)~\emph{Unreset 5-Hop Switching}: starting from $x_0(22.5^\circ)$ without resetting $x_t$ between hops, each hop applies $T_{\mathrm{pulse}}=15$ steps of $I_{\mathrm{ext}}=A_p M u(\psi_{\mathrm{target}})$ toward increments in $\{\pm 72^\circ, \pm 108^\circ, \pm 144^\circ\}$ followed by $T_{\mathrm{settle}}=60$ free steps, passing iff all $5$ hops finish with $|\text{err}|<15^\circ$ and $r\ge 10^{-4}$ across $30$ frozen sequences (\texttt{S30}; \texttt{new30} in v1.2, never pooled).
-The $15^\circ$ pass threshold was fixed above the unperturbed \texttt{Ideal} ring's $11.86^\circ$ transient hop lag at $T_{\mathrm{pulse}}=15$ (Table~\ref{tab:ideal_q4}) so that residual calibration drift sensitively separates methods; exploratory re-scoring across $\{10^\circ, 12.5^\circ, 15^\circ, 20^\circ\}$ keeps \texttt{Direct8} and \texttt{B1\_sym2@1600} within $0.9\pp$ at every threshold, and lengthening the pulse to $T_{\mathrm{pulse}}=25$ reduces \texttt{Ideal} lag to $4.89^\circ$ and lifts both \texttt{Direct8} and \texttt{B1\_sym2@1600} to $100.00\%$ ($+0.00\pp$, vs.\ $82.57\%$ for \texttt{B0}; Appendix~\ref{app:exploratory}), confirming that method ordering is invariant to pulse margin.
-
-The independent statistical unit is the simulated chip instance ($\nchip$).
-Multi-seed SPSA runs ($5$ seeds in v1.2--v1.4; $3$ seeds in v1.5 M1/M2/M4) are averaged within each instance prior to paired $10{,}000$-draw percentile Bootstrap 95\% CIs.
-SPSA minimizes $\mathcal{L}_{\mathrm{static}} = \frac{1}{8}\sum_{k=0}^7 [(1-\cos(\psi_{\mathrm{end}}-\theta_k)) + \frac{1}{2}((r_{\mathrm{end}}-r^*)/r^*)^2]$ using dual Rademacher perturbations ($q=2$, $32$ trajectories/step, $\alpha=0.602, \gamma=0.101, A=20$ \cite{spall1998implementation}), with hyperparameters selected on $5$ held-out dev instances per condition (Appendix~\ref{app:hyperparams}).
+The standalone verification script (\texttt{scripts/verify\_all.py}) and relative-path figure-regeneration script (\texttt{scripts/replot\_figures.py}) for the present manuscript are publicly available under the MIT license in GitHub release \texttt{v2.0.0} (\href{https://github.com/liuweid95-hash/ring-attractor-symmetry-calibration/releases/tag/v2.0.0}{liuweid95-hash/\allowbreak ring-attractor-symmetry-calibration}; Zenodo concept DOI \href{https://doi.org/10.5281/zenodo.25270556}{doi:10.5281/zenodo.25270556}) alongside the preserved historical synthetic-only release (\texttt{v1.0.1}), and are additionally provided in \texttt{review\_package.zip}.
 
 % =============================================================================
-\section{Experimental Results}
-\label{sec:results}
-
-\subsection{Experiment 1: Subspace Prior, Same-Interface Decomposition, Noise, and Negative Screening}
-\label{sec:exp1}
-
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=\textwidth]{figures/fig2_exp1_subspace_interface_v3.pdf}
-  \caption{\textbf{Experiment 1: Subspace prior, same-interface decomposition (M1), readout noise, and negative screening ($N=200$, $\lambda=0$).}
-  (a)~Structured Strong mismatch ($\nchip=30$, $6{,}400$ traj, \texttt{new30}): known ring-plane \texttt{B1} exceeds equal-parameter random plane \texttt{R\_plane} by $+40.40\pp$ ($30/0/0$); high-dimensional SPSA arms do not outperform $O(1)$ ring-plane arms.
-  (b)~Same-interface decomposition ($\nchip=100$, \texttt{S30}): $8$-angle vector LM (\texttt{VecLM\_sym2@80}, $89.63\%$) captures a $20\times$ trajectory reduction from vector feedback, while \texttt{Direct8@8} ($89.53\%$) and \texttt{Direct8\_iter2@16} ($91.03\%$) add another $5\times$--$10\times$ reduction via symmetry prior; unconstrained $4$-param \texttt{VecLM\_B1} collapses to $25.73\%$.
-  (c)~Angular readout noise ($\sigma_{\mathrm{obs}}\in\{0^\circ,1^\circ,3^\circ\}$): \texttt{Direct8} outperforms \texttt{Direct4} at $\sigma_{\mathrm{obs}}=3^\circ$ ($-1.81\pp$).
-  (d)~Negative result: pre-calibration \texttt{risk} fails to beat \texttt{raw\_rms} ($\Delta\rho=+0.126$, CI crosses $0$).}
-  \label{fig:exp1}
-\end{figure}
-
-\textbf{Known subspace prior vs.\ high-dimensional SPSA ($\nchip=30$).}
-Under Strong structured mismatch ($g_{\mathrm{bulk}}=0$, $6{,}400$ trajectories; Figure~\ref{fig:exp1}(a), Table~\ref{tab:exp1}), uncalibrated \texttt{B0} achieves $31.00\%$ sequence pass rate (static $50.0\%$, median $A_2=12.90^\circ$, median $E_2=89.94\%$; Moderate $E_2=86.82\%$).
-Known ring-plane \texttt{B1} reaches $91.47\%$ ($100.0\%$ static), outperforming equal-parameter random-plane \texttt{R\_plane} ($51.07\%$) by $+40.40\pp$ (95\% CI $[+31.02, +49.96]\pp$, Wilcoxon $p=1.73\times 10^{-6}$, $30/0/0$), while $2$-parameter \texttt{B1\_sym2} reaches $91.56\%$ ($+0.09\pp$ vs.\ \texttt{B1}).
-High-dimensional SPSA offers no gain at $g_{\mathrm{bulk}}=0$: rank-1 \texttt{B3} reaches $66.64\%$ (\texttt{B1}$-$\texttt{B3} $=+24.82\pp$, $[+15.95, +34.09]\pp$) and \texttt{Free\_rank2} ($90.04\%$) trails \texttt{B1} by $-1.42\pp$ ($[-5.89, +2.76]\pp$).
-
-\textbf{Disentangling vector feedback from symmetry prior (M1, $\nchip=100$).}
-On $100$ fresh Strong instances evaluated on \texttt{S30} (Table~\ref{tab:exp1}, Figure~\ref{fig:exp1}(b)), \texttt{Direct8} lifts sequence pass rate from $39.50\%$ (\texttt{B0}) to $89.53\%$ ($+50.03\pp$, $[+44.03, +55.97]\pp$, $92/5/3$; $314/3{,}000$ failed sequences in $34/100$ instances), compared with $90.41\%$ for scalar \texttt{B1\_sym2@1600} (paired difference $-0.87\pp$, primary locked 95\% CI $[-3.31, +1.31]\pp$, $16/67/17$, leaving the sign uncertain rather than establishing equivalence).
-Across three rotated starting phases ($31.5^\circ, 40.5^\circ, 49.5^\circ$), \texttt{Direct8} scores $90.1\%/92.1\%/90.9\%$; under Moderate mismatch it reaches $99.67\%$ ($98/100$ all-$30$) vs.\ $99.70\%$ for \texttt{B1\_sym2@1600}.
-
-Because \texttt{Direct8} receives $8$ signed endpoint angles while SPSA receives scalar losses, we ran matched $8$-angle vector finite-difference Levenberg--Marquardt baselines (\texttt{VecLM}) on the exact same $100$ instances (Table~\ref{tab:exp1}, bottom):
-\begin{enumerate}
-  \setlength{\itemsep}{1pt}
-  \item \textbf{Feedback-interface contribution ($\approx 20\times$ fewer trajectories):} Replacing scalar SPSA with $3$-round vector LM inside the same $2$-parameter traceless space (\texttt{VecLM\_sym2@80}, $80$ static trajectories) reaches $89.63\%$ ($100.0\%$ static), within $-0.77\pp$ ($[-1.89, -0.07]\pp$) of $1{,}600$-trajectory scalar \texttt{B1\_sym2@1600}.
-  \item \textbf{Symmetry-prior contribution within the identical vector interface ($5\times$--$10\times$ further reduction + conditioning):} At $1$ round ($32$ trajectories), \texttt{VecLM\_sym2@32} attains $84.97\%$, significantly below $8$-observation \texttt{Direct8} ($+4.57\pp$, $[+1.57, +7.77]\pp$, $32/54/14$). At $3$ rounds ($80$ trajectories), \texttt{Direct8} matches \texttt{VecLM\_sym2@80} ($-0.10\pp$, $[-2.17, +1.90]\pp$, $10\times$ fewer trajectories), and $16$-observation \texttt{Direct8\_iter2} ($91.03\%$) significantly outperforms \texttt{VecLM\_sym2@80} by $+1.40\pp$ ($[+0.37, +2.73]\pp$, $16/80/4$) at $5\times$ lower cost.
-  Strikingly, removing the traceless symmetric constraint under pure angle-only vector LM (\texttt{VecLM\_B1@128}, $4$ parameters) causes catastrophic collapse to $25.73\%$—even below random-plane \texttt{VecLM\_Rplane@128} ($52.31\%$, diff $-26.57\pp$, $[-35.84, -16.77]\pp$)—because pure angular residuals have a near-nullspace along radial trace gain, causing unstable radial inflation. Thus, the traceless symmetry prior is not only a $5\times$--$10\times$ accelerator under vector feedback, but also a necessary conditioning constraint when radial feedback is absent.
-\end{enumerate}
-
-\textbf{Angular readout noise and dropped risk screening.}
-Under synthetic i.i.d.\ Gaussian angular readout noise ($20$ draws/instance; Figure~\ref{fig:exp1}(c)), \texttt{Direct4} loses $-0.05\pp$ ($[-0.22, +0.12]\pp$) at $\sigma_{\mathrm{obs}}=1^\circ$ in Strong mismatch, but drops to $85.84\%$ vs.\ $87.65\%$ for \texttt{Direct8} at $\sigma_{\mathrm{obs}}=3^\circ$ (Strong loss $-1.81\pp$, $[-2.41, -1.20]\pp$; Moderate $-1.55\pp$, $[-1.95, -1.17]\pp$), reflecting the $1/\sqrt{2}$ variance advantage of $K=8$.
-Conversely, pre-calibration failure screening via the $8$-angle linear residual score \texttt{risk} ($\rho=0.210$) did not reliably outperform raw drift RMS ($\rho=0.083$; $\Delta\rho=+0.126$, $[-0.106, +0.357]$, Top-20 missing $75.8\%$ of failures; Figure~\ref{fig:exp1}(d)) and is abandoned.
-
-\begin{table}[t]
-  \centering
-  \caption{\textbf{Experiment 1: Structured mismatch and same-interface decomposition.} Static Drift Med.\ denotes the cross-instance median of each instance's maximum held-out drift across the $8$ held-out angles (distinct from 64-angle Fourier harmonic $A_2$ reported in text).}
-  \label{tab:exp1}
-  \scriptsize
-  \setlength{\tabcolsep}{3.4pt}
-  \begin{tabular}{llrrrr}
-    \toprule
-    Arm@Budget (Params / DOF) & Interface & Static Pass & Static Drift Med. & Dyn.\ Seq.\ Pass (95\% CI) & All-30 Inst. \\
-    \midrule
-    \multicolumn{6}{l}{\textit{Subspace prior controls (v1.2 Strong RowCol, $\nchip=30$, $6{,}400$ traj, \texttt{new30})}} \\
-    % ROW: tab1_v12_B0
-    \texttt{B0@0} (0) & None & 50.0\% & $15.00^\circ$ & 31.00\% & --- \\
-    % ROW: tab1_v12_R_plane
-    \texttt{R\_plane@6400} (4) & Scalar SPSA & 62.7\% & $12.09^\circ$ & 51.07\% & --- \\
-    % ROW: tab1_v12_B3
-    \texttt{B3@6400} (400 / 399) & Scalar SPSA & 79.3\% & $9.64^\circ$ & 66.64\% & --- \\
-    % ROW: tab1_v12_Free_rank2
-    \texttt{Free\_rank2@6400} (800 / 796) & Scalar SPSA & 99.3\% & $5.94^\circ$ & 90.04\% & --- \\
-    % ROW: tab1_v12_B1
-    \texttt{B1@6400} (4) & Scalar SPSA & 100.0\% & $5.27^\circ$ & 91.47\% & --- \\
-    % ROW: tab1_v12_B1_sym2
-    \texttt{B1\_sym2@6400} (2) & Scalar SPSA & 100.0\% & $5.30^\circ$ & 91.56\% & --- \\
-    \midrule
-    \multicolumn{6}{l}{\textit{Confirmation \& M1 same-interface baselines (v1.3 S1 / v1.5 Strong RowCol, exact same $\nchip=100$, \texttt{S30})}} \\
-    % ROW: tab1_v13s_B0
-    \texttt{B0@0} (0) & None & 54.0\% & $14.28^\circ$ & 39.50\% $[33.93, 45.00]$ & 5/100 \\
-    % ROW: tab1_v13s_Direct8
-    \texttt{Direct8@8} (2) & Vector 8-ang. & 100.0\% & $5.85^\circ$ & 89.53\% $[86.10, 92.77]$ & 66/100 \\
-    % ROW: tab1_v15_Direct8_iter2
-    \texttt{Direct8\_iter2@16} (2) & Vector 8-ang. & 100.0\% & --- & 91.03\% $[88.07, 93.80]$ & --- \\
-    % ROW: tab1_v15_VecLM_sym2_it1
-    \texttt{VecLM\_sym2@32} (2, it1) & Vector 8-ang.\ LM & 99.0\% & --- & 84.97\% $[80.93, 88.80]$ & --- \\
-    % ROW: tab1_v15_VecLM_sym2_it3
-    \texttt{VecLM\_sym2@80} (2, it3) & Vector 8-ang.\ LM & 100.0\% & --- & 89.63\% $[86.30, 92.80]$ & --- \\
-    % ROW: tab1_v15_VecLM_B1_it3
-    \texttt{VecLM\_B1@128} (4, it3) & Vector 8-ang.\ LM & 90.0\% & --- & 25.73\% $[18.10, 33.73]$ & --- \\
-    % ROW: tab1_v15_VecLM_Rplane_it3
-    \texttt{VecLM\_Rplane@128} (4, it3) & Vector 8-ang.\ LM & 60.2\% & --- & 52.31\% $[46.92, 57.47]$ & --- \\
-    % ROW: tab1_v13s_B1_sym2
-    \texttt{B1\_sym2@1600} (2) & Scalar SPSA & 100.0\% & $5.83^\circ$ & 90.41\% $[87.29, 93.36]$ & 65/100 \\
-    % ROW: tab1_v13s_B1
-    \texttt{B1@1600} (4) & Scalar SPSA & 99.0\% & $6.00^\circ$ & 89.33\% $[86.13, 92.37]$ & 60/100 \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-% -----------------------------------------------------------------------------
-\subsection{Experiment 2: Controlled Odd-Symmetry Breaking and Latent Bias}
-\label{sec:exp2}
-
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=\textwidth]{figures/fig3_exp2_symmetry_breaking_v3.pdf}
-  \caption{\textbf{Experiment 2: Controlled odd-symmetry breaking ($\nchip=50$ paired Strong instances across $\lambda$).}
-  (a)~Uncalibrated \texttt{B0} median $A_1, A_2, A_3$ alongside Proposition~\ref{prop:a1} first-order prediction $A_1^{(1)}(\lambda)$ (open circles; per-instance Pearson $r=0.842$--$0.869$).
-  (b)~Separate panel for off-plane RMS ratio vs.\ $\lambda$.
-  (c)~\texttt{S30} pass rates across arms; adding $b=Md$ restores $87.00\%$ at $\lambda=0.25$ but saturates at $37.53\%$--$41.77\%$ at $\lambda=1.0$.
-  (d)~Chip-paired interaction gains $G_\lambda-G_0$ and equal-parameter $4$p-vs.-$4$p contrasts (95\% CIs).}
-  \label{fig:exp2}
-\end{figure}
-
-Across $\nchip=50$ Strong instances paired on identical $W_{\mathrm{hw}}$ across $\lambda\in\{0, 0.25, 1.0\}$ (Figure~\ref{fig:exp2}, Table~\ref{tab:exp2}), breaking odd symmetry drives uncalibrated \texttt{B0} median $A_1$ from $0.00^\circ\to 4.48^\circ\to 16.28^\circ$, $A_3$ from $0.00^\circ\to 1.80^\circ\to 5.68^\circ$, and off-plane RMS ratio from $0.287\to 0.292\to 0.354$, while $A_2$ stays near $12.18^\circ\to 11.76^\circ\to 11.61^\circ$.
-Evaluating Proposition~\ref{prop:a1} on all $50$ instances across $\lambda\in\{0.25, 0.50, 1.00\}$ yields predicted median $A_1^{(1)}$ of $4.57^\circ$, $9.14^\circ$, and $18.29^\circ$ versus observed $4.48^\circ$, $8.70^\circ$, and $16.28^\circ$, with cross-chip Pearson correlations $r = 0.842$, $0.848$, and $0.869$ (whereas the additive-offset term $\sigma_{\mathrm{off}}\bar{\phi}M^\top a/N$ alone accounts for only $2.69^\circ / 5.38^\circ / 10.76^\circ$ and $r=0.328$, confirming that multiplicative row/column leakage of the DC activity mode is an essential second pathway).
-
-Weight-only arms (\texttt{Direct8}, \texttt{B1\_sym2@1600}) leave $A_1\approx 4.6^\circ$ intact at $\lambda=0.25$ and fall to $70.60\%$--$71.53\%$.
-Adding 2D latent bias $b=Md$ reduces chip-mean median $A_1$ to $0.88^\circ$ (\texttt{Direct8+bias}) and $0.61^\circ$ (\texttt{B1\_sym2+bias@1600}), lifting \texttt{S30} to $87.00\%$ and $86.76\%$.
-The primary bias interaction $G_{0.25}-G_0$ for $1{,}600$-trajectory SPSA is $+15.24\pp$ ($[+9.53, +21.25]\pp$, $34/10/6$), and $+16.40\pp$ ($[+11.33, +21.80]\pp$) for $8$-observation \texttt{Direct8+bias}.
-In equal-parameter $4$-parameter comparisons, \texttt{B1\_sym2+bias} beats weight-only \texttt{B1} by $+16.87\pp$ ($[+11.53, +22.73]\pp$) at $\lambda=0.25$ and $+25.64\pp$ ($[+20.40, +31.24]\pp$) at $\lambda=1.0$.
-At full half-wave rectification ($\lambda=1.0$), however, recovery saturates at $37.53\%$ (\texttt{Direct8+bias}) and $41.77\%$ (\texttt{B1\_sym2+bias@1600}), coexisting with large residual $A_1$ ($3.02^\circ$--$3.53^\circ$), $A_3$ ($5.94^\circ$--$6.01^\circ$), off-plane distortion ($0.358$), and breakdown of linear bias approximation; non-negative ring attractors likely require explicit global inhibition or nonlinear baseline-shift terms beyond 2D ring-plane bias.
-
-\begin{table}[t]
-  \centering
-  \caption{\textbf{Experiment 2: Controlled odd-symmetry breaking ($\nchip=50$ paired Strong instances).} Entries show \texttt{S30} pass rate / static pass rate / \textbf{chip-mean} median 64-angle $A_1$ (run-level medians archived in Appendix~\ref{app:exploratory}).}
-  \label{tab:exp2}
-  \footnotesize
-  \begin{tabular}{lrrr}
-    \toprule
-    Arm@Budget (Params) & $\lambda=0.0$ & $\lambda=0.25$ & $\lambda=1.0$ \\
-    \midrule
-    % ROW: tab2_B0
-    \texttt{B0@0} (0)                 & 41.60\% / 58.0\% / $0.00^\circ$ & 35.00\% / 32.0\% / $4.48^\circ$ & 13.73\% /  2.0\% / $16.28^\circ$ \\
-    % ROW: tab2_Direct8
-    \texttt{Direct8@8} (2)            & 91.33\% / 100.0\% / $0.00^\circ$ & 70.60\% / 92.0\% / $4.58^\circ$ & 17.60\% /  2.0\% / $16.62^\circ$ \\
-    % ROW: tab2_Direct8_bias
-    \texttt{Direct8+bias@8} (4)       & 91.33\% / 100.0\% / $0.00^\circ$ & 87.00\% / 100.0\% / $0.88^\circ$ & 37.53\% / 30.0\% / $3.02^\circ$ \\
-    % ROW: tab2_B1_sym2
-    \texttt{B1\_sym2@1600} (2)        & 91.07\% / 100.0\% / $0.00^\circ$ & 71.53\% / 92.0\% / $4.60^\circ$ & 17.48\% /  2.0\% / $16.36^\circ$ \\
-    % ROW: tab2_B1_sym2_bias
-    \texttt{B1\_sym2+bias@1600} (4)   & 91.05\% / 100.0\% / $0.01^\circ$ & 86.76\% / 98.8\% / $0.61^\circ$ & 41.77\% / 32.0\% / $3.53^\circ$ \\
-    % ROW: tab2_B1
-    \texttt{B1@1600} (4, no bias)     & 90.73\% / 100.0\% / $0.00^\circ$ & 69.89\% / 92.0\% / $4.52^\circ$ & 16.13\% /  2.0\% / $16.01^\circ$ \\
-    % ROW: tab2_B1_plus
-    \texttt{B1+@1600} (6)             & 90.24\% / 100.0\% / $0.12^\circ$ & 86.71\% / 98.0\% / $0.64^\circ$ & 39.43\% / 26.0\% / $3.31^\circ$ \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-% -----------------------------------------------------------------------------
-\subsection{Experiment 3: Full-Rank Disorder, Same-Interface Reversal, and $g^*(N,B)$}
-\label{sec:exp3}
-
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=\textwidth]{figures/fig4_exp3_bulk_reversal_v3.pdf}
-  \caption{\textbf{Experiment 3: Full-rank disorder reversal, same-interface verification (M1), $A_4$ profiles, and fine-grid $g^*(N)$ prediction test (M2).}
-  (a,b)~Track~1A and Track~1B ($N=200, \nchip=30$, pointwise 95\% CIs): scalar \texttt{Free\_rank2@6400} and matched vector-interface \texttt{VecFree\_rank2@6400} (crimson stars) both overtake fixed-basis $2$-parameter arms once $g_{\mathrm{bulk}}\ge 0.5$.
-  (c)~Clean $4$-arm median $A_4$ curves (filled: 1A, hollow: 1B); \texttt{Free\_rank2} lowers median $A_4$ substantially at $g_{\mathrm{bulk}}\ge 0.5$.
-  (d)~Fine-grid M2 test ($g_{\mathrm{bulk}}\in\{0,0.1,0.2,0.3,0.4,0.5,0.8\}$, $N\in\{100,200,300\}$, $\nchip=30$/cell): all three preregistered reversal-point predictions are supported.}
-  \label{fig:exp3}
-\end{figure}
-
-\textbf{Regime reversal under scalar and matched vector interfaces.}
-Sweeping $g_{\mathrm{bulk}}\in\{0,\allowbreak 0.2,\allowbreak 0.5,\allowbreak 0.8,\allowbreak 1.1\}$ at $N=200$ ($\nchip=30$/track; Figure~\ref{fig:exp3}(a--c), Table~\ref{tab:exp3}) reveals a sharp hierarchy reversal.
-Fixed-basis two-parameter arms (\texttt{Direct8}, \texttt{Direct8\_iter2}, and \texttt{B1\_sym2@\allowbreak 6400}) track within $2.3\pp$ and drop sharply once $g_{\mathrm{bulk}}\ge 0.5$ (Track~1B: $83.67\%\to 39.33\%\to 23.11\%\to 16.78\%$).
-At $6{,}400$ trajectories, \texttt{Free\_rank2} ($800$ params / $796$ effective dof) overtakes \texttt{B1\_sym2@\allowbreak 6400} in $7/10$ pointwise 95\% CIs, peaking at $g_{\mathrm{bulk}}=0.8$: $+36.36\pp$ ($[+25.42, +46.98]\pp$) in Track~1A ($61.22\%$ vs.\ $24.87\%$) and $+33.47\pp$ ($[+25.44, +41.80]\pp$) in Track~1B ($58.76\%$ vs.\ $25.29\%$), accompanied by substantially lower fourth-harmonic distortion $A_4$ (e.g., $3.69^\circ$ vs.\ $7.12^\circ$ for \texttt{Direct8} in 1A at $g_{\mathrm{bulk}}=0.8$; Figure~\ref{fig:exp3}(c)).
-Per-neuron \texttt{B2@\allowbreak 6400} also beats \texttt{B1\_sym2} in $6/10$ cells but drops $-15.31\pp$ at Track~1B $g_{\mathrm{bulk}}=0.2$ due to dev step-size sensitivity.
-
-Crucially, \textbf{Experiment~3's M1 same-interface control confirms that regime reversal is not an interface artifact}: upgrading both $2$-parameter (\texttt{VecLM\_sym2@\allowbreak 80}) and high-dimensional adapters (\texttt{VecFree\_rank2@\allowbreak 6400} and \texttt{VecB2@\allowbreak 6400}, using $16$-dimensional residual vectors of $8$ angles and $8$ radii via vectorized SPSA--Gauss--Newton on the exact same $30$ instances) preserves the full reversal:
-at $g_{\mathrm{bulk}}=0$, \texttt{VecFree\_\allowbreak rank2} $-$ \texttt{VecLM\_\allowbreak sym2} is $0.00\pp$ (1A) and $-4.11\pp$ ($[-10.84,\allowbreak +2.76]\pp$, 1B);
-at $g_{\mathrm{bulk}}=0.5$, it attains \textbf{$+31.22\pp$} ($[+21.07,\allowbreak +41.47]\pp$, 1A) and \textbf{$+23.87\pp$} ($[+15.64,\allowbreak +32.44]\pp$, 1B);
-and at $g_{\mathrm{bulk}}=0.8$, it attains \textbf{$+29.53\pp$} ($[+19.96,\allowbreak +38.69]\pp$, 1A) and \textbf{$+28.60\pp$} ($[+20.93,\allowbreak +36.33]\pp$, 1B), while \texttt{VecB2} exceeds \texttt{VecLM\_\allowbreak sym2} by $+18.91\pp$ to $+33.13\pp$.
-Interestingly, at $g_{\mathrm{bulk}}=0.8$, vectorized Gauss--Newton slightly trails scalar SPSA for \texttt{Free\_rank2} ($-7.02\pp$ in 1A, $-5.38\pp$ in 1B) while outperforming scalar SPSA for \texttt{B2} ($+9.13\pp$ in 1A), showing that the reversal originates from expressivity across $\operatorname{span}(M)^\perp$ rather than feedback modality.
-
-\textbf{Preregistered prediction--test of the reversal threshold $g^*(N,B)$ (M2).}
-From Proposition~\ref{prop:proj}, the cross-subspace off-plane forcing norm $\|(1/N)M^\top E(I-P_M)h\|_2$ scales as $g_{\mathrm{bulk}} \|h_\perp\|_2 / N \propto g_{\mathrm{bulk}}/\sqrt{N}$ (with nominal $\|h_\perp\|_2/\sqrt{N} = 0.1650$ vs.\ $\|h_{\mathrm{proj}}\|_2/\sqrt{N}=0.8190$).
-Prior to generating any data, we locked the definition of the empirical reversal threshold $g^*(N,B)$ as the smallest $g_{\mathrm{bulk}}>0$ on $\{0.1, 0.2, 0.3, 0.4, 0.5, 0.8\}$ where the chip-paired 95\% CI lower bound of \texttt{Free\_rank2@B} $-$ \texttt{B1\_sym2@B} is strictly positive, and preregistered three falsifiable predictions in \texttt{v1\_5/preregistered\_spec.json}:
-(\textbf{M2-P1}) in pure bulk Track~1A at $B=6{,}400$, $g^*(N)$ is non-decreasing with $N$ ($g^*(100)\le g^*(200)\le g^*(300)$);
-(\textbf{M2-P2}) higher budget shifts $g^*$ weakly downward ($g^*(N,6400)\le g^*(N,1600)$);
-(\textbf{M2-P3}) structured row/column background masks small bulk disorder, so $g^*_{\mathrm{1B}}(N,B)\ge g^*_{\mathrm{1A}}(N,B)$.
-
-Evaluating fresh confirmation pools ($\nchip=30$/cell, $3$ seeds/chip) across all $3\times 2\times 7$ cells (Figure~\ref{fig:exp3}(d), Table~\ref{tab:exp3} bottom) \textbf{supports all three preregistered predictions without post hoc adjustment}:
-\begin{itemize}
-  \setlength{\itemsep}{1pt}
-  \item \textbf{M2-P1 supported:} Track~1A $g^*(N,6400)$ shifts rightward from $0.2$ ($N=100$) to $0.2$ ($N=200$) to \textbf{$0.3$ ($N=300$)}; at the boundary slice $g_{\mathrm{bulk}}=0.2$, the paired margin shrinks monotonically with $N$ from $+15.6\pp$ ($[+7.6, +24.4]$) at $N=100$ to $+6.6\pp$ ($[+2.9, +10.6]$) at $N=200$ to $+2.9\pp$ ($[-0.3, +7.3]$, crossing zero) at $N=300$, quantitatively consistent with $g^*\propto\sqrt{N}$.
-  \item \textbf{M2-P2 supported ($6/6$):} $g^*(N,6400) = g^*(N,1600)$ in all $6$ track--size combinations (at $g_{\mathrm{bulk}}\ge g^*$, $1{,}600$ trajectories already suffice for \texttt{Free\_rank2} to clear the zero CI threshold).
-  \item \textbf{M2-P3 supported ($6/6$):} $g^*_{\mathrm{1B}}\ge g^*_{\mathrm{1A}}$ in all $6$ combinations, strictly separating at $N=200$ ($g^*_{\mathrm{1B}}=0.3$ vs.\ $g^*_{\mathrm{1A}}=0.2$).
-\end{itemize}
-
-\begin{table}[t]
-  \centering
-  \caption{\textbf{Experiment 3: Full-rank disorder reversal (v1.4 B1 + v1.5 M1-B, $N=200$, $\nchip=30$) and M2 fine-grid reversal threshold $g^*(N,B)$ ($\nchip=30$/cell).} Top: mean \texttt{S30} pass rates (\%) and paired differences (pp, pointwise 95\% CI). Abbreviations: \texttt{Fr\_r2} = \texttt{Free\_rank2}, \texttt{VFr} = \texttt{VecFree\_rank2}, \texttt{VLM} = \texttt{VecLM\_sym2}.}
-  \label{tab:exp3}
-  \scriptsize
-  \setlength{\tabcolsep}{2.8pt}
-  \begin{tabular}{rccccccrr}
-    \toprule
-    $g_{\mathrm{bulk}}$ & \texttt{B0} & \texttt{Direct8} & \texttt{B1\_sym2} & \texttt{B2} & \texttt{Fr\_r2} & \texttt{VFr} (M1) & \texttt{Fr\_r2}$-$\texttt{B1\_sym2} (scalar) & \texttt{VFr}$-$\texttt{VLM} (same vec.) \\
-    \midrule
-    \multicolumn{9}{l}{\textit{Track 1A: \texttt{Q4 + Bulk} ($N=200$, $\nchip=30$; budgets $6{,}400$ for SPSA/VFr, $80$ for VLM)}} \\
-    % ROW: tab3_1A_0p0
-    0.0 & 100.00 & 100.00 & 100.00 & 100.00 & 100.00 & 100.00 & $+0.00$ $[+0.00, +0.00]$ & $+0.00$ $[+0.00, +0.00]$ \\
-    % ROW: tab3_1A_0p2
-    0.2 &  78.56 &  88.44 &  88.33 &  89.64 &  98.60 & ---    & $+10.27$ $[+5.13, +15.91]$ & --- \\
-    % ROW: tab3_1A_0p5
-    0.5 &  33.00 &  42.89 &  42.11 &  63.29 &  72.18 &  74.22 & $+30.07$ $[+20.44, +39.38]$ & $+31.22$ $[+21.07, +41.47]$ \\
-    % ROW: tab3_1A_0p8
-    0.8 &  20.44 &  25.89 &  24.87 &  48.67 &  61.22 &  54.20 & $+36.36$ $[+25.42, +46.98]$ & $+29.53$ $[+19.96, +38.69]$ \\
-    % ROW: tab3_1A_1p1
-    1.1 &  12.11 &  21.00 &  20.44 &  43.09 &  46.51 & ---    & $+26.07$ $[+17.67, +34.44]$ & --- \\
-    \midrule
-    \multicolumn{9}{l}{\textit{Track 1B: \texttt{Strong RowCol + Bulk} ($N=200$, $\nchip=30$)}} \\
-    % ROW: tab3_1B_0p0
-    0.0 &  36.44 &  83.67 &  84.91 &  86.24 &  81.87 &  81.44 & $-3.04$ $[-10.71, +4.98]$ & $-4.11$ $[-10.84, +2.76]$ \\
-    % ROW: tab3_1B_0p2
-    0.2 &  30.67 &  71.78 &  72.93 &  57.62 &  79.27 & ---    & $+6.33$ $[-1.40, +13.89]$ & --- \\
-    % ROW: tab3_1B_0p5
-    0.5 &  17.22 &  39.33 &  41.67 &  56.69 &  63.09 &  66.09 & $+21.42$ $[+12.91, +30.02]$ & $+23.87$ $[+15.64, +32.44]$ \\
-    % ROW: tab3_1B_0p8
-    0.8 &  14.89 &  23.11 &  25.29 &  47.38 &  58.76 &  53.38 & $+33.47$ $[+25.44, +41.80]$ & $+28.60$ $[+20.93, +36.33]$ \\
-    % ROW: tab3_1B_1p1
-    1.1 &   8.33 &  16.78 &  18.13 &  38.13 &  46.60 & ---    & $+28.47$ $[+20.53, +36.02]$ & --- \\
-    \midrule
-    \multicolumn{9}{l}{\textit{M2 Fine-Grid Empirical Reversal Threshold $g^*(N, B)$ ($\nchip=30$ fresh instances/cell; all 3 prereg.\ predictions supported)}} \\
-    \multicolumn{3}{l}{Track / Size} & \multicolumn{2}{c}{$g^*(B=1600)$} & \multicolumn{2}{c}{$g^*(B=6400)$} & \multicolumn{2}{r}{\texttt{Fr\_r2}$-$\texttt{B1\_sym2} @6.4k at $g=0.2$ / $g=0.3$ (pp)} \\
-    \midrule
-    % ROW: tab3_m2_100_1A
-    \multicolumn{3}{l}{1A ($N=100$ / $200$ / $300$)} & \multicolumn{2}{c}{$0.2$ / $0.2$ / $0.3$} & \multicolumn{2}{c}{$0.2$ / $0.2$ / $0.3$} & \multicolumn{2}{r}{$+15.6$ / $+6.6$ / $+2.9$ ($g=0.2$); $+23.1$ / $+20.3$ / $+13.7$ ($g=0.3$)} \\
-    % ROW: tab3_m2_100_1B
-    \multicolumn{3}{l}{1B ($N=100$ / $200$ / $300$)} & \multicolumn{2}{c}{$0.2$ / $0.3$ / $0.3$} & \multicolumn{2}{c}{$0.2$ / $0.3$ / $0.3$} & \multicolumn{2}{r}{$+13.1$ / $+2.9$ / $+0.3$ ($g=0.2$); $+15.6$ / $+11.7$ / $+8.7$ ($g=0.3$)} \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-% -----------------------------------------------------------------------------
-\subsection{Experiment 4: Toward Hardware Realism and BrainScaleS-2 Simulation Baseline}
-\label{sec:exp4}
-
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=\textwidth]{figures/fig5_exp4_hardware_realism_bss2_v3.pdf}
-  \caption{\textbf{Experiment 4: Hardware-realism stress tests (M4a--d) and BrainScaleS-2-aligned $N=128$ simulation baseline (H3).}
-  (a)~8-bit readout quantization and 6-bit signed bypass quantization cause $\le 0.44\pp$ degradation across all tested arms.
-  (b)~Step-wise dynamical process noise ($\sigma_{\mathrm{dyn}}\in\{0.02,0.05,0.10\}$) is strongly attenuated by $1/\sqrt{N}$ readout averaging; $R=4$ repeats restore within $0.2\pp$ of noiseless \texttt{Direct8}.
-  (c)~Spatially correlated low-frequency mismatch ($n=50$) induces huge drift ($A_2=49.8^\circ$), breaking single-shot linearization (\texttt{Direct8} $25.1\%$) while two-round \texttt{Direct8\_iter2} recovers $+18.4\pp$ ($43.5\%$).
-  (d)~Simulated $N=128$ mixed-signal baseline ($n=50$, 6-bit weights, 5-bit split-row inputs, 8-bit CADC with bias): \texttt{Direct8+bias} reaches $84.4\%$ \texttt{S30} and $96\%$ static pass, beating \texttt{Direct8} by $+39.6\pp$ (P1 \& P3 supported).}
-  \label{fig:exp4}
-\end{figure}
-
-To narrow the gap between idealized floating-point simulation and mixed-signal hardware, Experiment~4 probes four physical non-idealities plus an $N=128$ hardware-aligned simulation baseline (Figure~\ref{fig:exp4}, Table~\ref{tab:exp4}):
-\begin{enumerate}
-  \setlength{\itemsep}{1pt}
-  \item \textbf{8-bit readout quantization (M4a) and 6-bit signed bypass quantization (M4d):} Quantizing $z_T$ symmetrically to 8 bits on $[-2.5, 2.5]$ (aligning with BrainScaleS-2 CADC resolution) changes Strong \texttt{Direct8} by only $-0.23\pp$ ($[-0.70, +0.20]\pp$; $89.53\%\to 89.30\%$), \texttt{B1\_sym2@1600} reaches $90.49\%$, and $\lambda=0.25$ \texttt{Direct8+bias} changes by $+0.20\pp$ ($87.00\%\to 87.20\%$). Likewise, quantizing bypass parameters to 6-bit signed precision changes \texttt{Direct8} by $-0.07\pp$, \texttt{Direct8+bias} by $+0.27\pp$, and \texttt{Free\_rank2} (Track~1B $g_{\mathrm{bulk}}=0.8$) by $-0.44\pp$ ($[-1.11, +0.22]\pp$; $56.96\%\to 56.52\%$). Thus neither 8-bit readout nor 6-bit bypass storage is a primary bottleneck.
-  \item \textbf{Step-wise dynamical process noise and repeat averaging (M4b):} Adding per-step independent neuronal Gaussian noise $\sigma_{\mathrm{dyn}}\sqrt{\Delta t}\,\eta_t$ ($\sigma_{\mathrm{dyn}}\in\{0.02, 0.05, 0.10\}$) during calibration breaks exact single-trajectory antipodal parity, yet single-shot \texttt{Direct8} ($R=1$) remains at $89.47\% / 88.90\% / 88.73\%$ because the readout projection $\frac{1}{N}M^\top x_T$ averages independent per-neuron noise by $1/\sqrt{N}$. Circular repeat averaging over $R=4$ rollouts ($32$ trajectories) recovers to $89.60\% / 89.27\% / 89.40\%$ (within $0.2\pp$ of noiseless \texttt{Direct8}), while \texttt{Direct4}$-$\texttt{Direct8} at $R=1$ stays within $\pm 0.5\pp$ (CIs crossing zero), contrasting with correlated/latent readout noise in Experiment~1 where $K=8$ cleanly beats $K=4$.
-  \item \textbf{Spatially correlated mismatch boundary (M4c):} Replacing i.i.d.\ row/column gains with $70\%$ low-frequency spatial gradients ($k=1,2$ Fourier modes aligned with neuronal indices) plus $30\%$ i.i.d.\ noise across $50$ instances amplifies uncalibrated drift dramatically (median $A_2=49.85^\circ$, $A_4=21.93^\circ$, $E_2=74.4\%$; \texttt{B0} $5.53\%$). Because $50^\circ$ drift strongly violates the small-angle linearization of Eq.~\eqref{eq:direct_pq}, one-shot \texttt{Direct8} reaches only $25.07\%$, whereas two-round \texttt{Direct8\_iter2} ($16$ obs.) jumps $+18.40\pp$ to $43.47\%$, approaching SPSA \texttt{B1\_sym2@1600} ($51.69\%$) and \texttt{Free\_rank2@6400} ($49.82\%$). This exposes a genuine deployment boundary: strong wafer-scale spatial gradients aligned with ring tuning require multi-round or iterative calibration (or randomized neuron-to-row permutation during hardware mapping).
-  \item \textbf{BrainScaleS-2-aligned $N=128$ simulation baseline (H3):} Modeling $N=128$ (single-chip signed-input limit in \texttt{hagen} mode) with 6-bit signed weights, 5-bit unsigned split-row inputs ($h^+, h^-\in\{0,\dots,31\}/31$ on independent mismatched positive/negative rows), 8-bit CADC readout, and per-neuron CADC bias ($\mathcal{N}(0, 0.04^2)$) across $50$ simulated instances tests our three preregistered hardware predictions (Section~\ref{sec:hw_plan}):
-  \textbf{P1 strongly supported}: CADC offsets and split-row mismatch break odd symmetry so \texttt{Direct8+bias} ($84.40\%$ \texttt{S30}, $96.0\%$ static) beats \texttt{Direct8} ($44.80\%$, $68.0\%$ static) by \textbf{$+39.60\pp$ ($[+32.27, +47.07]\pp$, $46/4/0$)};
-  \textbf{P3 strongly supported}: four digital scalars lift \texttt{B0} ($35.07\%$ \texttt{S30}, $42.0\%$ static) by \textbf{$+49.33\pp$ ($[+42.47, +56.13]\pp$, $48/2/0$)};
-  \textbf{P2 not significant under uncompensated bias}: across $10$ noisy draws ($\sigma_{\mathrm{read}}=0.04$), un-biased \texttt{Direct8} $-$ \texttt{Direct4} is $+1.25\pp$ ($[-2.21, +4.69]\pp$), since uncompensated $A_1$ bias dominates error when bias correction is omitted—highlighting that P2 should be tested with bias compensation active or after CADC offset zeroing.
-\end{enumerate}
-
-\begin{table}[t]
-  \centering
-  \caption{\textbf{Experiment 4: Summary of hardware-realism stress tests (M4a--d) and $N=128$ mixed-signal simulation baseline (H3).} All numbers are pure numerical simulations; no physical silicon measurements are reported.}
-  \label{tab:exp4}
-  \scriptsize
-  \setlength{\tabcolsep}{2.6pt}
-  \begin{tabular}{llrrl}
-    \toprule
-    Sub-test ($\nchip$) & Condition / Arm & Baseline & Stressed & Paired $\Delta$ (95\% CI) / Finding \\
-    \midrule
-    % ROW: tab4_m4a_d8
-    M4(a) 8-bit readout (100) & Strong \texttt{Direct8} & 89.53\% & 89.30\% & $-0.23\pp$ $[-0.70, +0.20]$ (negl.) \\
-    % ROW: tab4_m4a_d8b
-    M4(a) 8-bit readout (50)  & $\lambda=0.25$ \texttt{Direct8+bias} & 87.00\% & 87.20\% & $+0.20\pp$ $[+0.00, +0.47]$ (negl.) \\
-    % ROW: tab4_m4d_fr
-    M4(d) 6-bit bypass (30)   & 1B $g=0.8$ \texttt{Free\_rank2} & 56.96\% & 56.52\% & $-0.44\pp$ $[-1.11, +0.22]$ (D8 $-0.07$) \\
-    % ROW: tab4_m4b_010
-    M4(b) Process noise (100) & $\sigma_{\mathrm{dyn}}=0.10$ D8 ($R=1\to 4$) & 89.53\% & 88.73$\to$89.40\% & $R=4$ within $0.13\pp$ of clean \\
-    % ROW: tab4_m4c
-    M4(c) Spatial grad.\ (50) & \texttt{B0} / \texttt{D8} / \texttt{D8\_it2} / \texttt{B1\_s2} & 5.53\% & 25.1 / 43.5 / 51.7\% & $A_2=49.8^\circ$ breaks 1-shot lin. \\
-    % ROW: tab4_h3
-    H3 BSS-2 $N=128$ (50)     & \texttt{B0} / \texttt{D8} / \texttt{Direct8+bias} & 35.07\% & 44.80 / 84.40\% & P1: $+39.60\pp$ $[+32.27,+47.07]$ \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-% -----------------------------------------------------------------------------
-\subsection{Experiment 5: Finite-Size Scaling ($N=100$--$2000$) and Budget--Dimension Diagnosis}
-\label{sec:exp5}
-
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=\textwidth]{figures/fig6_exp5_scaling_m12_v3.pdf}
-  \caption{\textbf{Experiment 5: Expanded finite-$N$ scaling (M5), Theorem~\ref{thm:bound} verification (M3b/m5), and $N=1000$ \texttt{B2} failure diagnosis (m12).}
-  (a)~Log--log median $A_2$ across $N\in\{100,200,300,1000,2000\}$ ($\nchip=30$/scale, Q1--Q3 bars): both Strong RowCol ($\alpha=0.488$, CI $[0.371, 0.578]$) and pure bulk 1A ($\alpha=0.392$, CI $[0.264, 0.536]$) decrease cleanly with $N$.
-  (b)~Uncalibrated \texttt{B0} vs.\ $8$-observation \texttt{Direct8} \texttt{S30} across $N$.
-  (c)~Theorem~\ref{thm:bound} across $25$ random $C_{\mathrm{true}}$: \texttt{Direct8} exhibits cubic slope $3.07$ and \texttt{Direct8\_iter2} slope $4.87$ (floored by \texttt{float32} at $\varepsilon\le 0.05$).
-  (d)~\texttt{B2@N=1000} chip~6 trajectory: training and held-out loss surge identically ($0.070\to 0.902$) as \texttt{S30} drops $85.3\%\to 20.0\%$, diagnosing SPSA step-size divergence rather than overfitting.}
-  \label{fig:exp5}
-\end{figure}
-
-\textbf{Expanded $n_{\mathrm{chip}}=30$ finite-$N$ scaling up to $N=2000$ (M5).}
-Our earlier $\nchip=10$/scale sweep ($N\le 1000$) produced a wide slope interval $[0.261, 0.685]$ and lacked a pure-bulk multi-$N$ control.
-Expanding to $\nchip=30$ fresh instances per scale across $N\in\{100, 200, 300, 1000, 2000\}$ for both pure Strong RowCol ($g_{\mathrm{bulk}}=0$) and pure bulk Track~1A ($g_{\mathrm{bulk}}=0.5$; Figure~\ref{fig:exp5}(a,b), Table~\ref{tab:exp5}) tightens the empirical exponents substantially:
-\begin{itemize}
-  \setlength{\itemsep}{1pt}
-  \item \textbf{Strong RowCol ($g_{\mathrm{bulk}}=0$):} Uncalibrated \texttt{B0} median $A_2$ falls from $17.17^\circ \to 14.58^\circ \to 11.39^\circ \to 5.23^\circ \to 4.59^\circ$, giving a $5$-point log--log exponent $\alpha = 0.488$ ($R^2=0.9707$, chip-bootstrap 95\% CI $[0.371, 0.578]$; $4$-point $100$--$1000$: $\alpha=0.535$, $[0.336, 0.697]$), closely consistent with inverse-square-root self-averaging. Eight-observation \texttt{Direct8} lifts \texttt{S30} from $30.00\%\to 70.00\%$ ($N=100$), $40.33\%\to 93.33\%$ ($N=200$), $48.11\%\to 99.00\%$ ($N=300$), and $100.00\%$ at $N\in\{1000,2000\}$ ($30/30$ all-pass; exact Clopper--Pearson 95\% lower bound $88.43\%$).
-  \item \textbf{Pure Bulk Track~1A ($g_{\mathrm{bulk}}=0.5$):} Uncalibrated \texttt{B0} median $A_2$ decreases from $8.11^\circ \to 7.58^\circ \to 7.62^\circ \to 4.41^\circ \to 2.51^\circ$ ($\alpha=0.392$, $R^2=0.8897$, 95\% CI $[0.264, 0.536]$; $4$-point: $\alpha=0.272$, $[0.160, 0.494]$), confirming in a pure-bulk setting that even $O(1)$ spectral-radius disorder exhibits self-averaging projection decay into the $2$D ring plane. Combined with the v1.4 combined control ($\alpha=0.471$, $[0.303, 0.572]$), these results remain compatible with, without proving an exact asymptotic, $N^{-1/2}$ law. At $N=2000$, \texttt{Direct8} still provides a significant $+6.11\pp$ ($[+2.11, +11.22]\pp$) lift over \texttt{B0} ($90.89\%\to 97.00\%$, $100.0\%$ static).
-\end{itemize}
-
-\textbf{Budget--dimension behavior and \texttt{B2@N=1000} failure diagnosis (m12).}
-In the $6$-arm multi-budget sweep at $N=1000$ ($g_{\mathrm{bulk}}=0$, $\nchip=10$; Appendix~\ref{app:exploratory}), \texttt{Direct8} and \texttt{B1\_sym2} pass $10/10$ instances ($300/300$ sequences; Clopper--Pearson lower bound $69.15\%$), $4{,}000$-parameter \texttt{Free\_rank2} ($3{,}996$ dof) lags at $320$ trajectories ($87.53\%$) before reaching $99.67\%$ at $6{,}400$, and $2{,}000$-parameter \texttt{B2} drops from $97.40\%$ ($320$ traj) to $91.40\%$ ($6{,}400$ traj) driven by a single degrading instance (chip~6: $85.33\%\to 20.00\%$).
-Re-tracing chip~6's training loss $\mathcal{L}_{\mathrm{tr}}$ ($8$ training angles) and held-out loss $\mathcal{L}_{\mathrm{ho}}$ ($8$ held-out angles) across steps $10$--$200$ (Figure~\ref{fig:exp5}(d)) resolves the mechanism unambiguously: \textbf{chip~6 exhibits SPSA optimization divergence rather than overfitting}.
-Its training and held-out losses remain virtually identical while surging over $12\times$ together—from $(\mathcal{L}_{\mathrm{tr}},\mathcal{L}_{\mathrm{ho}})=(0.0704, 0.0696)$ at $320$ trajectories to $(0.4027, 0.4082)$ at $800$ and $(0.9018, 0.9006)$ at $1{,}600$ (held-out drift $13.82^\circ\to 138.60^\circ$, \texttt{S30} $85.33\%\to 20.00\%$)—whereas well-conditioned chip~5 smoothly decreases both losses ($0.00370\to 0.00008$ train; $0.00410\to 0.00136$ held-out; \texttt{S30} $94\%$--$100\%$).
-High-dimensional unclipped \texttt{B2} with a dev-locked scalar step size ($a_0=100$) can therefore destabilize outlier chips even when $8/10$ instances stay at $100\%$.
-
-\begin{table}[t]
-  \centering
-  \caption{\textbf{Experiment 5: Expanded finite-$N$ scaling ($\nchip=30$/scale, $N=100$--$2000$, v1.5 M5).} Both pure Strong RowCol ($g_{\mathrm{bulk}}=0$) and pure bulk Track~1A ($g_{\mathrm{bulk}}=0.5$) show decreasing $A_2$ with $N$ and consistent $8$-observation \texttt{Direct8} gains.}
-  \label{tab:exp5}
-  \footnotesize
-  \setlength{\tabcolsep}{3.6pt}
-  \begin{tabular}{rcccccccr}
-    \toprule
-    & \multicolumn{4}{c}{\textit{Strong RowCol ($g_{\mathrm{bulk}}=0$, $\alpha=0.488\,[0.371, 0.578]$)}} & \multicolumn{4}{c}{\textit{Pure Bulk 1A ($g_{\mathrm{bulk}}=0.5$, $\alpha=0.392\,[0.264, 0.536]$)}} \\
-    \cmidrule(lr){2-5}\cmidrule(lr){6-9}
-    $N$ & \texttt{B0} $A_2$ & \texttt{B0} S30 & \texttt{Direct8} S30 & \texttt{D8\_it2} S30 & \texttt{B0} $A_2$ & \texttt{B0} S30 & \texttt{Direct8} S30 & \texttt{Direct8}$-$\texttt{B0} (pp) \\
-    \midrule
-    % ROW: tab5_N100
-     100 & $17.17^\circ$ & 30.00\% &  70.00\% &  77.78\% & $8.11^\circ$ & 27.56\% & 38.44\% & $+10.89$ $[+3.89, +18.67]$ \\
-    % ROW: tab5_N200
-     200 & $14.58^\circ$ & 40.33\% &  93.33\% &  94.89\% & $7.58^\circ$ & 38.00\% & 45.00\% &  $+7.00$ $[+0.11, +14.89]$ \\
-    % ROW: tab5_N300
-     300 & $11.39^\circ$ & 48.11\% &  99.00\% &  99.11\% & $7.62^\circ$ & 43.67\% & 63.22\% & $+19.56$ $[+10.67, +28.89]$ \\
-    % ROW: tab5_N1000
-    1000 &  $5.23^\circ$ & 88.44\% & 100.00\% & 100.00\% & $4.41^\circ$ & 74.56\% & 90.44\% & $+15.89$ $[+8.44, +24.33]$ \\
-    % ROW: tab5_N2000
-    2000 &  $4.59^\circ$ & 95.44\% & 100.00\% & 100.00\% & $2.51^\circ$ & 90.89\% & 97.00\% &  $+6.11$ $[+2.11, +11.22]$ \\
-    \bottomrule
-  \end{tabular}
-\end{table}
+\bibliographystyle{unsrt}
+\bibliography{refs}
 
 % =============================================================================
-\section{Discussion, Hardware Validation Plan, and Reproducibility}
-\label{sec:discussion}
+\section*{Acknowledgements}
 
-\textbf{Positioning against closest prior works.}
-Table~\ref{tab:related} situates our study relative to computational neuroscience and neuromorphic hardware literature.
-Unlike white-box gradient training of manifolds \cite{darshan2022learning}, DMFT symmetry analysis \cite{clark2026symmetries}, velocity-integration gain recalibration \cite{secer2025explicit}, host-side surrogate-gradient training on analog chips \cite{spilger2020hxtorch,cramer2022surrogate}, feedforward AIMC adapters \cite{li2026aimclora}, or architecture-level mismatch compensation on mixed-signal hardware \cite{zendrikov2023brain,martinelli2026hardware} (with \cite{martinelli2026hardware} assessed strictly from public abstract and metadata), our contribution is a gradient-free, black-box, per-instance calibration map linking symmetry structure, feedback interface, and disorder rank.
+The author thanks the FlyWire consortium for public release of the FAFB v783 connectome. This work received no external funding.
 
-\begin{table}[t]
-  \centering
-  \caption{\textbf{Comparison with closest prior works.} Paywalled ISCAS~2026 work (\cite{martinelli2026hardware}) is positioned strictly from public abstract and metadata (\textit{abstract-only verified}).}
-  \label{tab:related}
-  \footnotesize
-  \setlength{\tabcolsep}{2.8pt}
-  \begin{tabular}{>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{2.9cm}}
-    \toprule
-    Work & Substrate & Access Model & Mechanism & Task / Regime & Distinction of Present Study \\
-    \midrule
-    Kilpatrick \& Ermentrout \cite{kilpatrick2013wandering} & Stochastic neural field & White-box theory & Diffusion/pinning analysis & Time-varying noise & Static quenched mismatch; black-box calibration \\
-    Kreiser et al.\ \cite{kreiser2020onchip} & Neuromorphic spiking chip & On-chip SNN mapping & Spiking bump attractor & Head-pose estimation & Rate-ring calibration map vs.\ disorder rank \\
-    Darshan \& Rivkind \cite{darshan2022learning} & Heterogeneous RNN & White-box gradient & Low-rank manifold training & Continuous variable & Gradient-free per-instance black-box calibration \\
-    Cramer et al.\ \cite{cramer2022surrogate} & BrainScaleS-2 silicon & Chip-in-loop surrogate grad. & Host-side backprop (\texttt{hxtorch}) & Spiking classification & Gradient-free $8$-obs.\ closed-form attractor fix \\
-    Zendrikov et al.\ \cite{zendrikov2023brain} & Mixed-signal neuromorphic & Hardware-aware design & Redundancy / population robustness & Robust dynamics & Instance-specific low-dim bypass calibration \\
-    Se\c{c}er et al.\ \cite{secer2025explicit} & Continuous bump attractor & Local plasticity + error & Velocity gain recalibration & Path integration & Target-driven 5-hop switching; static mismatch \\
-    Clark et al.\ \cite{clark2026symmetries} & Disordered RNN & Data-fitted / DMFT & Hidden circular symmetry & Autonomous manifold & Nominal quantized ring + mismatch compensation \\
-    Li et al.\ \cite{li2026aimclora} & AIMC Transformer & Gradient surrogate & Digital LoRA adapters & Feedforward inference & Recurrent attractor; black-box endpoint rollouts \\
-    Martinelli et al.\ \cite{martinelli2026hardware} (\textit{abs.-only}) & Mixed-signal neuromorphic & Hardware-aware design & Network-design mismatch mitigation & Attractor dynamics & Per-instance black-box few-trajectory calibration \\
-    \textbf{This work} & Simulated 4b/6b ring RNN & Black-box $x_0$, $z_T$, known $M$ & \texttt{Direct8}/\texttt{+bias} vs.\ LM / SPSA & Hold + 5-hop switching & Symmetry error bound + predictable regime map \\
-    \bottomrule
-  \end{tabular}
-\end{table}
+\section*{Author contributions}
 
-\textbf{Hardware validation plan.}
-\label{sec:hw_plan}
-% HW_PLAN_START
-To test these simulation findings on physical mixed-signal neuromorphic hardware without extrapolating beyond single-chip capacity, we preregistered three falsifiable predictions for a non-spiking analog vector--matrix platform such as BrainScaleS-2 in \texttt{hagen} mode ($N\le 128$ signed split-row neurons, 6-bit weights, 5-bit unsigned inputs, 8-bit CADC readout, and a 32-bit on-chip PPU executing the $2$--$4$ scalar bypass; Experiment~4):
-(\textbf{P1})~unsigned split-row encoding and CADC offsets break odd symmetry, so \texttt{Direct8+bias} will significantly outperform \texttt{Direct8};
-(\textbf{P2})~under temporal CADC readout noise (with bias compensated), eight-angle sampling (\texttt{Direct8+bias}) will reduce variance relative to four-angle pairing; and
-(\textbf{P3})~for $N\le 128$, fixed-pattern row/column mismatch will dominate, enabling $2$--$4$ scalar bypass parameters to recover most hold stability.
-Larger main-study scales ($N=200, 1000, 2000$) exceed single-chip signed-input capacity and cannot be directly mapped to one chip without partitioning; all hardware claims remain strictly prospective until physical measurements are collected.
-% HW_PLAN_END
+W.L. conceived the research question, defined the simulation scope and scientific framing, directed the analytical derivations, simulation pipelines, statistical analyses, and manuscript revisions, and assumes sole scientific responsibility for the published work.
 
-\textbf{Limitations.}
-(1)~\emph{Simulation only:} All evaluations use numerical models without silicon measurements, energy/latency accounting, or closed-loop analog settling.
-(2)~\emph{Narrow task scope:} Results cover single-manifold rate rings over $10$-unit holds and target-driven $5$-hop switching; they do not establish indefinite hold stability, velocity path integration, or spiking-network generalization.
-(3)~\emph{Strong spatial gradients and non-negative rings:} Experiment~4(c) shows that strong low-frequency spatial gradients aligned with neural indices degrade single-shot \texttt{Direct8} ($25.07\%$), and Experiment~2 shows $\lambda=1.0$ recovery saturates near $38\%$--$42\%$.
-(4)~\emph{Finite-$N$ scope:} While Experiment~5 expands to $\nchip=30$/scale up to $N=2000$, full high-dimensional SPSA curves remain $\nchip=10$/scale at $N=1000$.
+\section*{Competing interests}
 
-\textbf{Reproducibility, CPU \texttt{float64} audit, and declarations.}
-All MLX GPU \texttt{float32} (\texttt{MLX\_\allowbreak ENABLE\_\allowbreak TF32=0}) evaluations were cross-checked against an independent NumPy CPU \texttt{float64} evaluator on frozen checkpoints across v1.2 ($192$ runs), v1.3 ($2{,}421$ runs), v1.4 ($3{,}508$ runs), and v1.5 ($14$ M1/M2 checkpoints covering $N\in\{100,200,300\}$ and vectorized arms), yielding \textbf{zero static flips and zero dynamic pass-count flips} with maximum angular discrepancy $\le 1.33\times 10^{-4\,\circ}$ (v1.5 max $1.47\times 10^{-5\,\circ}$; Appendix~\ref{app:replay}).
-All tables, abstract word bounds, claim ledgers, mathematical tests, and exact SHA-256 manifests across protocol-locked archives (v1.2--v1.5) are audited automatically by \texttt{manuscript/\allowbreak verify\_claims.py}, and all six figures rebuild offline without MLX via \texttt{manuscript/\allowbreak generate\_figures.py}.
+The author declares no competing interests.
 
-\emph{Data/code availability, funding, conflicts, and AI disclosure:} All simulation scripts, preregistered lock files, SHA-256 manifests, frozen summary CSV/JSON archives, and offline figure and audit scripts are publicly archived on GitHub at \url{https://github.com/liuweid95-hash/ring-attractor-symmetry-calibration} and on Zenodo (\href{https://doi.org/10.5281/zenodo.25270556}{doi:10.5281/zenodo.25270556}).
-This work was conducted independently by Weida Liu (Guangzhou, China; \href{mailto:liuweid95@gmail.com}{\texttt{liuweid95@gmail.com}}) without external funding; the author declares no competing financial interests.
-Large language model assistants were used to assist with software engineering, figure-plotting scripts, and language editing; all numerical experiments, independent verification audits, analytical derivations, and scientific claims were verified by and remain the sole responsibility of the author. No unconsented living-scholar acknowledgments are included.
+\section*{AI Use Declaration}
 
-% =============================================================================
-\bibliographystyle{amsplain}
-\bibliography{references}
-
-% =============================================================================
-\clearpage
-\appendix
-
-\section{Cross-Version Protocol Summary and Cost Ledger}
-\label{app:protocol}
-Table~\ref{tab:app_protocol} logs exact protocol versions, sample units, shared randomness, and calibration trajectory counts across v1.1--v1.5.
-Cumulative calibration and development static trajectories totaled $29.57\text{M}$ (v1.2), $35.08\text{M}$ (v1.3), $43.40\text{M}$ (v1.4, wall-clock $1{,}283\,\mathrm{s}$ on Apple M5 16\,GB), and over $50\text{M}$ in v1.5 (covering M1 same-interface baselines, the $42$-cell M2 fine grid, M4 hardware stress tests, M5 $N=100$--$2000$ expansion, and the H3 $N=128$ baseline).
-The v1.5 preregistration lock file (\texttt{v1\_5/\allowbreak preregistered\_spec.json}) and complete SHA-256 manifest (\texttt{v1\_5/\allowbreak manifest.sha256}) verify that all prior experimental archives (v1.2--v1.4) remained strictly read-only.
-
-\begin{table}[ht]
-  \centering
-  \caption{\textbf{Complete cross-version protocol, statistical unit, and trajectory summary.}}
-  \label{tab:app_protocol}
-  \scriptsize
-  \setlength{\tabcolsep}{3.0pt}
-  \begin{tabular}{>{\raggedright\arraybackslash}p{1.8cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.9cm}}
-    \toprule
-    Version / Stage & Regime & $\nchip$ (Dev/Conf.) & Opt.\ Seeds \& Budget & Shared Randomness & Suite \& Status \\
-    \midrule
-    v1.1 & Mod./Strong RowCol & 5 / 30 & 1 / 1600, 6400 & Separate chips & \texttt{orig3}; pilot only \\
-    v1.2 & Mod./Strong RowCol & 5 / 30 & 5 / 1600, 6400 & 5 shared random planes & \texttt{new30}; primary \texttt{B1}$-$\texttt{R\_plane} \\
-    v1.3 S1 & Mod./Strong RowCol & locked / 100 & 5 / 1600, 6400 & Shared noise on 1st 4 ang. & \texttt{S30} + 3 rotated starts \\
-    v1.3 S2 & Strong, $\lambda\in\{0,.25,1\}$ & 5 / 50 & 5 / 1600, 6400 & Same $W_{\mathrm{hw}}$ across $\lambda$ & \texttt{S30}; primary $G_{0.25}-G_0$ \\
-    v1.4 B1 & 1A Q4+Bulk, 1B RC+Bulk & 5 / 30 per track & 5 / 1600, 6400 & Same $Z$ across tracks \& $g$ & \texttt{S30}; pointwise 95\% CIs \\
-    v1.4 B2 & Strong RC, $N=100$--$1000$ & 5 / 10 (+30 ctrl) & 5 / 320--6400 & Independent per $N$ & \texttt{S30}; 5 budget snapshots \\
-    v1.5 M1 & Same-interface (S1 \& B1) & 5 / 100 \& 30 & 3 / 32--6400 & Exact v1.3/v1.4 chips & \texttt{S30}; VecLM / VecGN \\
-    v1.5 M2 & Fine grid $N=100,200,300$ & 5 / 30 per cell & 3 / 1600, 6400 & Shared $Z$ across $g$, track & \texttt{S30}; prereg.\ $g^*$ test \\
-    v1.5 M3--M5, H3 & Thm.1, M4a--d, M5, H3, m12 & --- / 30--100 & Det.\ / 3--5 seeds & Exact S1/S2 or fresh pools & \texttt{S30}; $N\le 2000$ \& BSS-2 $N=128$ \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-\section{Locked SPSA Hyperparameters and Bulk Diagnostic Proxy}
-\label{app:hyperparams}
-\label{app:sbulk}
-All SPSA runs used dual Rademacher perturbations ($q=2$, $32$ trajectories/step), $\alpha=0.602, \gamma=0.101, A=20$, elementwise safety clip $10.0$, and direction-preserving RMS clip $0.5$ for \texttt{Free\_rank2}.
-Table~\ref{tab:app_hp} summarizes locked dev-selected hyperparameters across v1.2--v1.5.
-
-\begin{table}[ht]
-  \centering
-  \caption{\textbf{Locked SPSA $(a_0, c_0)$ hyperparameters across v1.2--v1.5.}}
-  \label{tab:app_hp}
-  \scriptsize
-  \setlength{\tabcolsep}{3.0pt}
-  \begin{tabular}{>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}p{4.6cm}}
-    \toprule
-    Version / Condition & \texttt{B1\_sym2} $(a_0, c_0)$ & \texttt{B1} / \texttt{B2} / Controls $(a_0, c_0)$ & \texttt{Free\_rank2} / \texttt{B3} / \texttt{+bias} $(a_0, c_0)$ \\
-    \midrule
-    % ROW: hp_v12_strong
-    v1.2 Strong (56-pt, 5 dev) & $(0.1, 0.005)$ & \texttt{B1}: $(0.3,.02)$; \texttt{B2}: $(10,.1)$; \texttt{R\_pl}: $(100,.1)$; \texttt{M\_r1}: $(3,.05)$ & \texttt{B1+}: $(0.3,.02)$; \texttt{B3}: $(1500,.1)$; \texttt{Fr\_r2}: $(300,.01)$ \\
-    % ROW: hp_v12_mod
-    v1.2 Moderate (56-pt, 5 dev) & $(0.3, 0.005)$ & \texttt{B1}: $(1,.005)$; \texttt{B2}: $(30,.005)$; \texttt{R\_pl}: $(1000,.2)$; \texttt{M\_r1}: $(3,.005)$ & \texttt{B1+}: $(0.3,.005)$; \texttt{B3}: $(1500,.02)$; \texttt{Fr\_r2}: $(1500,.005)$ \\
-    % ROW: hp_v13_s2
-    v1.3 S2 $\lambda\in\{0,.25,1\}$ & $(0.3, 0.005)$ all & \texttt{B1}: $(0.3,.02)^2, (0.3,.005)$ & \texttt{sym2+b}: $(0.3,.005)^2, (0.1,.005)$; \texttt{B1+}: $(0.1,.005)$ \\
-    % ROW: hp_v14_1A
-    v1.4 1A $g\in\{0,.2,.5,.8,1.1\}$ & $(1,.005)$, $(.3,.005)^2$, $(1,.005)$, $(.3,.005)$ & \texttt{B2}: $(30,.01)^2$, $(30,.05)$, $(10,.01)$, $(10,.05)$ & \texttt{Fr\_r2}: $(3000,.01)$, $(1000,.01)$, $(1000,.05)$, $(300,.01)^2$ \\
-    % ROW: hp_v14_1B
-    v1.4 1B $g\in\{0,.2,.5,.8,1.1\}$ & $(0.3, 0.005)$ all & \texttt{B2}: $(10,.05)$, $(30,.01)$, $(10,.01)$, $(10,.05)^2$ & \texttt{Fr\_r2}: $(1000,.05)$, $(1000,.01)^2$, $(300,.01)$, $(300,.05)$ \\
-    % ROW: hp_v14_B2
-    v1.4 B2 $N=100\text{--}1000$ & $(0.3, 0.005)$ all & \texttt{B2}: $(10,.01)$, $(10,.05)$, $(30,.05)$, $(100,.01)$ & \texttt{Fr\_r2}: $(300,.01)$, $(1000,.05)^2$, $(10000,.05)$ \\
-    % ROW: hp_v15_M2
-    v1.5 M2 $N=100,200,300$ (1A/1B) & 1A: $(1,.005)$, $(.3,.005)^2$; 1B: $(.3,.005)^3$ & --- & 1A: $(500,.01)$, $(1000,.01)$, $(1500,.05)$; 1B: $(150,.05)$, $(300,.05)$, $(450,.05)$ \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-\textbf{Descriptive bulk-gain diagnostic proxy ($s_{\mathrm{bulk}}$, moved from main text).}
-In v1.4 ($\lambda=0$), we logged the purely descriptive diagnostic proxy
-$s_{\mathrm{bulk}} = \rho_{\mathrm{bulk}}\,\rms(\tanh'(x_{\mathrm{end}}))$, where $\rho_{\mathrm{bulk}}=\max|\operatorname{eig}((I-P_M)W_{\mathrm{hw}}(I-P_M))|$ ($P_M=\frac{1}{N}MM^\top$) and $\rms(\tanh'(x_{\mathrm{end}}))$ averages $(1-\tanh^2 x_{\mathrm{end},i}(\theta_j))^2$ across $64$ hold angles and $N$ neurons.
-Because $\rho(A)\rms(D)<1$ does not imply $\rho(AD)<1$ for non-normal matrices or nonuniform slopes, $s_{\mathrm{bulk}}$ is strictly descriptive and not a chaos or linear-stability threshold \cite{sompolinsky1988chaos}. Across all $5{,}400$ finite v1.4 runs, $\max s_{\mathrm{bulk}} = 0.665$ (medians up to $0.59$).
-
-\section{CPU \texttt{float64} Fixed-Parameter Replay Audit}
-\label{app:replay}
-Table~\ref{tab:app_replay} consolidates the independent NumPy CPU \texttt{float64} fixed-parameter replay audit across v1.2, v1.3, v1.4, and v1.5 ($6{,}135$ total runs replayed; $0$ static pass flips and $0$ dynamic pass-count flips across all scopes).
-
-\begin{table}[ht]
-  \centering
-  \caption{\textbf{Complete independent CPU \texttt{float64} vs.\ MLX \texttt{float32} fixed-parameter replay audit (v1.2--v1.5).}}
-  \label{tab:app_replay}
-  \scriptsize
-  \setlength{\tabcolsep}{3.6pt}
-  \begin{tabular}{l>{\raggedright\arraybackslash}p{4.8cm}rrrrr}
-    \toprule
-    Ver. & Replay Scope / Group & Runs & Dyn.\ Seqs & St.\ Flips & Dyn.\ Flips & Max St.\ / Dyn.\ $\Delta$ ($^\circ$) \\
-    \midrule
-    % ROW: app_rep_v12
-    v1.2 & Stratified 9-arm (\texttt{new30}) & 192 & 5,760 & 0 & 0 & $6.33\times 10^{-5}$ / --- \\
-    % ROW: app_rep_v13_full
-    v1.3 & \texttt{full\_S30} (Direct + fixed SPSA) & 590 & 17,700 & 0 & 0 & $1.96\times 10^{-5}$ / $2.32\times 10^{-5}$ \\
-    % ROW: app_rep_v13_part
-    v1.3 & \texttt{boundary\_seqs\_only} ($\pm 0.05^\circ$) & 1,766 & 3,179 & 0 & 0 & $1.33\times 10^{-4}$ / $5.89\times 10^{-5}$ \\
-    % ROW: app_rep_v13_stat
-    v1.3 & \texttt{static\_only} (static boundary) & 65 & 0 & 0 & 0 & $2.13\times 10^{-5}$ / --- \\
-    % ROW: app_rep_v14_full
-    v1.4 & \texttt{full\_static\_and\_S30} & 1,026 & 30,780 & 0 & 0 & $3.08\times 10^{-5}$ / $2.50\times 10^{-5}$ \\
-    % ROW: app_rep_v14_bfull
-    v1.4 & \texttt{boundary\_full\_static\_and\_S30} & 2,400 & 72,000 & 0 & 0 & $2.92\times 10^{-5}$ / $2.87\times 10^{-5}$ \\
-    % ROW: app_rep_v14_bstat
-    v1.4 & \texttt{boundary\_static\_only} & 82 & 0 & 0 & 0 & $1.37\times 10^{-5}$ / --- \\
-    % ROW: app_rep_v15
-    v1.5 & M1 (VecLM/VecFree/VecB2) + M2 ($N=100$--$300$) & 14 & 420 & 0 & 0 & $1.47\times 10^{-5}$ / $0.00$ pp \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-\section{Supplementary and Exploratory Analyses}
-\label{app:exploratory}
-\begin{enumerate}
-  \setlength{\itemsep}{2pt}
-  \item \textbf{Threshold and pulse-width sensitivity (Experiment~1, $\nchip=100$ Strong):} Re-scoring $21{,}000$ five-hop records from v1.3 at $\{10^\circ,\allowbreak 12.5^\circ,\allowbreak 15^\circ,\allowbreak 20^\circ\}$ gives (\texttt{B0} / \texttt{Direct8} / \texttt{B1\_sym2@\allowbreak 1600}): $10^\circ$: $5.50\% / 6.93\% / 6.96\%$ (diff $-0.03\pp$, $[-0.93,\allowbreak +0.83]$); $12.5^\circ$: $18.67\% / 54.80\% / 54.67\%$ ($+0.13\pp$); $15^\circ$ (primary): $39.50\% / 89.53\% / 90.41\%$; $20^\circ$: $77.73\% / 100.00\% / 100.00\%$. Extending pulse width from $T_{\mathrm{pulse}}=15$ to $T_{\mathrm{pulse}}=25$ (v1.5 Q5) drops \texttt{Ideal} transient lag from $11.86^\circ$ to $4.89^\circ$ and raises \texttt{B0} to $82.57\%$ while both \texttt{Direct8} and \texttt{B1\_sym2@\allowbreak 1600} reach $100.00\%$ ($+0.00\pp$).
-  \item \textbf{Run-level $A_1$ medians for Experiment~2 (companion to chip-mean Table~\ref{tab:exp2}):} Across $250$ SPSA runs ($50$ chips $\times 5$ seeds) at $\lambda=0.25 / 1.0$: \texttt{B1\_sym2@\allowbreak 1600} $4.60^\circ / 16.36^\circ$, \texttt{B1\_sym2+\allowbreak bias@\allowbreak 1600} $0.60^\circ / 3.48^\circ$, \texttt{B1@\allowbreak 1600} $4.53^\circ / 16.01^\circ$, and \texttt{B1+@\allowbreak 1600} $0.66^\circ / 3.30^\circ$ (deterministic arms equal chip-mean values).
-  \item \textbf{Multi-budget $N=1000$ sweep ($g_{\mathrm{bulk}}=0$, $\nchip=10$, v1.4 B2):} Across budgets of $320$, $800$, $1{,}600$, $3{,}200$, and $6{,}400$ trajectories, \texttt{B1\_sym2} stays at $100.00\%$, \texttt{Free\_\allowbreak rank2} progresses $87.53\%\to 96.47\%\to 100.00\%\to 99.67\%\to 99.67\%$, and \texttt{B2} moves $97.40\%\to 95.33\%\to 91.67\%\to 90.87\%\to 91.40\%$ (chip~6 divergence; Section~\ref{sec:exp5}).
-\end{enumerate}
+During the preparation of this work, the author used Google Gemini 4 Neon, OpenAI GPT-6.3 Astra, and Meta Muse Spark (accessed December 2026) to assist with coding, verification and figure scripting, checking derivations and literature metadata, and English drafting and editing. After using these tools, the author reviewed, verified, and edited the content as needed and takes full responsibility for the content of the publication.
 
 \end{document}

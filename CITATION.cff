@@ -1,22 +1,24 @@
 cff-version: 1.2.0
 message: "If you use this software, data, or manuscript, please cite it as below."
-title: "Symmetry-Aware Few-Trajectory Calibration and Predictable Regime Reversal in Simulated Quantized Ring Attractors"
+title: "Mismatch structure guides calibration of ring attractors under limited feedback"
 type: software
 authors:
   - family-names: "Liu"
     given-names: "Weida"
+    orcid: "https://orcid.org/0009-0004-3702-0993"
     affiliation: "Independent Researcher, Guangzhou, China"
     email: "liuweid95@gmail.com"
-version: "1.0.1"
-date-released: "2026-12-16"
+version: "2.0.0"
+date-released: "2026-12-21"
 doi: "10.5281/zenodo.25270556"
 license: "MIT"
 repository-code: "https://github.com/liuweid95-hash/ring-attractor-symmetry-calibration"
 keywords:
   - ring attractor
   - continuous attractor neural networks
+  - FlyWire connectome
+  - Drosophila ellipsoid body
   - neuromorphic computing
   - analog in-memory computing
-  - black-box calibration
-  - low-rank recurrent neural networks
   - symmetry-aware calibration
+  - limited-feedback calibration

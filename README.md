@@ -1,24 +1,26 @@
-# Symmetry-Aware Few-Trajectory Calibration and Predictable Regime Reversal in Simulated Quantized Ring Attractors
+# Mismatch structure guides calibration of ring attractors under limited feedback
 
-**Author:** Weida Liu (Independent Researcher, Guangzhou, China; `liuweid95@gmail.com`)  
-**Manuscript PDF:** [`manuscript/main.pdf`](manuscript/main.pdf)  
+**Author:** Weida Liu (Independent Researcher, Guangzhou, China; `liuweid95@gmail.com`; ORCID: [0009-0004-3702-0993](https://orcid.org/0009-0004-3702-0993))  
+**Release:** **`v2.0.0`** (Synthetic quantized ring attractors + *Drosophila* FlyWire FAFB v783 connectome rate-model study; historical synthetic-only draft preserved unchanged at tag [`v1.0.1`](https://github.com/liuweid95-hash/ring-attractor-symmetry-calibration/releases/tag/v1.0.1) / Zenodo [`10.5281/zenodo.25270776`](https://doi.org/10.5281/zenodo.25270776))  
+**Manuscript PDF:** [`manuscript/main.pdf`](manuscript/main.pdf) · **Supplementary Information:** [`manuscript/Supplementary_Information.pdf`](manuscript/Supplementary_Information.pdf)  
 **Zenodo Permanent Archive (Concept DOI):** [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25270556.svg)](https://doi.org/10.5281/zenodo.25270556) (`10.5281/zenodo.25270556`)
 
 ---
 
-## Overview
+## Overview & Version History (`v2.0.0` vs. `v1.0.1`)
 
-This repository contains the manuscript source, offline figure-generation scripts, automated claim/table/math auditor, protocol-locked specifications (`preregistered_spec.json`), SHA-256 manifests, and frozen summary archives for our controlled simulation study of per-instance black-box calibration in quantized low-rank ring attractors.
+- **`v2.0.0` (current, December 2026):** Full manuscript (*Mismatch structure guides calibration of ring attractors under limited feedback*), Supplementary Information, all six 168.1 mm publication figures, and the self-contained offline verification and figure-regeneration package (`verification_package/`) covering both simulated quantized low-rank ring attractors and a *Drosophila* FlyWire FAFB v783 151-neuron ring-attractor rate model (`OP-A`, `OP-B`, `W_NM`, cross-substrate transfer, and velocity-driven rotation).
+- **`v1.0.1` (historical snapshot, December 16, 2026):** Preserved verbatim at Git tag [`v1.0.1`](https://github.com/liuweid95-hash/ring-attractor-symmetry-calibration/releases/tag/v1.0.1) and Zenodo Version DOI [`10.5281/zenodo.25270776`](https://doi.org/10.5281/zenodo.25270776). That earlier release covered simulated synthetic quantized ring attractors only (without the FlyWire connectome study); its raw synthetic sweep archives remain in `v1_2/`–`v1_5/` for full provenance.
 
 ### Imported Foundations vs. New Results
 
-- **Imported foundations:** Low-rank RNN ring-attractor embeddings (Mastrogiuseppe & Ostojic, 2018), standard antipodal Fourier parity (Observation 1), independent Gaussian linear projection variance (Proposition 1), and dual-perturbation Rademacher SPSA (Spall, 1992, 1998).
-- **New theoretical and empirical results:**
-  1. **Small-perturbation error bound & cubic parity cancellation (Theorem 1):** Proves $O(\|C\|_F^2 T + A_6^{\mathrm{alias}})$ error bound and exact $\pi/2$-conjugation cancellation tightening pure ring-plane `Direct8` error to $O(\|C\|_F^3)$ (empirical slope `3.07` across 25 random targets; `4.87` for `Direct8_iter2`).
-  2. **First-order odd-symmetry breaking law (Proposition 2):** Predicts per-instance first-harmonic drift $A_1^{(1)}(\lambda) = (T/r^*)\|(\bar\phi(\lambda)/N) M^\top W_{\mathrm{hw}}\mathbf{1}\|_2$ across 50 instances ($r = 0.842$–$0.869$).
-  3. **Same-interface decomposition (Experiment 1):** Separates 8-angle vector feedback ($\approx 20\times$ trajectory reduction over scalar SPSA) from the symmetry-aligned analytical prior ($5\times$–$10\times$ further reduction + conditioning against radial trace-gain instability).
-  4. **Predictable full-rank regime reversal (Experiment 3):** Demonstrates that free-basis rank-two adapters (`Free_rank2`, $4N-4$ effective dof) overtake fixed-basis 2-parameter methods by up to $+36.36\pp$ at $g_{\mathrm{bulk}}=0.8$ even under matched vector interfaces ($+23.87$ to $+31.22\pp$), and confirms three preregistered predictions for the reversal threshold $g^*(N,B)$ across $N\in\{100,200,300\}$.
-  5. **Hardware-realism stress tests, $N=128$ mixed-signal baseline, and expanded $N=100\text{--}2000$ scaling (Experiments 4–5):** Quantifies 8-bit readout, 6-bit bypasses, step-wise process noise, spatially correlated gradients, a BrainScaleS-2-aligned $N=128$ simulation baseline (no physical silicon measurements), 5-point finite-$N$ scaling ($n_{\mathrm{chip}}=30$/scale), and diagnoses `B2@N=1000` chip-6 deterioration as SPSA optimization divergence rather than overfitting.
+- **Imported foundations:**
+  - Low-rank RNN ring-attractor embeddings (Mastrogiuseppe & Ostojic, 2018), classical continuous-attractor drift analyses (Amari, 1977; Ben-Yishai et al., 1995; Zhang, 1996; Renart, Song & Wang, 2003), and dual-perturbation Rademacher SPSA (Spall, 1992, 1998).
+  - Public *Drosophila* FAFB v783 whole-brain connectome and cell-type annotations released under CC BY 4.0 by the FlyWire consortium (Dorkenwald et al., 2024; Schlegel et al., 2024; Zenodo `10.5281/zenodo.10676866`).
+- **New theoretical and numerical contributions in `v2.0.0`:**
+  1. **Finite-$N$ symmetry-aligned calibration & parity cancellation (Theorem 1):** Establishes quarter-turn cancellation of even-order errors in the idealized model while quantifying exact finite-$N$ linear-response structure and rotational equivariance (verified numerically to $O(10^{-15})$ for $8 \mid N$).
+  2. **Structured vs. full-rank mismatch regime reversal (Synthetic rings):** Shows that an 8-trajectory, 2-parameter symmetry-aligned update raises 5-step switching success from `39.5%` to `89.5%` across 100 paired networks under structured quantization mismatch, adding two biases addresses broken inversion symmetry, and strong full-rank disorder triggers a predictable regime reversal favoring flexible rank-two updates at matched feedback budgets.
+  3. **FlyWire connectome static hold vs. dynamic rotation dissociation:** Evaluates calibration families (`Direct2`, `Fly-Direct4`, `Harm10`, `Gain94`, `FreeAdj`, and endpoint-only `FD-Direct2`) on a 151-neuron EPG/$\Delta 7$/PEN FlyWire rate model, showing that a 94-parameter gain-and-bias correction achieves lower static RMS error on the primary static circuit (`OP-A`), yet lower static error does not guarantee smoother continuous rotation in a separate neuropil-separated circuit (`W_NM`), distinguishing storing a direction from updating it.
 
 ---
 
@@ -27,50 +29,50 @@ This repository contains the manuscript source, offline figure-generation script
 ```text
 .
 ├── manuscript/
-│   ├── main.pdf                    # Compiled preprint (16-page main text + refs & appendices)
-│   ├── main.tex                    # LaTeX source (XeLaTeX / Tectonic compatible)
-│   ├── references.bib              # 26 references with clickable DOI / arXiv links
-│   ├── figures/                    # All 6 vector PDF + 300 DPI PNG figures
-│   ├── generate_figures.py         # MLX-free offline figure generator
-│   ├── verify_claims.py            # Automated table, math, guardrail & SHA-256 auditor
-│   └── claim_evidence_ledger.json  # Machine-readable audit ledger
-├── v1_2/                           # Structured mismatch & subspace-prior controls
-├── v1_3/                           # Direct8 (n=100), readout noise, risk screening, odd breaking
-├── v1_4/                           # Full-rank bulk disorder reversal & multi-budget scaling
-└── v1_5/                           # M1 same-interface, M2 fine g*, M3-M5, H3 BSS-2 N=128, m12
+│   ├── main.pdf                      # Compiled main manuscript (23 pages)
+│   ├── main.tex                      # LaTeX source (XeLaTeX / Tectonic / pdfLaTeX)
+│   ├── Supplementary_Information.pdf # Compiled Supplementary Information
+│   ├── Supplementary_Information.tex # Supplementary Information LaTeX source
+│   ├── refs.bib                      # Bibliography
+│   └── figures/                      # Six 168.1 mm vector PDF + PNG main-text figures
+├── verification_package/             # Self-contained offline verification & plotting suite (matches peer-review package)
+│   ├── README.md                     # Detailed scope matrix (recomputed, replayed, cross-checked, and excluded items)
+│   ├── LICENSE.md                    # Dual licensing & FlyWire CC BY 4.0 attribution
+│   ├── requirements.txt              # Minimal CPU Python dependencies
+│   ├── scripts/verify_all.py         # 9-part offline verification suite (read-only on data/)
+│   ├── scripts/replot_figures.py     # Standalone relative-path regenerator for Figs. 1–6
+│   ├── data/                         # 33 frozen CSV, JSON, NPZ & provenance records
+│   └── source_data/                  # Per-figure machine-readable source data (fig1..6_source_data.json)
+├── v1_2/ ... v1_5/                   # Historical v1.0.1 synthetic-ring sweep scripts & summaries (preserved for provenance)
+├── LICENSE                           # MIT License (original code & synthetic outputs)
+├── LICENSE_THIRD_PARTY.md            # Explicit MIT vs. FlyWire CC BY 4.0 licensing & citations
+└── CITATION.cff                      # Citation metadata (v2.0.0)
 ```
-
-> **Note on large binary artifacts:** To keep the Git repository lightweight (~22 MB), large raw checkpoint archives (`v1_2/checkpoints`, `v1_3/checkpoints`, `v1_4/checkpoints`) and the 88 MB hop-level dump (`v1_3/results/hops.csv.gz`) are excluded from Git tracking. All summary CSV/JSON files, preregistered specs, SHA-256 manifests, and the full `v1_5/checkpoints/` replay bundle are included; all excluded binaries are deterministically reproducible via the locked `NumPy PCG64 SeedSequence` streams in `v1_2/`–`v1_4/`.
 
 ---
 
-## Quick Verification (CPU Only, No GPU / MLX Required)
+## Quick Offline Verification (CPU Only, No GPU Required)
 
-Install lightweight CPU dependencies:
+All offline verification and figure-regeneration checks run strictly from relative paths inside `verification_package/` with standard CPU Python (`numpy>=1.24`, `scipy>=1.10`, `matplotlib>=3.7`):
 
 ```bash
 pip install -r requirements.txt
+cd verification_package
+
+# 1. Run all 9 offline verification checks (selected-metric recomputation, Theorem 1 tests,
+#    pure-NumPy 600-step FlyWire forward replay, and two-sided source_data cross-checks)
+PYTHONDONTWRITEBYTECODE=1 python3 scripts/verify_all.py
+
+# 2. Regenerate all 6 main-text figures (168.1 mm vector PDF + 260 DPI PNG) from data/ alone
+PYTHONDONTWRITEBYTECODE=1 python3 scripts/replot_figures.py --out-dir reproduced_figures
 ```
 
-1. **Run the full automated manuscript claim, table, math, and SHA-256 audit:**
-   ```bash
-   python3 manuscript/verify_claims.py
-   ```
-2. **Regenerate all 6 publication figures from frozen CSV/JSON archives:**
-   ```bash
-   python3 manuscript/generate_figures.py
-   ```
-3. **Inspect independent CPU `float64` fixed-parameter replay audit logs** (`0` static flips, `0` dynamic pass-count flips across `6,135` replayed runs):
-   - `v1_3/results/replay_diff.csv`
-   - `v1_4/results/replay_diff.csv`
-   - `v1_5/results/replay_diff.csv`
-
-To re-run the GPU simulation suites on Apple Silicon (macOS arm64), install `mlx` and execute `v1_5/step0_preregister_and_tests_v15.py` through `v1_5/step4_replay_analyze_and_manifest_v15.py` in order.
+> **Verification scope boundary:** `verification_package/` corroborates the reported summary metrics, finite-$N$ analytical/numerical Jacobian identities, fixed-parameter 600-step pure-NumPy FlyWire forward replays, two-sided `source_data/` cross-checks, and figure regeneration from archived numerical outputs. It is **not** an end-to-end GPU training suite and does not bundle raw multi-hundred-MB FlyWire synapse tables, per-fold raw JSONs for report-level Implementation A, or the unavailable upstream ER JSON archive; see [`verification_package/README.md`](verification_package/README.md) for the complete itemization.
 
 ---
 
-## Licensing
+## Licensing & Third-Party Attribution
 
-- **Code & scripts (`*.py`):** Released under the **MIT License** (see [`LICENSE`](LICENSE)).
-- **Manuscript text, figures, and frozen simulation summary data (`manuscript/`, `*/results/`):** Released under **CC-BY-4.0** (Creative Commons Attribution 4.0 International).
-- All results are strictly numerical simulations without physical silicon measurements.
+- **Original scripts, verification/plotting code, and synthetic simulation outputs:** Released under the **MIT License** (see [`LICENSE`](LICENSE) and [`LICENSE_THIRD_PARTY.md`](LICENSE_THIRD_PARTY.md)).
+- **Derived FlyWire FAFB v783 connectome matrices and neuron metadata** (`verification_package/data/substrate_fly-replication.npz`, `a1_arms_fly-replication.npz`, `e4_calibration_align.npz`, `wnm_insitu_direct2_arrays.npz`, `flywire_substrate_build.json`): Retain **CC BY 4.0** licensing and attribution to the FlyWire consortium (Dorkenwald et al., *Nature* 634:124–138, 2024; Schlegel et al., *Nature* 634:139–152, 2024; Zenodo `10.5281/zenodo.10676866`). See [`LICENSE_THIRD_PARTY.md`](LICENSE_THIRD_PARTY.md).
+- All experiments are strictly numerical simulations without physical neuromorphic silicon measurements.
